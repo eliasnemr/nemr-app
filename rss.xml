@@ -80,6 +80,15 @@
       <category>Indie Games</category>
     </item>
     <item>
+      <title>How to Build an iOS Game with Claude: A Practical Playbook</title>
+      <link>https://nemr.app/blog/how-to-build-an-ios-game-with-claude/</link>
+      <guid isPermaLink="true">https://nemr.app/blog/how-to-build-an-ios-game-with-claude/</guid>
+      <pubDate>Wed, 02 Dec 2026 09:00:00 GMT</pubDate>
+      <description>A practical playbook for building an iOS game with Claude Code, from two App Store games: design, a tested core, solvers, skills, automation and App Review.</description>
+      <category>Indie Games</category>
+      <category>AI</category>
+    </item>
+    <item>
       <title>Shipping LLM Features to Production: Evals, Guardrails and the Boring Parts</title>
       <link>https://nemr.app/blog/shipping-llm-features-to-production/</link>
       <guid isPermaLink="true">https://nemr.app/blog/shipping-llm-features-to-production/</guid>
