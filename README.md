@@ -50,7 +50,7 @@ python3 -m http.server 5199   # open http://localhost:5199 (the contact form nee
 vercel deploy --prod
 ```
 
-`.vercelignore` keeps `content/` and `scripts/` out of the deployment. The function needs these environment variables in Vercel:
+`.vercelignore` keeps `content/` and `scripts/` out of CLI deployments; for Git deployments `vercel.json` marks them `noindex`. The Vercel project is connected to this repo (production branch `main`, previews for PRs). The function needs these environment variables in Vercel:
 
 | Variable | Purpose |
 |---|---|
