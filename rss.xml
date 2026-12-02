@@ -17,6 +17,24 @@
       <category>AI</category>
     </item>
     <item>
+      <title>Create Animated Characters with Claude and the Higgsfield MCP</title>
+      <link>https://nemr.app/blog/animated-characters-with-higgsfield-mcp-and-claude/</link>
+      <guid isPermaLink="true">https://nemr.app/blog/animated-characters-with-higgsfield-mcp-and-claude/</guid>
+      <pubDate>Wed, 02 Dec 2026 09:00:00 GMT</pubDate>
+      <description>A practical workflow for making consistent animated characters by connecting Claude to Higgsfield&#39;s MCP: setup, character bible, keyframes, shots, costs and pitfalls.</description>
+      <category>AI</category>
+      <category>Animation</category>
+    </item>
+    <item>
+      <title>Building iOS and Android Apps with Expo and React Native: A Practical Guide</title>
+      <link>https://nemr.app/blog/build-ios-android-apps-with-expo-react-native/</link>
+      <guid isPermaLink="true">https://nemr.app/blog/build-ios-android-apps-with-expo-react-native/</guid>
+      <pubDate>Wed, 02 Dec 2026 09:00:00 GMT</pubDate>
+      <description>How to build an iOS and Android app with Expo and React Native: when to choose it, setup, testing, builds, over-the-air updates, store submission and pitfalls.</description>
+      <category>Engineering</category>
+      <category>Mobile</category>
+    </item>
+    <item>
       <title>Double-Entry Ledgers for Developers: Model Money Without Losing Any</title>
       <link>https://nemr.app/blog/double-entry-ledgers-for-developers/</link>
       <guid isPermaLink="true">https://nemr.app/blog/double-entry-ledgers-for-developers/</guid>
