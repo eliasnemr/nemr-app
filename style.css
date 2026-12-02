@@ -125,6 +125,19 @@ a.inline:hover { color: var(--accent); }
 .copy p.also { margin-top: 1.4rem; font: 400 .85rem/1.4 var(--mono); color: var(--muted); }
 a.more { display: inline-block; margin-top: 1.6rem; font: 500 .9rem/1.4 var(--mono); }
 
+.gamelist { list-style: none; display: grid; gap: 10px; margin-top: 1.6rem; }
+.gamelist li {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem;
+  padding: .9rem 1.1rem; border: 1px solid var(--line); border-radius: 14px; background: rgba(255, 255, 255, .03);
+  transition: border-color .25s, background .25s;
+}
+.gamelist li:hover, .gamelist li:focus-within { border-color: var(--accent); background: rgba(255, 255, 255, .06); }
+.gamelist a.app { display: flex; flex-direction: column; gap: .25rem; min-width: 0; }
+.gamelist strong { font-size: 1.02rem; letter-spacing: -.01em; }
+.gamelist a.app span { font: 400 .74rem/1.3 var(--mono); color: var(--muted); letter-spacing: .02em; }
+.gamelist a.how { font: 500 .78rem/1 var(--mono); color: var(--accent); white-space: nowrap; transition: transform .2s; }
+.gamelist a.how:hover { transform: translateX(3px); }
+
 .tags { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin-top: 1.6rem; }
 .tags li {
   font: 500 .75rem/1 var(--mono); letter-spacing: .04em; color: var(--fg);
