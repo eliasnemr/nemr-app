@@ -119,3 +119,11 @@ body.blog .top {
   box-shadow: 0 10px 34px -12px var(--accent); transition: transform .25s, box-shadow .25s;
 }
 .prose a.store:hover { color: #07070b; transform: translateY(-2px); box-shadow: 0 14px 40px -10px var(--accent); }
+
+.author .coffee-line { margin-top: 1rem; display: flex; flex-wrap: wrap; align-items: center; gap: .6rem .9rem; color: var(--muted); }
+.author a.coffee {
+  display: inline-flex; align-items: center; gap: .5em; padding: .55em 1em; border-radius: 999px;
+  font: 500 .8rem/1 var(--mono); color: var(--fg); border: 1px solid var(--line); background: rgba(255, 255, 255, .03);
+  transition: border-color .25s, background .25s, transform .25s, box-shadow .25s;
+}
+.author a.coffee:hover, .author a.coffee:focus-visible { border-color: var(--accent); background: rgba(255, 255, 255, .07); transform: translateY(-2px); box-shadow: 0 8px 30px -10px var(--accent); }
