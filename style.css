@@ -245,3 +245,5 @@ dialog.sent .status::before { content: "✦"; display: block; font-size: 2rem; c
   html { scroll-behavior: auto; }
   .js .copy > *, .scroll-hint span::after, .chips a { transition: none; animation: none; }
 }
+
+.socials a.coffee span { font-size: 1.45rem; line-height: 1; transform: translateY(-1px); }

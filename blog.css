@@ -127,3 +127,5 @@ body.blog .top {
   transition: border-color .25s, background .25s, transform .25s, box-shadow .25s;
 }
 .author a.coffee:hover, .author a.coffee:focus-visible { border-color: var(--accent); background: rgba(255, 255, 255, .07); transform: translateY(-2px); box-shadow: 0 8px 30px -10px var(--accent); }
+.author a.coffee span { font-size: 1.3rem; line-height: 1; transform: translateY(-1px); }
+.author a.coffee { padding: .45em 1em .45em .8em; }
