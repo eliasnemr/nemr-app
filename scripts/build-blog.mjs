@@ -70,7 +70,7 @@ const header = `<header class="top">
   </header>`;
 
 const footer = `<footer class="sitefoot">
-    <p>© ${new Date().getFullYear()} ${NAME} · <a href="/">nemr.app</a> · <a href="/blog/">Blog</a> · <a href="/rss.xml">RSS</a> · <a href="https://github.com/eliasnemr" rel="me noopener">GitHub</a> · <a href="https://linkedin.com/in/eliasnemr" rel="me noopener">LinkedIn</a> · <a href="mailto:hello@nemr.app">hello@nemr.app</a></p>
+    <p>© ${new Date().getFullYear()} ${NAME} · <a href="/">nemr.app</a> · <a href="/blog/">Blog</a> · <a href="/rss.xml">RSS</a> · <a href="https://github.com/eliasnemr" rel="me noopener">GitHub</a> · <a href="https://linkedin.com/in/eliasnemr" rel="me noopener">LinkedIn</a> · <a href="https://t.me/eliasnem" rel="me noopener">Telegram</a> · <a href="mailto:hello@nemr.app">hello@nemr.app</a></p>
   </footer>`;
 
 function page({ title, description, canonical, type = 'website', image, accent, extraHead = '', body }) {
