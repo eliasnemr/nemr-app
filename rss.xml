@@ -21,7 +21,7 @@
       <link>https://nemr.app/blog/animated-characters-with-higgsfield-mcp-and-claude/</link>
       <guid isPermaLink="true">https://nemr.app/blog/animated-characters-with-higgsfield-mcp-and-claude/</guid>
       <pubDate>Wed, 02 Dec 2026 09:00:00 GMT</pubDate>
-      <description>A practical workflow for making consistent animated characters by connecting Claude to Higgsfield&#39;s MCP: setup, character bible, keyframes, shots, costs and pitfalls.</description>
+      <description>A practical workflow for consistent animated characters using Claude and Higgsfield&#39;s MCP: setup, character bible, keyframes, shots, costs and pitfalls.</description>
       <category>AI</category>
       <category>Animation</category>
     </item>
@@ -50,6 +50,24 @@
       <pubDate>Wed, 02 Dec 2026 09:00:00 GMT</pubDate>
       <description>Skip the hype. A developer&#39;s mental model of blockchains: replicated state machines, hash-linked blocks, consensus, finality, fees and where smart contracts fit.</description>
       <category>Blockchain</category>
+      <category>Engineering</category>
+    </item>
+    <item>
+      <title>How I Built Club Kitten, a Cozy Cat-Hatching Game for iPhone</title>
+      <link>https://nemr.app/blog/how-i-built-club-kitten/</link>
+      <guid isPermaLink="true">https://nemr.app/blog/how-i-built-club-kitten/</guid>
+      <pubDate>Wed, 02 Dec 2026 09:00:00 GMT</pubDate>
+      <description>How I built Club Kitten, a cozy cat-hatching iPhone game: cloud saves with Supabase, social features designed for safety, AI-made art and App Review lessons.</description>
+      <category>Indie Games</category>
+      <category>Engineering</category>
+    </item>
+    <item>
+      <title>How I Built Pompa the Chinchompa, a Rolling Puzzle Game for iPhone</title>
+      <link>https://nemr.app/blog/how-i-built-pompa-the-chinchompa/</link>
+      <guid isPermaLink="true">https://nemr.app/blog/how-i-built-pompa-the-chinchompa/</guid>
+      <pubDate>Wed, 02 Dec 2026 09:00:00 GMT</pubDate>
+      <description>How I built Pompa the Chinchompa, a rolling puzzle for iPhone: the solver behind every level, the loop bug I fixed, AI-made animation and App Store lessons.</description>
+      <category>Indie Games</category>
       <category>Engineering</category>
     </item>
     <item>
