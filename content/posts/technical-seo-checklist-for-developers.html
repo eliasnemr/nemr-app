@@ -1,0 +1,118 @@
+---
+title: A Technical SEO Checklist for Developers
+description: A developer-friendly technical SEO checklist: crawlability, rendering, metadata, structured data, Core Web Vitals and monitoring, with the why behind each item.
+date: 2026-12-02
+tags: SEO, Engineering
+---
+<p>Most SEO advice is written for marketers. But a large share of what decides whether a site gets crawled, indexed and shown is <em>engineering</em>: status codes, rendering, canonicals, performance. These are things a developer can get right once and then stop worrying about.</p>
+
+<p>This is the checklist I'd run on any site before launch, with the reasoning behind each item so you can judge edge cases yourself. (It's also the foundation for <a href="/blog/ai-seo-get-cited-by-ai-assistants/">AI-SEO</a> — if crawlers can't read your site, assistants can't cite it.)</p>
+
+<h2>1. Make sure it can be crawled</h2>
+
+<ul>
+  <li><strong>robots.txt exists and isn't blocking by accident.</strong> A leftover <code>Disallow: /</code> from a staging environment is the classic launch-day disaster. Check production, not just your repo.</li>
+  <li><strong>An XML sitemap lists every indexable URL</strong> with accurate <code>lastmod</code> dates, referenced from <code>robots.txt</code> and submitted in Search Console.</li>
+  <li><strong>Important pages are linked from other pages.</strong> Crawlers discover mostly by following links. An orphan page is a page that may never be found.</li>
+  <li><strong>Links are real <code>&lt;a href&gt;</code> elements.</strong> Click handlers and <code>onclick</code> navigation aren't links to a crawler.</li>
+</ul>
+
+<h2>2. Make sure the content is in the HTML</h2>
+
+<p>Search engines can render JavaScript, but it's a second, slower, less reliable pass, and many other crawlers don't render at all. If you ship a client-rendered app, the safest approach is server-side rendering or static generation for any page you want to rank.</p>
+
+<pre><code># Does the raw HTML contain your content?
+curl -s https://example.com/pricing | grep -i "a phrase from the page"</code></pre>
+
+<p>Also check that content isn't hidden behind interactions the crawler won't perform (tabs that load on click, infinite scroll with no paginated URLs).</p>
+
+<h2>3. Get URLs, status codes and canonicals right</h2>
+
+<ul>
+  <li><strong>One canonical URL per page.</strong> Pick a host (www or apex), a protocol (https) and a trailing-slash convention, redirect everything else with a <code>301</code>, and add <code>&lt;link rel="canonical"&gt;</code> to each page.</li>
+  <li><strong>Return honest status codes.</strong> Missing pages should return <code>404</code> (or <code>410</code>), not a friendly <code>200</code> "page not found" screen. Those soft 404s waste crawl budget and confuse indexing.</li>
+  <li><strong>Avoid redirect chains.</strong> A → B → C should be A → C.</li>
+  <li><strong>Keep query-string variants in check.</strong> Faceted navigation and tracking parameters can generate thousands of near-duplicate URLs. Canonicalise them or keep them out of the index.</li>
+</ul>
+
+<h2>4. Write the metadata that actually shows up</h2>
+
+<pre><code>&lt;title&gt;Technical SEO Checklist for Developers — Elias Nemr&lt;/title&gt;
+&lt;meta name="description" content="A developer-friendly checklist…"&gt;
+&lt;link rel="canonical" href="https://nemr.app/blog/technical-seo-checklist-for-developers/"&gt;
+&lt;meta property="og:title" content="…"&gt;
+&lt;meta property="og:image" content="https://nemr.app/og.png"&gt;</code></pre>
+
+<ul>
+  <li><strong>Unique <code>&lt;title&gt;</code> per page</strong>, front-loaded with what the page is about, roughly under 60 characters so it isn't truncated.</li>
+  <li><strong>Meta descriptions</strong> don't directly affect ranking, but they often become the snippet. Write them for humans, around 150–160 characters.</li>
+  <li><strong>Open Graph and Twitter tags</strong> control how links look when shared — which drives clicks, and clicks drive links.</li>
+  <li><strong>One <code>&lt;h1&gt;</code> per page</strong>, with a logical heading hierarchy beneath it.</li>
+  <li><strong>Descriptive <code>alt</code> text</strong> on meaningful images; empty <code>alt=""</code> on decorative ones.</li>
+</ul>
+
+<h2>5. Add structured data</h2>
+
+<p>JSON-LD with the schema.org vocabulary describes what a page is: an article, a product, a person, a breadcrumb trail. It can unlock rich results in search and gives machines unambiguous context. Validate it with Google's Rich Results Test and the Schema Markup Validator, and make sure it matches what's visible on the page.</p>
+
+<h2>6. Pass Core Web Vitals</h2>
+
+<p>Core Web Vitals are Google's field-measured page-experience metrics. The thresholds, measured at the 75th percentile of real-user data, are:</p>
+
+<table>
+  <thead><tr><th>Metric</th><th>Measures</th><th>"Good"</th></tr></thead>
+  <tbody>
+    <tr><td>LCP — Largest Contentful Paint</td><td>How fast the main content appears</td><td>≤ 2.5 s</td></tr>
+    <tr><td>INP — Interaction to Next Paint</td><td>How quickly the page responds to input</td><td>≤ 200 ms</td></tr>
+    <tr><td>CLS — Cumulative Layout Shift</td><td>Visual stability while loading</td><td>≤ 0.1</td></tr>
+  </tbody>
+</table>
+
+<p>What usually moves the needle:</p>
+
+<ul>
+  <li><strong>LCP:</strong> serve the hero image or text fast — a good CDN, properly sized and modern-format images (<code>AVIF</code>/<code>WebP</code>), <code>fetchpriority="high"</code> on the LCP image, and no render-blocking CSS or JS in the critical path.</li>
+  <li><strong>INP:</strong> break up long main-thread tasks, ship less JavaScript, and defer what isn't needed for the first interaction.</li>
+  <li><strong>CLS:</strong> set explicit <code>width</code>/<code>height</code> (or <code>aspect-ratio</code>) on images and embeds, and reserve space for anything injected late.</li>
+</ul>
+
+<p>Lab tools like Lighthouse are great for debugging, but rankings use <em>field</em> data (from the Chrome UX Report), so check Search Console's Core Web Vitals report for what real users see.</p>
+
+<h2>7. Mobile, HTTPS and accessibility</h2>
+
+<ul>
+  <li>Google indexes the mobile version first, so mobile content must match desktop.</li>
+  <li>Set <code>&lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;</code> and avoid fixed-width layouts.</li>
+  <li>Serve everything over HTTPS with no mixed content.</li>
+  <li>Accessible markup — real headings, labelled controls, sensible focus order — also helps machines understand the page.</li>
+</ul>
+
+<h2>8. Internal linking and site structure</h2>
+
+<p>Internal links pass authority and tell crawlers what matters. Link from high-traffic pages to the ones you want to rank, use descriptive anchor text ("technical SEO checklist", not "click here"), and keep important pages within a few clicks of the homepage. Breadcrumbs help both users and crawlers.</p>
+
+<h2>9. Handle international and duplicate content deliberately</h2>
+
+<p>If you serve multiple languages or regions, use <code>hreflang</code> annotations that reference each other reciprocally. If you syndicate content, point the copy's canonical back at the original.</p>
+
+<h2>10. Monitor after launch</h2>
+
+<ul>
+  <li><strong>Google Search Console:</strong> verify the domain, submit the sitemap, and watch the Pages (indexing) and Core Web Vitals reports. Use URL Inspection to see exactly what Google fetched and rendered.</li>
+  <li><strong>Bing Webmaster Tools:</strong> worth the five minutes — Bing's index also feeds several other products.</li>
+  <li><strong>Redirects on migration:</strong> before changing URLs, map every old URL to its new one and test the redirects.</li>
+  <li><strong>Server logs:</strong> the ground truth for what crawlers actually request.</li>
+</ul>
+
+<h2>Common mistakes</h2>
+
+<ul>
+  <li>Staging's <code>noindex</code> or <code>Disallow: /</code> making it to production.</li>
+  <li>Canonical tags pointing at the wrong URL (or every page canonicalised to the homepage).</li>
+  <li>Client-rendered pages with no server HTML.</li>
+  <li>Sitemaps full of redirected, <code>noindex</code>, or 404 URLs.</li>
+  <li>Huge unoptimised hero images.</li>
+  <li>Duplicate titles and descriptions across templates.</li>
+</ul>
+
+<p>Get these right and you've removed most of the technical drag on a site's search performance. After that, rankings are mostly about having something worth finding. If you'd like help auditing a site, take a look at my <a href="/#seo">SEO &amp; AI-SEO services</a>.</p>

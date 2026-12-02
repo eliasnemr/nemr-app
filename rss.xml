@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Elias Nemr — Blog</title>
+    <link>https://nemr.app/blog/</link>
+    <atom:link href="https://nemr.app/rss.xml" rel="self" type="application/rss+xml"/>
+    <description>Practical writing on AI, blockchain, SEO and AI-SEO, finance and software engineering.</description>
+    <language>en</language>
+    <lastBuildDate>Wed, 02 Dec 2026 09:00:00 GMT</lastBuildDate>
+    <item>
+      <title>AI-SEO: How to Get Your Site Cited by ChatGPT, Claude and Perplexity</title>
+      <link>https://nemr.app/blog/ai-seo-get-cited-by-ai-assistants/</link>
+      <guid isPermaLink="true">https://nemr.app/blog/ai-seo-get-cited-by-ai-assistants/</guid>
+      <pubDate>Wed, 02 Dec 2026 09:00:00 GMT</pubDate>
+      <description>A practical guide to AI-SEO (GEO): how AI assistants find and quote websites, and what to change on your site so you get cited instead of skipped.</description>
+      <category>SEO</category>
+      <category>AI</category>
+    </item>
+    <item>
+      <title>Double-Entry Ledgers for Developers: Model Money Without Losing Any</title>
+      <link>https://nemr.app/blog/double-entry-ledgers-for-developers/</link>
+      <guid isPermaLink="true">https://nemr.app/blog/double-entry-ledgers-for-developers/</guid>
+      <pubDate>Wed, 02 Dec 2026 09:00:00 GMT</pubDate>
+      <description>Why money bugs are data-model bugs, and how double-entry ledgers, integer amounts, idempotency keys and reconciliation keep payment systems correct.</description>
+      <category>Finance</category>
+      <category>Engineering</category>
+    </item>
+    <item>
+      <title>How Blockchains Actually Work: A Developer&#39;s Mental Model</title>
+      <link>https://nemr.app/blog/how-blockchains-work-a-developers-mental-model/</link>
+      <guid isPermaLink="true">https://nemr.app/blog/how-blockchains-work-a-developers-mental-model/</guid>
+      <pubDate>Wed, 02 Dec 2026 09:00:00 GMT</pubDate>
+      <description>Skip the hype. A developer&#39;s mental model of blockchains: replicated state machines, hash-linked blocks, consensus, finality, fees and where smart contracts fit.</description>
+      <category>Blockchain</category>
+      <category>Engineering</category>
+    </item>
+    <item>
+      <title>How the Particle Morph on This Site Works (Three.js, 11,000 Points)</title>
+      <link>https://nemr.app/blog/how-the-particle-morph-on-this-site-works/</link>
+      <guid isPermaLink="true">https://nemr.app/blog/how-the-particle-morph-on-this-site-works/</guid>
+      <pubDate>Wed, 02 Dec 2026 09:00:00 GMT</pubDate>
+      <description>A walkthrough of the three.js particle scene on nemr.app: sampling shapes, per-particle easing, a custom shader, pointer interaction and a small bundle.</description>
+      <category>Engineering</category>
+      <category>Indie Games</category>
+    </item>
+    <item>
+      <title>Shipping LLM Features to Production: Evals, Guardrails and the Boring Parts</title>
+      <link>https://nemr.app/blog/shipping-llm-features-to-production/</link>
+      <guid isPermaLink="true">https://nemr.app/blog/shipping-llm-features-to-production/</guid>
+      <pubDate>Wed, 02 Dec 2026 09:00:00 GMT</pubDate>
+      <description>What separates an LLM demo from a production feature: evals, structured outputs, retrieval quality, guardrails, cost and latency budgets, and observability.</description>
+      <category>AI</category>
+      <category>Engineering</category>
+    </item>
+    <item>
+      <title>A Technical SEO Checklist for Developers</title>
+      <link>https://nemr.app/blog/technical-seo-checklist-for-developers/</link>
+      <guid isPermaLink="true">https://nemr.app/blog/technical-seo-checklist-for-developers/</guid>
+      <pubDate>Wed, 02 Dec 2026 09:00:00 GMT</pubDate>
+      <description>A developer-friendly technical SEO checklist: crawlability, rendering, metadata, structured data, Core Web Vitals and monitoring, with the why behind each item.</description>
+      <category>SEO</category>
+      <category>Engineering</category>
+    </item>
+  </channel>
+</rss>
