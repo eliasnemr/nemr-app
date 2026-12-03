@@ -140,7 +140,7 @@ if (!receipt) throw new ReceiptTimeout(tx.hash);   // UNKNOWN, not failed
 <p>The lesson: a green health check only proves the process is alive. Monitor <em>progress</em> (is work completing?), not just liveness.</p>
 
 <h3>Verify before you close the escape hatch</h3>
-<p>A deposit's refund window closes when the bridge sweeps the funds out of the contract. A later hardening change made the order of operations explicit: <strong>verify that the Minima payout is on-chain, with confirmations, before sweeping.</strong> The bridge is not allowed to close the user's escape hatch until it has proven the user was paid. Any irreversible step should wait for evidence that the step before it really happened.</p>
+<p>A deposit's refund window closes when the bridge sweeps the funds out of the contract. A later hardening change of mine made the order of operations explicit: <strong>verify that the Minima payout is on-chain, with confirmations, before sweeping.</strong> The bridge is not allowed to close the user's escape hatch until it has proven the user was paid. Any irreversible step should wait for evidence that the step before it really happened.</p>
 
 <h3>Deploys that can strand a deposit</h3>
 <p>Because batching happens in memory for a short window, restarting containers at the wrong moment could leave a deposit stuck at <code>queued</code>, a state no query selects. So the deploy script encodes the safety gates learned during a hardening pass:</p>
@@ -163,7 +163,7 @@ if (!receipt) throw new ReceiptTimeout(tx.hash);   // UNKNOWN, not failed
 
 <h2>The honest part: verifiable versus attested</h2>
 
-<p>The project published a plain-language guide to checking the bridge yourself, built on one idea: separate what you can <em>verify</em> from what you must <em>trust</em>.</p>
+<p>I wrote a plain-language guide to checking the bridge yourself, built on one idea: separate what you can <em>verify</em> from what you must <em>trust</em>.</p>
 
 <table>
   <thead><tr><th>Claim</th><th>Status</th></tr></thead>
@@ -176,12 +176,12 @@ if (!receipt) throw new ReceiptTimeout(tx.hash);   // UNKNOWN, not failed
   </tbody>
 </table>
 
-<p>Why can't the Minima side be checked independently? Minima prunes spent history, and a node can only read the coins of addresses it tracks, so an outsider can't total an address or list a token's holders. Publishing treasury addresses would have <em>looked</em> like proof while providing none, so the project labelled those figures "attested, not verifiable" instead. An honest label beats a convincing-looking number.</p>
+<p>Why can't the Minima side be checked independently? Minima prunes spent history, and a node can only read the coins of addresses it tracks, so an outsider can't total an address or list a token's holders. Publishing treasury addresses would have <em>looked</em> like proof while providing none, so I labelled those figures "attested, not verifiable" instead. An honest label beats a convincing-looking number.</p>
 
 <p>One small, valuable check: <strong>anyone can create a token called "USDT" on Minima.</strong> The guide's first step is confirming your token's ID matches the one published at the bridge's own domain.</p>
 
 <h3>The trust model, stated plainly</h3>
-<p>As documented, trust was concentrated, and the documentation said so:</p>
+<p>As documented, trust was concentrated, and I said so in the documentation:</p>
 <ul>
   <li>Custody was a <strong>single externally-owned key</strong>, not a contract with autonomous rules.</li>
   <li>The same key controlled the contract: pause, refunds, withdrawals. There was <strong>no multisig and no timelock</strong>.</li>
