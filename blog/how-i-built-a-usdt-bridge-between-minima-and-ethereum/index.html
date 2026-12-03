@@ -41,7 +41,7 @@
       "datePublished": "2026-12-03",
       "dateModified": "2026-12-03",
       "inLanguage": "en",
-      "wordCount": 2455,
+      "wordCount": 2452,
       "keywords": "Blockchain, Engineering",
       "image": "https://nemr.app/blog/how-i-built-a-usdt-bridge-between-minima-and-ethereum/og.png",
       "url": "https://nemr.app/blog/how-i-built-a-usdt-bridge-between-minima-and-ethereum/",
@@ -111,7 +111,7 @@
       <p class="dek">Inside a USDT bridge between Minima and Ethereum: the contract, monitors, queues, batching, refunds, alerting, the outages that shaped it, and an honest trust model.</p>
       <nav class="toc" aria-label="On this page"><p>On this page</p><ol><li><a href="#what-it-is-and-what-it-isn-t">What it is, and what it isn&#39;t</a></li><li><a href="#the-system-at-a-glance">The system at a glance</a></li><li><a href="#the-contract-small-boring-defensive">The contract: small, boring, defensive</a></li><li><a href="#the-database-is-the-state-machine">The database is the state machine</a></li><li><a href="#watching-two-chains">Watching two chains</a></li><li><a href="#paying-out-queues-batches-and-pure-validation">Paying out: queues, batches and pure validation</a></li><li><a href="#money-handling">Money handling</a></li><li><a href="#observability-the-part-i-d-copy-first">Observability: the part I&#39;d copy first</a></li><li><a href="#incidents-that-shaped-the-code">Incidents that shaped the code</a></li><li><a href="#a-minima-native-front-end">A Minima-native front end</a></li><li><a href="#the-honest-part-verifiable-versus-attested">The honest part: verifiable versus attested</a></li><li><a href="#what-i-d-tell-anyone-building-a-bridge">What I&#39;d tell anyone building a bridge</a></li></ol></nav>
       <div class="prose">
-<p>Moving a stablecoin between two very different blockchains looks simple on a whiteboard and turns out to be mostly edge cases. Over roughly eleven months and more than three hundred commits, I built, with a small team, a bridge that lets people swap <strong>USDT on Ethereum</strong> for a USDT-backed token on the <strong>Minima</strong> network, and back again.</p>
+<p>Moving a stablecoin between two very different blockchains looks simple on a whiteboard and turns out to be mostly edge cases. Over roughly eleven months and more than three hundred commits, I built, alone, a bridge that lets people swap <strong>USDT on Ethereum</strong> for a USDT-backed token on the <strong>Minima</strong> network, and back again.</p>
 
 <p>This is the engineering story: how the pieces fit together, the design decisions that mattered, the outages and near-misses that reshaped the code, and the honest trust model. The live bridge is at <a href="https://mxusd.global" rel="noopener">mxusd.global</a>.</p>
 
