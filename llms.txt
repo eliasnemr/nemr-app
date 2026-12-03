@@ -8,7 +8,6 @@
 - Role: Software Engineer
 - Industries worked in: Blockchain, Finance, E-Commerce, AI, Energy, Indie Games
 - Earlier: co-founded Avopluto (2017–2019), a small web-development studio that moved businesses online.
-- Games (iPhone, on the App Store): Pompa the Chinchompa, a rolling puzzle (https://apps.apple.com/us/app/pompa-the-chinchompa/id6823087186), and Club Kitten, a cat-hatching game (https://apps.apple.com/hr/app/club-kitten/id6816022537). Build stories: https://nemr.app/blog/how-i-built-pompa-the-chinchompa/ and https://nemr.app/blog/how-i-built-club-kitten/
 - Services offered: SEO and AI-SEO (technical SEO, structured data, AI search / generative engine optimization, llms.txt). See https://nemr.app/#seo
 - Website: https://nemr.app
 - GitHub: https://github.com/eliasnemr
@@ -28,6 +27,7 @@
 
 ## Blog
 
+- [A/B Testing and Experiments on Shopify Stores: A Practical Guide to Driving Sales](https://nemr.app/blog/ab-testing-shopify-stores-experiments-drive-sales/): How to run A/B tests and experiments on a Shopify store: what to test, sample sizes, tools, common mistakes, and how to turn results into sales.
 - [Building MakeYourHome3D: Turning a Floor Plan into a 3D Home with Claude](https://nemr.app/blog/building-makeyourhome3d-floor-plan-to-3d-with-claude/): How I'm building MakeYourHome3D, a floor-plan-to-3D-home tool, with Claude: the research, the Blender and asset decisions, benchmarks, and what's left before launch.
 - [AI-SEO: How to Get Your Site Cited by ChatGPT, Claude and Perplexity](https://nemr.app/blog/ai-seo-get-cited-by-ai-assistants/): A practical guide to AI-SEO (GEO): how AI assistants find and quote websites, and what to change on your site so you get cited instead of skipped.
 - [Create Animated Characters with Claude and the Higgsfield MCP](https://nemr.app/blog/animated-characters-with-higgsfield-mcp-and-claude/): A practical workflow for consistent animated characters using Claude and Higgsfield's MCP: setup, character bible, keyframes, shots, costs and pitfalls.
