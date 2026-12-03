@@ -129,3 +129,15 @@ body.blog .top {
 .author a.coffee:hover, .author a.coffee:focus-visible { border-color: var(--accent); background: rgba(255, 255, 255, .07); transform: translateY(-2px); box-shadow: 0 8px 30px -10px var(--accent); }
 .author a.coffee span { font-size: 1.3rem; line-height: 1; transform: translateY(-1px); }
 .author a.coffee { padding: .45em 1em .45em .8em; }
+
+/* landscape renders and the "follow the build" box */
+.prose figure.wide img { aspect-ratio: 16 / 9; object-fit: cover; }
+.prose .follow { display: block; }
+.prose .follow h3 { margin: 0 0 .5rem; font-size: 1.25rem; }
+.prose .follow p { margin: 0 0 1rem; }
+.prose .follow .row { display: flex; flex-wrap: wrap; gap: .6rem; }
+.prose a.pill {
+  display: inline-flex; align-items: center; gap: .5em; padding: .6em 1.05em; border-radius: 999px; font: 500 .82rem/1 var(--mono);
+  color: var(--fg); border: 1px solid var(--line); background: rgba(255, 255, 255, .04); transition: border-color .25s, transform .25s;
+}
+.prose a.pill:hover { border-color: var(--accent); color: var(--fg); transform: translateY(-2px); }

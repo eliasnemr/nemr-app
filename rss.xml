@@ -6,7 +6,16 @@
     <atom:link href="https://nemr.app/rss.xml" rel="self" type="application/rss+xml"/>
     <description>Practical writing on AI, blockchain, SEO and AI-SEO, finance and software engineering.</description>
     <language>en</language>
-    <lastBuildDate>Wed, 02 Dec 2026 09:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Thu, 03 Dec 2026 09:00:00 GMT</lastBuildDate>
+    <item>
+      <title>Building MakeYourHome3D: Turning a Floor Plan into a 3D Home with Claude</title>
+      <link>https://nemr.app/blog/building-makeyourhome3d-floor-plan-to-3d-with-claude/</link>
+      <guid isPermaLink="true">https://nemr.app/blog/building-makeyourhome3d-floor-plan-to-3d-with-claude/</guid>
+      <pubDate>Thu, 03 Dec 2026 09:00:00 GMT</pubDate>
+      <description>How I&#39;m building MakeYourHome3D, a floor-plan-to-3D-home tool, with Claude: the research, the Blender and asset decisions, benchmarks, and what&#39;s left before launch.</description>
+      <category>AI</category>
+      <category>Engineering</category>
+    </item>
     <item>
       <title>AI-SEO: How to Get Your Site Cited by ChatGPT, Claude and Perplexity</title>
       <link>https://nemr.app/blog/ai-seo-get-cited-by-ai-assistants/</link>
