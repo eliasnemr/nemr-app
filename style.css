@@ -109,6 +109,7 @@ h2 { font-size: clamp(2.15rem, 4.6vw, 4rem); margin-bottom: 1.2rem; }
 }
 .copy p:not(.eyebrow):not(.kicker):not(.foot):not(.scroll-hint) { color: var(--muted); max-width: 46ch; text-wrap: pretty; }
 .lede { margin-top: 1.6rem; font-size: 1.08em; }
+.copy p.exp { margin-top: 1rem; padding-left: 1rem; border-left: 2px solid var(--accent); font-size: .94em; }
 a.inline { color: var(--fg); border-bottom: 1px solid var(--accent); transition: color .2s; }
 a.inline:hover { color: var(--accent); }
 
