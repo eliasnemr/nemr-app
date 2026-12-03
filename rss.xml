@@ -39,7 +39,7 @@
       <link>https://nemr.app/blog/how-i-built-a-usdt-bridge-between-minima-and-ethereum/</link>
       <guid isPermaLink="true">https://nemr.app/blog/how-i-built-a-usdt-bridge-between-minima-and-ethereum/</guid>
       <pubDate>Thu, 03 Dec 2026 09:00:00 GMT</pubDate>
-      <description>How I built a USDT bridge between Minima and Ethereum: the contract, monitors and payment workers, confirmations, refunds, reserves attestation, and the trade-offs.</description>
+      <description>Inside a USDT bridge between Minima and Ethereum: the contract, monitors, queues, batching, refunds, alerting, the outages that shaped it, and an honest trust model.</description>
       <category>Blockchain</category>
       <category>Engineering</category>
     </item>
