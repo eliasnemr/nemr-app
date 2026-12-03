@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="en" style="--accent:#ffb020;--accent2:#ff5a1f">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>How to Build a Bridge Between Two Blockchains with Different Scripting Languages (Using HTLCs) — Elias Nemr</title>
+  <meta name="description" content="A practical guide to bridging two L1 blockchains with different scripting languages using hash time-locked contracts: design, timelocks, code and pitfalls.">
+  <meta name="author" content="Elias Nemr">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+  <meta name="theme-color" content="#07070b">
+  <meta name="color-scheme" content="dark">
+  <link rel="canonical" href="https://nemr.app/blog/bridge-two-blockchains-different-scripting-languages-htlc/">
+  <link rel="alternate" type="application/rss+xml" title="Elias Nemr — Blog" href="/rss.xml">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="nemr.app">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:url" content="https://nemr.app/blog/bridge-two-blockchains-different-scripting-languages-htlc/">
+  <meta property="og:title" content="How to Build a Bridge Between Two Blockchains with Different Scripting Languages (Using HTLCs) — Elias Nemr">
+  <meta property="og:description" content="A practical guide to bridging two L1 blockchains with different scripting languages using hash time-locked contracts: design, timelocks, code and pitfalls.">
+  <meta property="og:image" content="https://nemr.app/blog/bridge-two-blockchains-different-scripting-languages-htlc/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="How to Build a Bridge Between Two Blockchains with Different Scripting Languages (Using HTLCs) — Elias Nemr">
+  <meta name="twitter:description" content="A practical guide to bridging two L1 blockchains with different scripting languages using hash time-locked contracts: design, timelocks, code and pitfalls.">
+  <meta name="twitter:image" content="https://nemr.app/blog/bridge-two-blockchains-different-scripting-languages-htlc/og.png">
+  <meta property="article:published_time" content="2026-12-03">
+  <meta property="article:modified_time" content="2026-12-03">
+  <meta property="article:author" content="https://nemr.app/">
+  <meta property="article:tag" content="Blockchain">
+  <meta property="article:tag" content="Engineering">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BlogPosting",
+      "@id": "https://nemr.app/blog/bridge-two-blockchains-different-scripting-languages-htlc/#post",
+      "headline": "How to Build a Bridge Between Two Blockchains with Different Scripting Languages (Using HTLCs)",
+      "description": "A practical guide to bridging two L1 blockchains with different scripting languages using hash time-locked contracts: design, timelocks, code and pitfalls.",
+      "datePublished": "2026-12-03",
+      "dateModified": "2026-12-03",
+      "inLanguage": "en",
+      "wordCount": 2265,
+      "keywords": "Blockchain, Engineering",
+      "image": "https://nemr.app/blog/bridge-two-blockchains-different-scripting-languages-htlc/og.png",
+      "url": "https://nemr.app/blog/bridge-two-blockchains-different-scripting-languages-htlc/",
+      "mainEntityOfPage": "https://nemr.app/blog/bridge-two-blockchains-different-scripting-languages-htlc/",
+      "author": {
+        "@id": "https://nemr.app/#person"
+      },
+      "publisher": {
+        "@id": "https://nemr.app/#person"
+      },
+      "isPartOf": {
+        "@id": "https://nemr.app/blog/#blog"
+      }
+    },
+    {
+      "@type": "Person",
+      "@id": "https://nemr.app/#person",
+      "name": "Elias Nemr",
+      "url": "https://nemr.app/"
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "nemr.app",
+          "item": "https://nemr.app/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Blog",
+          "item": "https://nemr.app/blog/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "How to Build a Bridge Between Two Blockchains with Different Scripting Languages (Using HTLCs)",
+          "item": "https://nemr.app/blog/bridge-two-blockchains-different-scripting-languages-htlc/"
+        }
+      ]
+    }
+  ]
+}
+</script>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2307070b'/%3E%3Cpath d='M18 46V18l28 28V18' fill='none' stroke='%238b8bff' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/blog.css">
+  <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)}</script>
+  <script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body class="blog">
+  <header class="top">
+    <a class="brand" href="/" aria-label="nemr.app — home">nemr<span>.app</span></a>
+    <nav class="toplinks" aria-label="Main">
+      <a href="/blog/">Blog</a>
+      <a class="hello" href="/#hello">Say hello <i aria-hidden="true">→</i></a>
+    </nav>
+  </header>
+  <main class="post">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">nemr.app</a> <span>/</span> <a href="/blog/">Blog</a></nav>
+    <article>
+      <p class="tags"><em>Blockchain</em><em>Engineering</em></p>
+      <h1>How to Build a Bridge Between Two Blockchains with Different Scripting Languages (Using HTLCs)</h1>
+      <p class="meta"><time datetime="2026-12-03">3 December 2026</time> · 11 min read · by <a href="/">Elias Nemr</a></p>
+      <p class="dek">A practical guide to bridging two L1 blockchains with different scripting languages using hash time-locked contracts: design, timelocks, code and pitfalls.</p>
+      <nav class="toc" aria-label="On this page"><p>On this page</p><ol><li><a href="#the-two-building-blocks">The two building blocks</a></li><li><a href="#the-atomic-swap-step-by-step">The atomic swap, step by step</a></li><li><a href="#why-the-timelocks-must-be-staggered">Why the timelocks must be staggered</a></li><li><a href="#when-the-scripting-languages-differ">When the scripting languages differ</a></li><li><a href="#the-same-contract-in-two-languages">The same contract in two languages</a></li><li><a href="#the-watcher-the-off-chain-half">The watcher: the off-chain half</a></li><li><a href="#from-a-swap-to-a-bridge">From a swap to a bridge</a></li><li><a href="#security-checklist">Security checklist</a></li><li><a href="#how-to-test-it">How to test it</a></li><li><a href="#when-htlcs-are-the-wrong-tool">When HTLCs are the wrong tool</a></li><li><a href="#the-short-version">The short version</a></li></ol></nav>
+      <div class="prose">
+<p>Two blockchains can't talk to each other. Each one only knows its own state, runs its own rules and often speaks a completely different programming language: a stack-based script on one side, a smart-contract VM on the other. So how do you move value from one to the other without trusting a middleman with your coins?</p>
+
+<p>One of the oldest answers is still one of the most elegant: the <strong>hash time-locked contract (HTLC)</strong>. It needs very little from each chain (check a hash, check the time, release funds) which is why it works even when the two chains share almost nothing else. This guide explains how HTLCs work, how to use them to build a bridge between two different L1 networks, which problems show up when the scripting languages differ, and what to watch out for.</p>
+
+<p>If you're new to the basics, start with <a href="/blog/how-blockchains-work-a-developers-mental-model/">How Blockchains Actually Work</a>.</p>
+
+<h2 id="the-two-building-blocks"><a class="anchor" href="#the-two-building-blocks">The two building blocks</a></h2>
+
+<p>An HTLC locks funds so that they can be spent in exactly two ways:</p>
+
+<ul>
+  <li><strong>The hash lock:</strong> the recipient can claim the funds by revealing a secret (the <em>preimage</em>) whose hash matches a value committed when the funds were locked.</li>
+  <li><strong>The time lock:</strong> if nobody claims before a deadline, the original sender can take the funds back.</li>
+</ul>
+
+<p>The magic is that revealing the secret on one chain makes it public, so anyone watching can use the same secret on another chain. That's how a payment on chain B can be made conditional on a payment on chain A, with no one in the middle holding the money. (The Lightning Network uses the same primitive to route payments across many hops.)</p>
+
+<h2 id="the-atomic-swap-step-by-step"><a class="anchor" href="#the-atomic-swap-step-by-step">The atomic swap, step by step</a></h2>
+
+<p>Suppose Alice holds coin A on chain A and Bob holds coin B on chain B, and they want to trade. Neither trusts the other.</p>
+
+<pre><code>1. Alice picks a random secret S and computes H = SHA-256(S).
+2. Alice locks her coins on chain A:  "Bob can claim with S before T_A, else Alice refunds."
+3. Bob sees the lock on chain A, checks the amount, hash and deadline, then
+   locks his coins on chain B with the SAME H:  "Alice can claim with S before T_B, else Bob refunds."
+4. Alice claims Bob's coins on chain B. That reveals S on chain B.
+5. Bob reads S from chain B and claims Alice's coins on chain A.
+
+   T_A  must be later than  T_B  (by a safe margin).</code></pre>
+
+<p>Either both transfers happen or neither does: that's the "atomic" part. If Alice never reveals S, both sides refund after their deadlines. If Alice reveals S to claim, Bob learns it at the same moment and can claim too.</p>
+
+<h2 id="why-the-timelocks-must-be-staggered"><a class="anchor" href="#why-the-timelocks-must-be-staggered">Why the timelocks must be staggered</a></h2>
+
+<p>Alice's lock must expire <strong>later</strong> than Bob's. Otherwise Alice could wait until her own lock on chain A is about to expire, reveal S on chain B to claim Bob's coins, and leave Bob too little time to use the secret on chain A, after which Alice would also refund her original coins and keep everything. With <code>T_A &gt; T_B</code>, Bob always has a window after S is revealed.</p>
+
+<p>How much later? The gap <code>T_A − T_B</code> must cover, in the worst case:</p>
+
+<ul>
+  <li>the time for Bob's claim to be <strong>included and safely confirmed</strong> on chain A (confirmations or finality);</li>
+  <li>a <strong>reorganisation</strong> margin on both chains;</li>
+  <li>fee spikes or <strong>congestion</strong> delaying a transaction;</li>
+  <li>Bob's watcher software being briefly offline.</li>
+</ul>
+
+<p>As an illustration only: with a slow chain A and a faster chain B, you might choose <code>T_A = 24 h</code> and <code>T_B = 12 h</code>, leaving 12 hours for Bob to claim after the secret is revealed. Real values depend on each chain's block time, finality rules and your risk tolerance, so derive them for your pair of chains and write the inequality down in your design.</p>
+
+<h2 id="when-the-scripting-languages-differ"><a class="anchor" href="#when-the-scripting-languages-differ">When the scripting languages differ</a></h2>
+
+<p>An HTLC needs the same logical contract on both sides, but each chain expresses it in its own language. These are the details that bite:</p>
+
+<table>
+  <thead><tr><th>Concern</th><th>What to decide</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Hash function</strong></td><td>Both chains must be able to compute the <em>same</em> hash. A chain that only offers one function (say, keccak-256) can't verify a lock built on another unless it exposes both. SHA-256 is widely available as an opcode or precompile, which is why it's the common choice.</td></tr>
+    <tr><td><strong>Preimage size</strong></td><td>Fix the secret to a set length (32 bytes is typical) and enforce it. Chains differ in stack and data limits, and an unconstrained length can break claims on one side.</td></tr>
+    <tr><td><strong>Time source</strong></td><td>One chain may measure time in block height, another in timestamps; some offer relative locks, others absolute. Convert deliberately and add margin, because block times vary.</td></tr>
+    <tr><td><strong>Finality</strong></td><td>Probabilistic finality (wait for N blocks) versus explicit finality changes how long you wait before acting on a lock or a revealed secret.</td></tr>
+    <tr><td><strong>Signatures and addresses</strong></td><td>Different curves and address formats. The recipient on each chain must be expressed in that chain's terms, and fixed at lock time.</td></tr>
+    <tr><td><strong>Amounts</strong></td><td>Different decimals and units. Define the exchange and rounding rules once, off-chain, and test the edge cases.</td></tr>
+    <tr><td><strong>Fees</strong></td><td>Claims cost fees. A claim that becomes uneconomic or impossible during a fee spike can run out the clock.</td></tr>
+  </tbody>
+</table>
+
+<p>The practical test for whether HTLCs are even possible between two chains is whether <strong>both</strong> can: (1) hash a value, (2) compare it with a stored one, (3) check the current time or height, and (4) release funds conditionally. If one chain lacks any of these, you need a different bridge design.</p>
+
+<h2 id="the-same-contract-in-two-languages"><a class="anchor" href="#the-same-contract-in-two-languages">The same contract in two languages</a></h2>
+
+<h3>A script-based chain (Bitcoin-style)</h3>
+
+<p>On a UTXO chain with a stack-based script, the HTLC is a script with two branches:</p>
+
+<pre><code>OP_IF
+    OP_SIZE 32 OP_EQUALVERIFY          # secret must be exactly 32 bytes
+    OP_SHA256 &lt;hash&gt; OP_EQUALVERIFY
+    &lt;recipient_pubkey&gt; OP_CHECKSIG
+OP_ELSE
+    &lt;expiry&gt; OP_CHECKLOCKTIMEVERIFY OP_DROP
+    &lt;sender_pubkey&gt; OP_CHECKSIG
+OP_ENDIF
+
+# claim:   &lt;recipient_sig&gt; &lt;secret&gt; OP_TRUE
+# refund:  &lt;sender_sig&gt; OP_FALSE   (only valid after expiry)</code></pre>
+
+<p>The secret appears in the claiming transaction's data, where the counterparty's watcher can read it. A standard for this pattern exists for Bitcoin: <a href="https://github.com/bitcoin/bips/blob/master/bip-0199.mediawiki" rel="noopener">BIP-199</a>.</p>
+
+<h3>A smart-contract chain (EVM / Solidity)</h3>
+
+<p>On an EVM chain the same logic becomes a contract. This minimal version for native ETH compiles with the Solidity compiler; it is a teaching example, not audited code:</p>
+
+<pre><code>// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+contract HashTimeLock {
+    struct Lock {
+        address payable sender;     // can refund after expiry
+        address payable recipient;  // gets the funds when the preimage is revealed
+        uint256 amount;
+        bytes32 hashLock;           // sha256(preimage), same hash the other chain checks
+        uint64 expiry;              // unix timestamp
+        bool settled;
+    }
+
+    mapping(bytes32 =&gt; Lock) public locks;
+
+    event Locked(bytes32 indexed id, address indexed sender, address indexed recipient,
+                 uint256 amount, bytes32 hashLock, uint64 expiry);
+    event Claimed(bytes32 indexed id, bytes32 preimage);   // watchers read the secret here
+    event Refunded(bytes32 indexed id);
+
+    function lock(address payable recipient, bytes32 hashLock, uint64 expiry)
+        external payable returns (bytes32 id)
+    {
+        require(msg.value &gt; 0, "no value");
+        require(expiry &gt; block.timestamp, "expiry in the past");
+        id = keccak256(abi.encode(msg.sender, recipient, hashLock, expiry, msg.value, block.number));
+        require(locks[id].amount == 0, "lock exists");
+        locks[id] = Lock(payable(msg.sender), recipient, msg.value, hashLock, expiry, false);
+        emit Locked(id, msg.sender, recipient, msg.value, hashLock, expiry);
+    }
+
+    // Anyone may submit the preimage, but funds always go to the recipient fixed at lock time,
+    // so a bot that sees the secret in the mempool cannot redirect the payout.
+    function claim(bytes32 id, bytes32 preimage) external {
+        Lock storage l = locks[id];
+        require(l.amount != 0 &amp;&amp; !l.settled, "not claimable");
+        require(block.timestamp &lt; l.expiry, "expired");
+        require(sha256(abi.encodePacked(preimage)) == l.hashLock, "bad preimage");
+        l.settled = true;                         // effects before interaction
+        emit Claimed(id, preimage);
+        (bool ok, ) = l.recipient.call{value: l.amount}("");
+        require(ok, "transfer failed");
+    }
+
+    function refund(bytes32 id) external {
+        Lock storage l = locks[id];
+        require(l.amount != 0 &amp;&amp; !l.settled, "not refundable");
+        require(block.timestamp &gt;= l.expiry, "not expired");
+        l.settled = true;
+        emit Refunded(id);
+        (bool ok, ) = l.sender.call{value: l.amount}("");
+        require(ok, "transfer failed");
+    }
+}</code></pre>
+
+<p>Notice what they share: the same hash (<code>sha256</code> on both), a fixed-size secret, a recipient fixed at lock time, and a deadline. The languages look nothing alike, but the <em>logic</em> matches. That's the whole trick of bridging dissimilar chains with HTLCs.</p>
+
+<p>For tokens instead of the native coin, the same pattern works with an approval and a token transfer in place of <code>msg.value</code>, plus the usual care around non-standard token behaviour.</p>
+
+<h2 id="the-watcher-the-off-chain-half"><a class="anchor" href="#the-watcher-the-off-chain-half">The watcher: the off-chain half</a></h2>
+
+<p>The contracts only enforce the rules. Something has to <em>watch</em> both chains and act in time. A bridge built on HTLCs is therefore a pair of contracts plus a service. In an LP-backed bridge, where a user locks on chain A and a liquidity provider mirrors on chain B, the service does this:</p>
+
+<pre><code>loop forever:
+    for lock in chain_a.new_locks(since=cursor_a):
+        if valid(lock):                       # amount, hash, recipient, enough time left
+            chain_b.lock(recipient=lock.counterparty,
+                         amount=convert(lock.amount),
+                         hash=lock.hash,
+                         expiry=lock.expiry - SAFETY_MARGIN)   # T_B &lt; T_A
+            save(lock.hash, "mirrored")
+
+    for claim in chain_b.new_claims(since=cursor_b):   # the secret was revealed
+        chain_a.claim(claim.hash, preimage=claim.preimage)
+        save(claim.hash, "settled")
+
+    for lk in unclaimed_and_expired():
+        refund(lk)</code></pre>
+
+<p>Treat this service like critical infrastructure: persist state so a restart doesn't forget a pending swap, make every action idempotent, wait for sufficient confirmations before reacting, alert on stuck swaps, and have a second instance or an on-call procedure. Most real losses in HTLC systems come from a watcher that was down at the wrong moment, not from broken cryptography.</p>
+
+<h2 id="from-a-swap-to-a-bridge"><a class="anchor" href="#from-a-swap-to-a-bridge">From a swap to a bridge</a></h2>
+
+<p>A plain atomic swap needs a counterparty who happens to hold what you want. A <strong>bridge</strong> built from HTLCs removes the search by using <strong>liquidity providers</strong> who hold funds on both chains and quote a price. The user locks on chain A, the provider mirrors on chain B, and the secret settles both. Users receive <em>native</em> assets on the destination chain, not wrapped tokens, which is a real advantage.</p>
+
+<p>The costs are liquidity (providers must pre-fund both sides), liveness (the user must claim in time, and wallets or a helper service must be online), and capacity (you can only move what the pool holds). If you need to move an asset that has no native form on the destination chain, you need a lock-and-mint design, which has different trust assumptions:</p>
+
+<table>
+  <thead><tr><th>Design</th><th>Trust model</th><th>Main trade-off</th></tr></thead>
+  <tbody>
+    <tr><td><strong>HTLC / atomic swap</strong></td><td>Trust-minimised: funds are never in anyone's custody</td><td>Needs liquidity and liveness; native assets only</td></tr>
+    <tr><td><strong>Multisig or MPC validators</strong></td><td>Trust a set of signers</td><td>Flexible and fast, but the signer set is the attack surface</td></tr>
+    <tr><td><strong>Light-client bridge</strong></td><td>Trust the source chain's consensus, verified on the other chain</td><td>Strong guarantees, but expensive and complex to build</td></tr>
+    <tr><td><strong>Optimistic bridge</strong></td><td>Trust that someone will challenge fraud in time</td><td>Cheap, but needs a challenge window and active watchers</td></tr>
+    <tr><td><strong>Zero-knowledge proof bridge</strong></td><td>Trust a proof system verified on-chain</td><td>Strong guarantees; heavy engineering and proving cost</td></tr>
+  </tbody>
+</table>
+
+<h2 id="security-checklist"><a class="anchor" href="#security-checklist">Security checklist</a></h2>
+
+<ul>
+  <li><strong>Timelock inequality:</strong> <code>T_A − T_B</code> must exceed confirmation time plus reorg, congestion and downtime margins. Write the calculation down and review it.</li>
+  <li><strong>Never reuse a hash.</strong> One secret per swap, generated with a cryptographically secure random source.</li>
+  <li><strong>Fix the recipient at lock time</strong>, so that revealing the secret in a public mempool can't be front-run to a different address.</li>
+  <li><strong>Handle the free option.</strong> The party who can choose when to reveal holds a free option on the price. Keep windows short, quote conservatively, and consider a small premium or deposit.</li>
+  <li><strong>Watch for griefing:</strong> someone locking funds and never completing ties up provider liquidity until expiry. Use minimums and rate limits.</li>
+  <li><strong>Reentrancy and standard bugs</strong> on the contract side: update state before external calls, and use the established libraries and an audit before holding real value.</li>
+  <li><strong>Units and decimals:</strong> test every edge case in your conversion function; rounding errors are value leaks.</li>
+  <li><strong>Reorg and finality handling:</strong> don't mirror a lock that can still be undone.</li>
+  <li><strong>Operational monitoring:</strong> alert on any swap approaching its deadline without a claim.</li>
+</ul>
+
+<h2 id="how-to-test-it"><a class="anchor" href="#how-to-test-it">How to test it</a></h2>
+
+<ol>
+  <li><strong>Unit-test each contract</strong> for every path: claim, wrong secret, early refund, late claim, double settle.</li>
+  <li><strong>Run both chains locally</strong> (a local node or regtest setup for each) and exercise the full swap end to end, including the unhappy paths: the user never reveals, the watcher is offline, one chain halts for a while.</li>
+  <li><strong>Property-test the timelock logic:</strong> for random block-time and delay scenarios, assert that no party can end up with both sides.</li>
+  <li><strong>Use public testnets</strong> to see real fee and congestion behaviour before mainnet.</li>
+  <li><strong>Get an independent audit</strong> of both contracts and the watcher's decision logic.</li>
+</ol>
+
+<h2 id="when-htlcs-are-the-wrong-tool"><a class="anchor" href="#when-htlcs-are-the-wrong-tool">When HTLCs are the wrong tool</a></h2>
+
+<p>For a real-world example of an operated bridge, with its own custody and a contract-enforced refund path, see <a href="/blog/how-i-built-a-usdt-bridge-between-minima-and-ethereum/">How I Built a USDT Bridge Between Minima and Ethereum</a>. If one of the chains can't hash and time-lock, HTLCs are out. If you need to move arbitrary assets or messages rather than swap native coins, or you can't rely on liquidity providers and users staying online, a validator-set, light-client or proof-based design is more suitable, accepting its different trust assumptions. And if you only need to swap occasionally, an existing audited protocol may be safer than writing your own.</p>
+
+<h2 id="the-short-version"><a class="anchor" href="#the-short-version">The short version</a></h2>
+
+<ul>
+  <li>An HTLC locks funds behind a <strong>hash</strong> and a <strong>deadline</strong>; revealing the secret on one chain lets someone claim on the other.</li>
+  <li>Use the <strong>same hash function</strong> and a fixed-size secret on both chains.</li>
+  <li>Make the first lock expire <strong>later</strong> than the second, with a margin that covers confirmations, reorgs, congestion and downtime.</li>
+  <li>The languages can differ completely as long as both chains can hash, compare, check time and release funds conditionally.</li>
+  <li>A bridge adds <strong>liquidity providers</strong> and a <strong>watcher service</strong> on top of the contracts. Build the watcher like critical infrastructure.</li>
+  <li>Test the unhappy paths and get an audit before real money is involved.</li>
+</ul>
+
+<p>If you're designing cross-chain infrastructure and want a second pair of eyes on the timelocks, the threat model or the watcher, <a href="/#hello">say hello</a>.</p>
+      </div>
+      <aside class="cta">
+        <h2>Want to be found — by people and by AI?</h2>
+        <p>I offer SEO and AI-SEO services: technical SEO, structured data, AI search optimisation and llms.txt. Tell me about your site.</p>
+        <a class="button" href="/#hello">Say hello <i aria-hidden="true">→</i></a>
+      </aside>
+      <section class="author">
+        <p class="who"><strong>Elias Nemr</strong> is a software engineer who has built and shipped products across Blockchain, Finance, E-Commerce, AI, Energy and Indie Games. <a class="inline" href="/">More about him →</a></p>
+        <p class="coffee-line">Found this useful? <a class="coffee" href="https://revolut.me/nemr" rel="noopener" target="_blank"><span aria-hidden="true">☕</span> Buy me a coffee</a></p>
+      </section>
+    </article>
+    <section class="more">
+      <h2>Keep reading</h2>
+      <ul class="cards">
+      <li><a class="card" href="/blog/how-i-built-a-usdt-bridge-between-minima-and-ethereum/">
+        <span class="tags"><em>Blockchain</em><em>Engineering</em></span>
+        <h3>How I Built a USDT Bridge Between Minima and Ethereum</h3>
+        <p>How I built a USDT bridge between Minima and Ethereum: the contract, monitors and payment workers, confirmations, refunds, reserves attestation, and the trade-offs.</p>
+        <span class="meta"><time datetime="2026-12-03">3 December 2026</time> · 8 min read</span>
+      </a></li>
+      <li><a class="card" href="/blog/how-blockchains-work-a-developers-mental-model/">
+        <span class="tags"><em>Blockchain</em><em>Engineering</em></span>
+        <h3>How Blockchains Actually Work: A Developer&#39;s Mental Model</h3>
+        <p>Skip the hype. A developer&#39;s mental model of blockchains: replicated state machines, hash-linked blocks, consensus, finality, fees and where smart contracts fit.</p>
+        <span class="meta"><time datetime="2026-12-02">2 December 2026</time> · 5 min read</span>
+      </a></li>
+      <li><a class="card" href="/blog/ab-testing-shopify-stores-experiments-drive-sales/">
+        <span class="tags"><em>E-Commerce</em><em>Engineering</em></span>
+        <h3>A/B Testing and Experiments on Shopify Stores: A Practical Guide to Driving Sales</h3>
+        <p>How to run A/B tests and experiments on a Shopify store: what to test, sample sizes, tools, common mistakes, and how to turn results into sales.</p>
+        <span class="meta"><time datetime="2026-12-03">3 December 2026</time> · 9 min read</span>
+      </a></li>
+      </ul>
+    </section>
+  </main>
+  <footer class="sitefoot">
+    <p>© 2026 Elias Nemr · <a href="/">nemr.app</a> · <a href="/blog/">Blog</a> · <a href="/rss.xml">RSS</a> · <a href="https://github.com/eliasnemr" rel="me noopener">GitHub</a> · <a href="https://linkedin.com/in/eliasnemr" rel="me noopener">LinkedIn</a> · <a href="https://t.me/eliasnem" rel="me noopener">Telegram</a> · <a href="https://www.threads.com/@eliasnem" rel="me noopener">Threads</a> · <a href="mailto:hello@nemr.app">hello@nemr.app</a></p>
+  </footer>
+</body>
+</html>
