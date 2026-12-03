@@ -7,8 +7,6 @@
 - Name: Elias Nemr
 - Role: Software Engineer
 - Industries worked in: Blockchain, Finance, E-Commerce, AI, Energy, Indie Games
-- E-commerce background: has worked at a product company with $100M+ in revenue, building a customer-service tool for support reps, automating fulfilment through a provider's API, and running A/B tests and experiments.
-- Blockchain background: previously worked in the crypto space as a lead developer, building dApps, wallets, exchanges, block explorers and developer documentation.
 - Earlier: co-founded Avopluto (2017–2019), a small web-development studio that moved businesses online.
 - Games (iPhone, on the App Store): Pompa the Chinchompa, a rolling puzzle (https://apps.apple.com/us/app/pompa-the-chinchompa/id6823087186), and Club Kitten, a cat-hatching game (https://apps.apple.com/hr/app/club-kitten/id6816022537). Build stories: https://nemr.app/blog/how-i-built-pompa-the-chinchompa/ and https://nemr.app/blog/how-i-built-club-kitten/
 - Services offered: SEO and AI-SEO (technical SEO, structured data, AI search / generative engine optimization, llms.txt). See https://nemr.app/#seo
