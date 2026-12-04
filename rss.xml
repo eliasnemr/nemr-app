@@ -6,7 +6,16 @@
     <atom:link href="https://nemr.app/rss.xml" rel="self" type="application/rss+xml"/>
     <description>Practical writing on AI, blockchain, SEO and AI-SEO, finance and software engineering.</description>
     <language>en</language>
-    <lastBuildDate>Thu, 03 Dec 2026 09:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Fri, 04 Dec 2026 09:00:00 GMT</lastBuildDate>
+    <item>
+      <title>Expo Exact vs Expo and React Native: What&#39;s Different and What the Performance Numbers Show</title>
+      <link>https://nemr.app/blog/expo-exact-vs-expo-react-native-performance/</link>
+      <guid isPermaLink="true">https://nemr.app/blog/expo-exact-vs-expo-react-native-performance/</guid>
+      <pubDate>Fri, 04 Dec 2026 09:00:00 GMT</pubDate>
+      <description>Expo&#39;s experimental Exact framework compared with Expo, React Native and React: the Contract language, native rendering, and which performance claims hold up.</description>
+      <category>Engineering</category>
+      <category>Mobile</category>
+    </item>
     <item>
       <title>A/B Testing and Experiments on Shopify Stores: A Practical Guide to Driving Sales</title>
       <link>https://nemr.app/blog/ab-testing-shopify-stores-experiments-drive-sales/</link>
