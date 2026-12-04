@@ -1,0 +1,125 @@
+---
+title: NitroUI: React on the UI Thread, and How It Differs from React Native and Expo
+description: NitroUI runs React on the UI thread and renders native views directly. What it changes versus React Native and Expo, what's claimed, and what isn't proven.
+date: 2026-12-04
+tags: Engineering, Mobile
+---
+<p>Two new cross-platform projects landed within a month of each other, and they make opposite bets. <a href="/blog/expo-exact-vs-expo-react-native-performance/">Expo's Exact</a> drops React and invents a new language. <strong>NitroUI</strong>, from the team at Margelo, keeps React and TypeScript exactly where they are and rebuilds everything underneath them. Its headline idea is in the title of the launch article: <em>React on the UI thread</em>.</p>
+
+<div class="note"><strong>A note on sources.</strong> I haven't built an app with NitroUI. This post is based on its GitHub README, its documentation and the launch article by Callstack's CEO, all read on 4 December 2026. It's days old, so expect details to change. Where something isn't stated in those pages, I say so rather than guess.</div>
+
+<h2>What NitroUI is</h2>
+
+<p>The README describes it in one line: build native iOS and Android apps with React and TypeScript. It's MIT-licensed and built by Margelo, the team behind the Nitro Modules native-module framework; the launch article says Margelo joined Callstack in September 2026 and dates the release to 1 December 2026. I couldn't find a version number or a stability label on the pages I read, and no packaged releases were listed on the repo, so treat it as brand new.</p>
+
+<p>The important sentence is the one the launch article leans on: it is "React, but it is not React Native". NitroUI has its own renderer, runtime and native layer. It wasn't built as a patch to React Native, and the article says the team hopes React Native picks up whatever ideas prove out.</p>
+
+<h2>The core idea: JavaScript on the UI thread</h2>
+
+<p>In a typical React Native app, your JavaScript runs on its own thread and talks to native views on the UI thread. That separation is what makes JS-driven apps easy to reason about, and it's also where a class of problems comes from: a tap has to hop across threads, work happens, and the result hops back, usually landing a frame or more later.</p>
+
+<p>NitroUI removes the hop. According to the launch article, JavaScript runs <em>on</em> the UI thread and renders UIKit and Android views synchronously, so a tap can render, commit and update the view in the same frame. Native code can call into JS and use the result in that same frame too. The article's examples are the places where thread hops hurt most: lists that scroll without blank rows, text inputs that stay in sync as you type, and recycled cells that draw in the same frame.</p>
+
+<p>The trade-off is obvious once you say it out loud: if your JavaScript runs on the UI thread, slow JavaScript <em>is</em> slow UI. That's why the rest of the design is about making the JS side as cheap as possible.</p>
+
+<h2>How it's built</h2>
+
+<ul>
+  <li><strong>Static Hermes.</strong> In release builds, React, its reconciler and the NitroUI renderer are compiled ahead of time with Static Hermes, and the layout engine is called through FFI. App code ships as Hermes bytecode, which the article says is what enables fast refresh and over-the-air updates.</li>
+  <li><strong>Its own layout engine.</strong> Layout defaults to Lynx's Starlight, with Yoga as an option. The docs call Starlight the fastest "in our benchmarks", but no numbers are given.</li>
+  <li><strong>Real native views.</strong> It renders UIKit views on iOS and Android views on Android. SwiftUI and Jetpack Compose aren't mentioned.</li>
+  <li><strong>Nitro for native code.</strong> Native modules use Nitro (v1, in a "bare" setup), with bindings generated from <code>.nitro.ts</code> specs and Swift and Kotlin as the main languages.</li>
+</ul>
+
+<p>The code looks like React, with NitroUI's own components and a <code>layout</code> prop rather than a style object:</p>
+
+<pre><code>import { Text, View } from 'nitro-ui-renderer'
+
+export function App() {
+  return (
+    &lt;View layout={{ flex: 1, justifyContent: 'center', paddingHorizontal: 24 }}&gt;
+      &lt;Text fontSize={28} fontWeight="bold"&gt;Field notes&lt;/Text&gt;
+    &lt;/View&gt;
+  )
+}</code></pre>
+
+<h2>How it differs from React Native, Expo and Exact</h2>
+
+<table>
+  <thead><tr><th></th><th>Expo + React Native</th><th>NitroUI</th><th>Expo Exact</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Language</strong></td><td>React, TypeScript</td><td>React, TypeScript</td><td>Contract language, TypeScript data module</td></tr>
+    <tr><td><strong>Where JS runs</strong></td><td>Its own thread</td><td>The UI thread</td><td>A sandboxed data module</td></tr>
+    <tr><td><strong>Renderer</strong></td><td>React Native's</td><td>Its own, to UIKit and Android views</td><td>Its own compiler; platform-drawn controls</td></tr>
+    <tr><td><strong>Release runtime</strong></td><td>Hermes</td><td>Static Hermes, ahead-of-time compiled core</td><td>Not React; a different runtime</td></tr>
+    <tr><td><strong>Targets</strong></td><td>iOS, Android, web</td><td>iOS and Android; web planned, no date</td><td>Web, iOS, macOS, Android, Linux</td></tr>
+    <tr><td><strong>Native project</strong></td><td>Expo can generate it for you</td><td><code>ios/</code> and <code>android/</code> folders checked into git, no continuous native generation</td><td>Own toolchain and checkout</td></tr>
+    <tr><td><strong>Maturity</strong></td><td>Production-proven</td><td>New (released 1 December 2026)</td><td>Experimental</td></tr>
+  </tbody>
+</table>
+
+<p>The practical contrast with Exact is the migration story. Exact asks you to rewrite in a new language. NitroUI asks you to rewrite your UI layer but keep React, hooks, state and the way your team thinks. The launch article says existing native code and Nitro Modules carry over, and that only the parts specific to React Native's host change. It describes migrating "flow by flow", starting with a single screen, and the docs link a migration guide that I haven't read.</p>
+
+<p>For a plain-English refresher on the stack NitroUI is positioning itself against, see my <a href="/blog/build-ios-android-apps-with-expo-react-native/">practical guide to Expo and React Native</a>.</p>
+
+<h2>The performance claims</h2>
+
+<p>This is the section where I'd like to give you numbers, and I can't, because the pages don't. There's no benchmark with a baseline, hardware or method anywhere in what I read. What exists:</p>
+
+<ul>
+  <li>The docs say the Starlight layout engine is "fastest in our benchmarks", with no figures.</li>
+  <li>The launch article says lists and text inputs behave better because rendering is synchronous, with no measurements.</li>
+  <li>On bundle size and memory versus React Native, the article's own answer is that numbers are coming, and that you can measure your own app today.</li>
+  <li>The article links four posts on X from developers trying it out. Those are anecdotes, and I haven't verified them.</li>
+</ul>
+
+<p>I'd read that as honest rather than evasive: the claim is architectural (no thread hop, ahead-of-time compiled core), and it will be settled by measurements on real apps, which don't exist publicly yet. Until then "faster than React Native" is a hypothesis with a plausible mechanism, not a result.</p>
+
+<h2>What isn't ready or isn't stated</h2>
+
+<ul>
+  <li><strong>Adding it to an existing native app</strong> (brownfield): the article says support is in progress, not finished.</li>
+  <li><strong>The library ecosystem.</strong> Storage, SQLite, networking and navigation are described as available today, and other native components are still being built. Anything that depends on React Native's own native-view ecosystem is a question mark.</li>
+  <li><strong>Web:</strong> planned, without a date.</li>
+  <li><strong>Not stated on the pages I read:</strong> production readiness or a stability policy, how it relates to React Native's new architecture, compatibility with Reanimated and gesture libraries, and which Expo workflows are supported (Expo is mentioned only as a source to migrate from).</li>
+  <li><strong>Heavy requirements:</strong> iOS builds need an Apple Silicon Mac and a very recent Xcode; Android needs a current SDK, NDK, CMake and JDK. That's normal for native work, but it's a step up from "scan a QR code in Expo Go".</li>
+</ul>
+
+<p>The launch article's own summary also bears repeating: React Native isn't going anywhere. NitroUI is a second path, not a replacement.</p>
+
+<h2>Would I try it?</h2>
+
+<ul>
+  <li><strong>Shipping an app soon:</strong> stay with Expo and React Native. They have the ecosystem, the store track record and the answers to every awkward question.</li>
+  <li><strong>A new app where UI-thread-bound interactions matter</strong> (long lists, rich text input, gesture-heavy screens) and you're comfortable on the edge: worth a prototype, with your own measurements.</li>
+  <li><strong>Curious where React on mobile is heading:</strong> read the launch article and try a throwaway app. Keeping React while changing the runtime is the more conservative of this month's two bets, and for a team already on React that's a real advantage.</li>
+</ul>
+
+<h2>What to watch for next</h2>
+
+<ul>
+  <li>Published benchmarks against React Native with Hermes on real devices, including memory and bundle size.</li>
+  <li>A stability policy and version numbers.</li>
+  <li>How far existing React Native libraries can be reused, and how brownfield support lands.</li>
+  <li>The web target, if and when it ships.</li>
+  <li>How it behaves under heavy JavaScript work, now that JS and UI share a thread.</li>
+</ul>
+
+<h2>The short version</h2>
+
+<ul>
+  <li>NitroUI keeps React and TypeScript but replaces the runtime and renderer: JavaScript runs on the UI thread and renders real native views synchronously.</li>
+  <li>It's built on Static Hermes, its own layout engine and Nitro for native code. It's explicitly not React Native.</li>
+  <li>Compared with Exact, it keeps your React skills; compared with React Native, it changes the architecture underneath them.</li>
+  <li>No benchmark numbers are published yet; the speed claim is architectural.</li>
+  <li>It's days old, with brownfield, ecosystem and web still to come.</li>
+</ul>
+
+<p>If you're choosing a mobile stack and want a second opinion, <a href="/#hello">say hello</a>.</p>
+
+<h2>Sources</h2>
+
+<ul>
+  <li><a href="https://github.com/margelo/nitro-ui">NitroUI on GitHub (Margelo)</a> and the <a href="https://nitro-ui.com/docs">NitroUI documentation</a></li>
+  <li><a href="https://www.callstack.com/blog/nitroui-puts-react-on-the-ui-thread">Callstack: NitroUI Puts React on the UI Thread</a></li>
+</ul>

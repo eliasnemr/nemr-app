@@ -17,6 +17,15 @@
       <category>Mobile</category>
     </item>
     <item>
+      <title>NitroUI: React on the UI Thread, and How It Differs from React Native and Expo</title>
+      <link>https://nemr.app/blog/nitroui-react-on-the-ui-thread-vs-react-native/</link>
+      <guid isPermaLink="true">https://nemr.app/blog/nitroui-react-on-the-ui-thread-vs-react-native/</guid>
+      <pubDate>Fri, 04 Dec 2026 09:00:00 GMT</pubDate>
+      <description>NitroUI runs React on the UI thread and renders native views directly. What it changes versus React Native and Expo, what&#39;s claimed, and what isn&#39;t proven.</description>
+      <category>Engineering</category>
+      <category>Mobile</category>
+    </item>
+    <item>
       <title>A/B Testing and Experiments on Shopify Stores: A Practical Guide to Driving Sales</title>
       <link>https://nemr.app/blog/ab-testing-shopify-stores-experiments-drive-sales/</link>
       <guid isPermaLink="true">https://nemr.app/blog/ab-testing-shopify-stores-experiments-drive-sales/</guid>
