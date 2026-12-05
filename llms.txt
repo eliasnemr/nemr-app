@@ -27,6 +27,7 @@
 
 ## Blog
 
+- [Synthetic Datasets for AI Agents: Better Evals, Fewer Tokens, Safer Tools](https://nemr.app/blog/synthetic-datasets-for-ai-agents-evals-tokens-security/): How synthetic datasets help you evaluate and train AI agents to use fewer tokens, finish tasks in fewer steps, and resist prompt injection, plus the traps to avoid.
 - [Expo Exact vs Expo and React Native: What's Different and What the Performance Numbers Show](https://nemr.app/blog/expo-exact-vs-expo-react-native-performance/): Expo's experimental Exact framework compared with Expo, React Native and React: the Contract language, native rendering, and which performance claims hold up.
 - [NitroUI: React on the UI Thread, and How It Differs from React Native and Expo](https://nemr.app/blog/nitroui-react-on-the-ui-thread-vs-react-native/): NitroUI runs React on the UI thread and renders native views directly. What it changes versus React Native and Expo, what's claimed, and what isn't proven.
 - [A/B Testing and Experiments on Shopify Stores: A Practical Guide to Driving Sales](https://nemr.app/blog/ab-testing-shopify-stores-experiments-drive-sales/): How to run A/B tests and experiments on a Shopify store: what to test, sample sizes, tools, common mistakes, and how to turn results into sales.

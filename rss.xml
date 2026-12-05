@@ -6,7 +6,16 @@
     <atom:link href="https://nemr.app/rss.xml" rel="self" type="application/rss+xml"/>
     <description>Practical writing on AI, blockchain, SEO and AI-SEO, finance and software engineering.</description>
     <language>en</language>
-    <lastBuildDate>Fri, 04 Dec 2026 09:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Sat, 05 Dec 2026 09:00:00 GMT</lastBuildDate>
+    <item>
+      <title>Synthetic Datasets for AI Agents: Better Evals, Fewer Tokens, Safer Tools</title>
+      <link>https://nemr.app/blog/synthetic-datasets-for-ai-agents-evals-tokens-security/</link>
+      <guid isPermaLink="true">https://nemr.app/blog/synthetic-datasets-for-ai-agents-evals-tokens-security/</guid>
+      <pubDate>Sat, 05 Dec 2026 09:00:00 GMT</pubDate>
+      <description>How synthetic datasets help you evaluate and train AI agents to use fewer tokens, finish tasks in fewer steps, and resist prompt injection, plus the traps to avoid.</description>
+      <category>AI</category>
+      <category>Engineering</category>
+    </item>
     <item>
       <title>Expo Exact vs Expo and React Native: What&#39;s Different and What the Performance Numbers Show</title>
       <link>https://nemr.app/blog/expo-exact-vs-expo-react-native-performance/</link>
