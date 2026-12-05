@@ -1,0 +1,207 @@
+---
+title: How I Built a USDT Bridge Between Minima and Ethereum
+description: Inside a USDT bridge between Minima and Ethereum: the contract, monitors, queues, batching, refunds, alerting, the outages that shaped it, and an honest trust model.
+date: 2026-12-03
+tags: Blockchain, Engineering
+---
+<p>Moving a stablecoin between two very different blockchains looks simple on a whiteboard and turns out to be mostly edge cases. Over roughly eleven months and more than three hundred commits, I built, alone, a bridge that lets people swap <strong>USDT on Ethereum</strong> for a USDT-backed token on the <strong>Minima</strong> network, and back again.</p>
+
+<p>This is the engineering story: how the pieces fit together, the design decisions that mattered, the outages and near-misses that reshaped the code, and the honest trust model. The live bridge is at <a href="https://mxusd.global" rel="noopener">mxusd.global</a>.</p>
+
+<div class="note"><strong>Educational, not financial advice.</strong> Bridges carry real risk. This describes the design as it was documented and built through 2026 (the project's public documentation was last updated on 20 August 2026), so check the live site for current figures, limits and protections before relying on anything here.</div>
+
+<h2>What it is, and what it isn't</h2>
+
+<p>The token on the Minima side is a <strong>claim on USDT held on Ethereum</strong>. When you swap USDT for it, your USDT is taken into custody on Ethereum and an equal amount of the Minima token is released to you. Swap back, and the token returns to the bridge and USDT is sent to your Ethereum address.</p>
+
+<p>This is an <strong>operated bridge</strong>, not a trustless one: an operator holds keys and runs the services that make payments. That's a legitimate design with real trade-offs, and part of this post is about making them visible. (For the trust-minimised alternative, see my guide to <a href="/blog/bridge-two-blockchains-different-scripting-languages-htlc/">bridging two L1s with different scripting languages using HTLCs</a>.)</p>
+
+<h2>The system at a glance</h2>
+
+<p>The project is a monorepo of five packages that deploy and scale separately:</p>
+
+<table>
+  <thead><tr><th>Package</th><th>Role</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Contracts</strong></td><td>Solidity bridge contract (OpenZeppelin 5, Hardhat), with about 50 tests.</td></tr>
+    <tr><td><strong>API</strong></td><td>A GraphQL service (Keystone) on PostgreSQL: the system of record for every deposit.</td></tr>
+    <tr><td><strong>Web app</strong></td><td>A Next.js front end where Ethereum users connect a wallet and deposit.</td></tr>
+    <tr><td><strong>MiniDapp</strong></td><td>A Minima-native app that lets Minima users swap from inside their own node UI.</td></tr>
+    <tr><td><strong>Processors</strong></td><td>TypeScript services that watch both chains and make payments: monitors, queue workers and schedulers.</td></tr>
+  </tbody>
+</table>
+
+<pre><code>Ethereum --events--> Ethereum monitor --> API/DB --> queue --> Minima worker --> payout on Minima
+Minima  --coins---> Minima monitor   --> API/DB --> queue --> Ethereum worker --> payout on Ethereum
+                                          ^                         |
+                                          '---- status updates -----'</code></pre>
+
+<p>Every deposit, whichever way it travels, becomes a row in the database, and everything else is a service moving that row through a state machine.</p>
+
+<h2>The contract: small, boring, defensive</h2>
+
+<p>The Ethereum contract does only what has to be on-chain:</p>
+
+<ul>
+  <li><strong>Deposits</strong> of supported ERC-20 tokens, each with a configured minimum and maximum, recorded with the depositor, amount, destination Minima address and timestamp, and announced with an event the monitors watch.</li>
+  <li><strong>A refund path.</strong> A deposit that hasn't been paid out becomes refundable after two hours, and the <em>depositor</em> can trigger it, not just the operator.</li>
+  <li><strong>Owner controls:</strong> add or remove tokens and limits, withdraw swept deposits, pause the bridge, and switch refunds off globally or for a single deposit.</li>
+  <li><strong>Standard defences:</strong> reentrancy guards, pausing, safe token transfers, and a requirement that the token reports decimals.</li>
+</ul>
+
+<p>The refund rule is the one worth reading carefully. Conceptually, a deposit is refundable only if all of these hold:</p>
+
+<pre><code>deposit exists
+AND not already withdrawn or refunded
+AND refunds are globally enabled
+AND refunds are not disabled for this deposit
+AND now &gt;= deposit time + 2 hours</code></pre>
+
+<p>The tests cover this rule from every side: not refundable immediately, refundable after the window, not refundable once swept, not refundable when switched off, refundable by the depositor and by the owner, and rejected for anyone else. Decimals get their own tests: 18-decimal, 6-decimal (like USDT) and zero-decimal tokens, because mixing up units is the classic bridge bug.</p>
+
+<h2>The database is the state machine</h2>
+
+<p>Each deposit row moves through explicit states:</p>
+
+<pre><code>pending    -> deposit event detected
+queued     -> added to the payment queue
+processing -> a worker has claimed it
+completed  -> paid on the destination chain
+failed     -> gave up, with a human-readable reason
+refunded   -> returned to the depositor
+
+(plus a separate withdrawal status: withdrawn / withdrawal_failed)</code></pre>
+
+<p>A few decisions here paid for themselves repeatedly:</p>
+
+<ul>
+  <li><strong>Unique keys do the idempotency.</strong> The deposit ID and the Minima coin ID are unique. If a monitor sees the same deposit twice, the second write simply fails to create a duplicate.</li>
+  <li><strong>The fee is stored on the deposit.</strong> The base fee and percentage that applied at payment time are recorded per row, so later config changes never rewrite history. The payout is <code>amount − max(baseFee, amount × percentage)</code>: a floor, not an extra charge.</li>
+  <li><strong>Every state change carries a message.</strong> "Batch processing started", "Invalid Mx address: …", "Batch payment completed. Transaction: …". When something goes wrong, the row tells you why.</li>
+</ul>
+
+<h2>Watching two chains</h2>
+
+<h3>Ethereum: cursor, confirmations and rate limits</h3>
+<p>The Ethereum monitor polls for contract events in block ranges. It keeps a <strong>cursor in the database</strong> (the last processed block, falling back to the contract's deployment block on first run), so a restart picks up exactly where it stopped. It only acts after a configurable number of confirmations (12 by default) so that a reorganisation can't make the bridge pay out against a deposit that no longer exists. Public RPC providers rate-limit, so a "too many requests" error puts the work back on the queue instead of failing the swap.</p>
+
+<h3>Minima: no events, so poll coins</h3>
+<p>Minima has no event logs to subscribe to. The monitor instead asks a payment service for the coins sitting on the bridge's deposit address, at a minimum <strong>coin depth</strong> (its version of confirmations). It parses each coin into a deposit, enforces the minimum and maximum amount, and filters out coin IDs it has already recorded. One detail came from an actual failure: when that payment service is down, it answers with a status flag and <em>no</em> payload. The first version destructured that into <code>undefined</code> and crashed with an unhelpful TypeError. Now the monitor checks the shape, logs "no coin list, skipping this poll", and tries again, backing off on errors.</p>
+
+<h2>Paying out: queues, batches and pure validation</h2>
+
+<p>Payments run on BullMQ queues backed by Redis. Workers process one job at a time with a rate limiter, jobs retry with exponential backoff, and finished jobs are pruned automatically.</p>
+
+<p>Minima payouts are <strong>batched</strong>, in groups of ten, and deposits to the same Minima address are grouped so that a person who deposits twice is paid in one transaction. The batch processor follows a strict sequence:</p>
+
+<ol>
+  <li><strong>Validate</strong> each deposit: it exists, it's still <code>queued</code>, it has a destination address, and the node confirms that address is valid. Invalid ones are marked failed with the reason, immediately.</li>
+  <li><strong>Mark valid ones <code>processing</code></strong> so no second worker can claim them.</li>
+  <li><strong>Pay the batch</strong> in a single transaction through the payment service.</li>
+  <li><strong>Map results back to individual deposits</strong> and write each one's outcome (transaction ID, block, fee used) to the database.</li>
+  <li>If anything <em>throws</em>, mark everything still in <code>processing</code> as failed with the error message, so nothing is left in limbo.</li>
+</ol>
+
+<p>The validation functions are deliberately <strong>pure</strong>: they read and return a verdict, and the orchestrator alone changes state. That separation made the logic easy to test and made it obvious where every state transition happens.</p>
+
+<h2>Money handling</h2>
+
+<ul>
+  <li><strong>Hot and cold wallets.</strong> Funds needed for payouts sit in hot wallets; excess is swept to cold storage by a scheduled job. There's also a rebalancer job for topping up hot-wallet balances.</li>
+  <li><strong>Gas is a dependency.</strong> The bridge checks the hot wallet's ETH balance and raises an alert as it runs low, because a bridge that can't pay gas can't pay anyone.</li>
+  <li><strong>Refunds on both sides.</strong> Ethereum refunds are contract-enforced. A scheduler also runs on an interval to handle refunds for Minima-initiated deposits that couldn't be completed.</li>
+</ul>
+
+<h2>Observability: the part I'd copy first</h2>
+
+<p>Most of the reliability came from a few observability ideas that are cheap to build:</p>
+
+<ul>
+  <li><strong>Liveness by absence.</strong> Each service writes a key to Redis on an interval with a time-to-live. If the key is <em>absent</em>, the process is dead or wedged. No clock comparison is needed, and nothing can silently go stale. The TTL must comfortably exceed the longest alarm threshold, otherwise the key expires before the check can call the service stale and the alarm never fires.</li>
+  <li><strong>A quiet alert channel.</strong> Activity (new swap, status changes) streams to one Telegram channel. Failures <em>also</em> go to a separate health channel that speaks only when something changes, so a message there means a human is needed. A failed swap in a busy activity feed reads like any other line and gets scrolled past.</li>
+  <li><strong>Alert state survives redeploys.</strong> The last-known status of each check is stored, so a redeploy doesn't re-alert. While something stays broken, it repeats at a sensible interval, not on every poll.</li>
+  <li><strong>A daily "all green" message,</strong> so that silence keeps meaning something.</li>
+  <li><strong>Alerts never block the write path.</strong> The hooks that send them are fire-and-forget and can't throw, so Telegram being down can never stop a deposit being recorded.</li>
+  <li>Plus the usual: error tracking, structured logs and a queue dashboard.</li>
+</ul>
+
+<h2>Incidents that shaped the code</h2>
+
+<h3>The transaction that was never going to confirm</h3>
+<p>A sweep transaction was broadcast with a priority fee so low that it was dropped from the mempool. The code waited for its receipt with no timeout. The worker sat waiting for something that would never exist. Because the queue renews a job's lock while the process is alive, the job never stalled out and was never reclaimed, so the queue held one "active" job for many hours and no deposit could be swept. The heartbeat and the health endpoint stayed <strong>green</strong> throughout, because the process was perfectly healthy; it was just stuck.</p>
+
+<p>The fix had two parts. First, every receipt wait is now bounded. Second, and more important, a timeout is treated as <strong>"outcome unknown"</strong>, not as a failure. The transaction might still mine later, or it might have been dropped, and recording a definite failure could strand a deposit that actually settled. The right response is to re-check on-chain state.</p>
+
+<pre><code>// the shape of the fix
+const receipt = await Promise.race([tx.wait(), timeout(LIMIT)]);
+if (!receipt) throw new ReceiptTimeout(tx.hash);   // UNKNOWN, not failed
+// callers re-check the chain instead of recording a failure</code></pre>
+
+<p>The lesson: a green health check only proves the process is alive. Monitor <em>progress</em> (is work completing?), not just liveness.</p>
+
+<h3>Verify before you close the escape hatch</h3>
+<p>A deposit's refund window closes when the bridge sweeps the funds out of the contract. A later hardening change of mine made the order of operations explicit: <strong>verify that the Minima payout is on-chain, with confirmations, before sweeping.</strong> The bridge is not allowed to close the user's escape hatch until it has proven the user was paid. Any irreversible step should wait for evidence that the step before it really happened.</p>
+
+<h3>Deploys that can strand a deposit</h3>
+<p>Because batching happens in memory for a short window, restarting containers at the wrong moment could leave a deposit stuck at <code>queued</code>, a state no query selects. So the deploy script encodes the safety gates learned during a hardening pass:</p>
+
+<ul>
+  <li>refuse to deploy while any deposit is in flight;</li>
+  <li>refuse on a dirty working tree, so the running image always matches a commit you can find;</li>
+  <li>take a fresh database dump first;</li>
+  <li>tag the outgoing image so rollback is one command, not a rebuild;</li>
+  <li>stamp the new image with the git SHA, so "what is running?" has an answer;</li>
+  <li>bring the API up and wait for it to be healthy before starting the processors that depend on it;</li>
+  <li>verify afterwards, and print the rollback command if anything fails.</li>
+</ul>
+
+<p>Turning hard-won lessons into a script means the next deploy, by me or anyone else, can't repeat them by accident.</p>
+
+<h2>A Minima-native front end</h2>
+
+<p>Ethereum users connect a wallet to the web app. Minima users don't have wallets in the browser; they run a node with its own UI. So there's also a <strong>MiniDapp</strong>: a small React app that runs inside the Minima node, previews the fee, sends the tokens to the bridge's deposit address, remembers the deposit IDs locally and shows a receipts page. Meeting each ecosystem's users where they already are made the bridge feel native on both sides.</p>
+
+<h2>The honest part: verifiable versus attested</h2>
+
+<p>I wrote a plain-language guide to checking the bridge yourself, built on one idea: separate what you can <em>verify</em> from what you must <em>trust</em>.</p>
+
+<table>
+  <thead><tr><th>Claim</th><th>Status</th></tr></thead>
+  <tbody>
+    <tr><td>USDT held in custody on Ethereum</td><td><strong>Verifiable</strong> by anyone, on-chain, permanently</td></tr>
+    <tr><td>The token you hold is the genuine one</td><td><strong>Verifiable</strong> via Minima's domain-validation mechanism</td></tr>
+    <tr><td>Your own swap completed</td><td><strong>Verifiable</strong> on both chains</td></tr>
+    <tr><td>The contract's rules and your refund right</td><td><strong>Verifiable</strong> in the contract code</td></tr>
+    <tr><td>Circulating supply and treasury holdings on Minima</td><td><strong>Attested</strong>: you're trusting the operator</td></tr>
+  </tbody>
+</table>
+
+<p>Why can't the Minima side be checked independently? Minima prunes spent history, and a node can only read the coins of addresses it tracks, so an outsider can't total an address or list a token's holders. Publishing treasury addresses would have <em>looked</em> like proof while providing none, so I labelled those figures "attested, not verifiable" instead. An honest label beats a convincing-looking number.</p>
+
+<p>One small, valuable check: <strong>anyone can create a token called "USDT" on Minima.</strong> The guide's first step is confirming your token's ID matches the one published at the bridge's own domain.</p>
+
+<h3>The trust model, stated plainly</h3>
+<p>As documented, trust was concentrated, and I said so in the documentation:</p>
+<ul>
+  <li>Custody was a <strong>single externally-owned key</strong>, not a contract with autonomous rules.</li>
+  <li>The same key controlled the contract: pause, refunds, withdrawals. There was <strong>no multisig and no timelock</strong>.</li>
+  <li>The contract had <strong>not been independently audited</strong>.</li>
+  <li>Backing relied on <strong>policy</strong>, not an on-chain rule.</li>
+</ul>
+<p>The natural hardening steps are multisig or MPC custody, timelocked admin actions and an independent audit. Writing the model down doesn't make it a problem; hiding it would.</p>
+
+<h2>What I'd tell anyone building a bridge</h2>
+
+<ul>
+  <li><strong>Choose your trust model first</strong> and publish it in plain language.</li>
+  <li><strong>Wait for finality,</strong> and verify your own payouts before releasing anything irreversible.</li>
+  <li><strong>Give users an exit that works without you,</strong> and be clear about its limits.</li>
+  <li><strong>Make the database a state machine</strong> with explicit states, unique keys and a message on every transition.</li>
+  <li><strong>Bound every wait.</strong> A timeout means "unknown"; re-check the chain, don't assume failure.</li>
+  <li><strong>Monitor progress, not just liveness.</strong> Use liveness-by-absence, a quiet alert channel and a daily all-green message.</li>
+  <li><strong>Encode deploy lessons in a script</strong> with gates, backups and one-command rollback.</li>
+  <li><strong>Treat gas and rate limits as production dependencies.</strong></li>
+  <li><strong>Separate "verifiable" from "attested"</strong> in everything you publish.</li>
+</ul>
+
+<p>For the theory behind trust-minimised designs, read <a href="/blog/bridge-two-blockchains-different-scripting-languages-htlc/">how to bridge two blockchains with HTLCs</a> and the <a href="/blog/how-blockchains-work-a-developers-mental-model/">developer's mental model of blockchains</a>. If you're designing cross-chain infrastructure and want a second pair of eyes, <a href="/#hello">say hello</a>.</p>

@@ -1,0 +1,182 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Elias Nemr — Blog</title>
+    <link>https://nemr.app/blog/</link>
+    <atom:link href="https://nemr.app/rss.xml" rel="self" type="application/rss+xml"/>
+    <description>Practical writing on AI, blockchain, SEO and AI-SEO, finance and software engineering.</description>
+    <language>en</language>
+    <lastBuildDate>Sat, 05 Dec 2026 09:00:00 GMT</lastBuildDate>
+    <item>
+      <title>Intercom Fin: Data Connectors, Workflows and Procedures That Free Up Your Support Team</title>
+      <link>https://nemr.app/blog/intercom-fin-data-connectors-workflows-procedures/</link>
+      <guid isPermaLink="true">https://nemr.app/blog/intercom-fin-data-connectors-workflows-procedures/</guid>
+      <pubDate>Sat, 05 Dec 2026 09:00:00 GMT</pubDate>
+      <description>How to set up Intercom&#39;s Fin AI Agent with data connectors, Workflows and Procedures so it resolves routine requests and your support reps can focus on harder work.</description>
+      <category>AI</category>
+      <category>Customer Support</category>
+    </item>
+    <item>
+      <title>Synthetic Datasets for AI Agents: Better Evals, Fewer Tokens, Safer Tools</title>
+      <link>https://nemr.app/blog/synthetic-datasets-for-ai-agents-evals-tokens-security/</link>
+      <guid isPermaLink="true">https://nemr.app/blog/synthetic-datasets-for-ai-agents-evals-tokens-security/</guid>
+      <pubDate>Sat, 05 Dec 2026 09:00:00 GMT</pubDate>
+      <description>How synthetic datasets help you evaluate and train AI agents to use fewer tokens, finish tasks in fewer steps, and resist prompt injection, plus the traps to avoid.</description>
+      <category>AI</category>
+      <category>Engineering</category>
+    </item>
+    <item>
+      <title>Expo Exact vs Expo and React Native: What&#39;s Different and What the Performance Numbers Show</title>
+      <link>https://nemr.app/blog/expo-exact-vs-expo-react-native-performance/</link>
+      <guid isPermaLink="true">https://nemr.app/blog/expo-exact-vs-expo-react-native-performance/</guid>
+      <pubDate>Fri, 04 Dec 2026 09:00:00 GMT</pubDate>
+      <description>Expo&#39;s experimental Exact framework compared with Expo, React Native and React: the Contract language, native rendering, and which performance claims hold up.</description>
+      <category>Engineering</category>
+      <category>Mobile</category>
+    </item>
+    <item>
+      <title>NitroUI: React on the UI Thread, and How It Differs from React Native and Expo</title>
+      <link>https://nemr.app/blog/nitroui-react-on-the-ui-thread-vs-react-native/</link>
+      <guid isPermaLink="true">https://nemr.app/blog/nitroui-react-on-the-ui-thread-vs-react-native/</guid>
+      <pubDate>Fri, 04 Dec 2026 09:00:00 GMT</pubDate>
+      <description>NitroUI runs React on the UI thread and renders native views directly. What it changes versus React Native and Expo, what&#39;s claimed, and what isn&#39;t proven.</description>
+      <category>Engineering</category>
+      <category>Mobile</category>
+    </item>
+    <item>
+      <title>A/B Testing and Experiments on Shopify Stores: A Practical Guide to Driving Sales</title>
+      <link>https://nemr.app/blog/ab-testing-shopify-stores-experiments-drive-sales/</link>
+      <guid isPermaLink="true">https://nemr.app/blog/ab-testing-shopify-stores-experiments-drive-sales/</guid>
+      <pubDate>Thu, 03 Dec 2026 09:00:00 GMT</pubDate>
+      <description>How to run A/B tests and experiments on a Shopify store: what to test, sample sizes, tools, common mistakes, and how to turn results into sales.</description>
+      <category>E-Commerce</category>
+      <category>Engineering</category>
+    </item>
+    <item>
+      <title>How to Build a Bridge Between Two Blockchains with Different Scripting Languages (Using HTLCs)</title>
+      <link>https://nemr.app/blog/bridge-two-blockchains-different-scripting-languages-htlc/</link>
+      <guid isPermaLink="true">https://nemr.app/blog/bridge-two-blockchains-different-scripting-languages-htlc/</guid>
+      <pubDate>Thu, 03 Dec 2026 09:00:00 GMT</pubDate>
+      <description>A practical guide to bridging two L1 blockchains with different scripting languages using hash time-locked contracts: design, timelocks, code and pitfalls.</description>
+      <category>Blockchain</category>
+      <category>Engineering</category>
+    </item>
+    <item>
+      <title>Building MakeYourHome3D: Turning a Floor Plan into a 3D Home with Claude</title>
+      <link>https://nemr.app/blog/building-makeyourhome3d-floor-plan-to-3d-with-claude/</link>
+      <guid isPermaLink="true">https://nemr.app/blog/building-makeyourhome3d-floor-plan-to-3d-with-claude/</guid>
+      <pubDate>Thu, 03 Dec 2026 09:00:00 GMT</pubDate>
+      <description>How I&#39;m building MakeYourHome3D, a floor-plan-to-3D-home tool, with Claude: the research, the Blender and asset decisions, benchmarks, and what&#39;s left before launch.</description>
+      <category>AI</category>
+      <category>Engineering</category>
+    </item>
+    <item>
+      <title>How I Built a USDT Bridge Between Minima and Ethereum</title>
+      <link>https://nemr.app/blog/how-i-built-a-usdt-bridge-between-minima-and-ethereum/</link>
+      <guid isPermaLink="true">https://nemr.app/blog/how-i-built-a-usdt-bridge-between-minima-and-ethereum/</guid>
+      <pubDate>Thu, 03 Dec 2026 09:00:00 GMT</pubDate>
+      <description>Inside a USDT bridge between Minima and Ethereum: the contract, monitors, queues, batching, refunds, alerting, the outages that shaped it, and an honest trust model.</description>
+      <category>Blockchain</category>
+      <category>Engineering</category>
+    </item>
+    <item>
+      <title>AI-SEO: How to Get Your Site Cited by ChatGPT, Claude and Perplexity</title>
+      <link>https://nemr.app/blog/ai-seo-get-cited-by-ai-assistants/</link>
+      <guid isPermaLink="true">https://nemr.app/blog/ai-seo-get-cited-by-ai-assistants/</guid>
+      <pubDate>Wed, 02 Dec 2026 09:00:00 GMT</pubDate>
+      <description>A practical guide to AI-SEO (GEO): how AI assistants find and quote websites, and what to change on your site so you get cited instead of skipped.</description>
+      <category>SEO</category>
+      <category>AI</category>
+    </item>
+    <item>
+      <title>Create Animated Characters with Claude and the Higgsfield MCP</title>
+      <link>https://nemr.app/blog/animated-characters-with-higgsfield-mcp-and-claude/</link>
+      <guid isPermaLink="true">https://nemr.app/blog/animated-characters-with-higgsfield-mcp-and-claude/</guid>
+      <pubDate>Wed, 02 Dec 2026 09:00:00 GMT</pubDate>
+      <description>A practical workflow for consistent animated characters using Claude and Higgsfield&#39;s MCP: setup, character bible, keyframes, shots, costs and pitfalls.</description>
+      <category>AI</category>
+      <category>Animation</category>
+    </item>
+    <item>
+      <title>Building iOS and Android Apps with Expo and React Native: A Practical Guide</title>
+      <link>https://nemr.app/blog/build-ios-android-apps-with-expo-react-native/</link>
+      <guid isPermaLink="true">https://nemr.app/blog/build-ios-android-apps-with-expo-react-native/</guid>
+      <pubDate>Wed, 02 Dec 2026 09:00:00 GMT</pubDate>
+      <description>How to build an iOS and Android app with Expo and React Native: when to choose it, setup, testing, builds, over-the-air updates, store submission and pitfalls.</description>
+      <category>Engineering</category>
+      <category>Mobile</category>
+    </item>
+    <item>
+      <title>Double-Entry Ledgers for Developers: Model Money Without Losing Any</title>
+      <link>https://nemr.app/blog/double-entry-ledgers-for-developers/</link>
+      <guid isPermaLink="true">https://nemr.app/blog/double-entry-ledgers-for-developers/</guid>
+      <pubDate>Wed, 02 Dec 2026 09:00:00 GMT</pubDate>
+      <description>Why money bugs are data-model bugs, and how double-entry ledgers, integer amounts, idempotency keys and reconciliation keep payment systems correct.</description>
+      <category>Finance</category>
+      <category>Engineering</category>
+    </item>
+    <item>
+      <title>How Blockchains Actually Work: A Developer&#39;s Mental Model</title>
+      <link>https://nemr.app/blog/how-blockchains-work-a-developers-mental-model/</link>
+      <guid isPermaLink="true">https://nemr.app/blog/how-blockchains-work-a-developers-mental-model/</guid>
+      <pubDate>Wed, 02 Dec 2026 09:00:00 GMT</pubDate>
+      <description>Skip the hype. A developer&#39;s mental model of blockchains: replicated state machines, hash-linked blocks, consensus, finality, fees and where smart contracts fit.</description>
+      <category>Blockchain</category>
+      <category>Engineering</category>
+    </item>
+    <item>
+      <title>How I Built Club Kitten, a Cozy Cat-Hatching Game for iPhone</title>
+      <link>https://nemr.app/blog/how-i-built-club-kitten/</link>
+      <guid isPermaLink="true">https://nemr.app/blog/how-i-built-club-kitten/</guid>
+      <pubDate>Wed, 02 Dec 2026 09:00:00 GMT</pubDate>
+      <description>How I built Club Kitten, a cozy cat-hatching iPhone game: cloud saves with Supabase, social features designed for safety, AI-made art and App Review lessons.</description>
+      <category>Indie Games</category>
+      <category>Engineering</category>
+    </item>
+    <item>
+      <title>How I Built Pompa the Chinchompa, a Rolling Puzzle Game for iPhone</title>
+      <link>https://nemr.app/blog/how-i-built-pompa-the-chinchompa/</link>
+      <guid isPermaLink="true">https://nemr.app/blog/how-i-built-pompa-the-chinchompa/</guid>
+      <pubDate>Wed, 02 Dec 2026 09:00:00 GMT</pubDate>
+      <description>How I built Pompa the Chinchompa, a rolling puzzle for iPhone: the solver behind every level, the loop bug I fixed, AI-made animation and App Store lessons.</description>
+      <category>Indie Games</category>
+      <category>Engineering</category>
+    </item>
+    <item>
+      <title>How the Particle Morph on This Site Works (Three.js, 11,000 Points)</title>
+      <link>https://nemr.app/blog/how-the-particle-morph-on-this-site-works/</link>
+      <guid isPermaLink="true">https://nemr.app/blog/how-the-particle-morph-on-this-site-works/</guid>
+      <pubDate>Wed, 02 Dec 2026 09:00:00 GMT</pubDate>
+      <description>A walkthrough of the three.js particle scene on nemr.app: sampling shapes, per-particle easing, a custom shader, pointer interaction and a small bundle.</description>
+      <category>Engineering</category>
+      <category>Indie Games</category>
+    </item>
+    <item>
+      <title>How to Build an iOS Game with Claude: A Practical Playbook</title>
+      <link>https://nemr.app/blog/how-to-build-an-ios-game-with-claude/</link>
+      <guid isPermaLink="true">https://nemr.app/blog/how-to-build-an-ios-game-with-claude/</guid>
+      <pubDate>Wed, 02 Dec 2026 09:00:00 GMT</pubDate>
+      <description>A practical playbook for building an iOS game with Claude Code, from two App Store games: design, a tested core, solvers, skills, automation and App Review.</description>
+      <category>Indie Games</category>
+      <category>AI</category>
+    </item>
+    <item>
+      <title>Shipping LLM Features to Production: Evals, Guardrails and the Boring Parts</title>
+      <link>https://nemr.app/blog/shipping-llm-features-to-production/</link>
+      <guid isPermaLink="true">https://nemr.app/blog/shipping-llm-features-to-production/</guid>
+      <pubDate>Wed, 02 Dec 2026 09:00:00 GMT</pubDate>
+      <description>What separates an LLM demo from a production feature: evals, structured outputs, retrieval quality, guardrails, cost and latency budgets, and observability.</description>
+      <category>AI</category>
+      <category>Engineering</category>
+    </item>
+    <item>
+      <title>A Technical SEO Checklist for Developers</title>
+      <link>https://nemr.app/blog/technical-seo-checklist-for-developers/</link>
+      <guid isPermaLink="true">https://nemr.app/blog/technical-seo-checklist-for-developers/</guid>
+      <pubDate>Wed, 02 Dec 2026 09:00:00 GMT</pubDate>
+      <description>A developer-friendly technical SEO checklist: crawlability, rendering, metadata, structured data, Core Web Vitals and monitoring, with the why behind each item.</description>
+      <category>SEO</category>
+      <category>Engineering</category>
+    </item>
+  </channel>
+</rss>

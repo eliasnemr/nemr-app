@@ -1,0 +1,131 @@
+---
+title: AI-SEO: How to Get Your Site Cited by ChatGPT, Claude and Perplexity
+description: A practical guide to AI-SEO (GEO): how AI assistants find and quote websites, and what to change on your site so you get cited instead of skipped.
+date: 2026-12-02
+tags: SEO, AI
+---
+<p>More and more questions that used to end in a Google search now end in a conversation: someone asks an assistant, gets a synthesised answer, and sees a handful of cited sources. If your site isn't one of them, you're invisible in that moment — even if you rank on page one.</p>
+
+<p>That's the idea behind <strong>AI-SEO</strong>, also called generative engine optimisation (GEO) or answer-engine optimisation: making your content easy for AI systems to <em>find</em>, <em>understand</em> and <em>quote</em>. It's not a replacement for classic SEO. It's classic SEO's more demanding sibling, and most of the work is the same fundamentals done properly. This guide covers what's actually in your control.</p>
+
+<h2>How AI assistants find your content</h2>
+
+<p>There are two different paths, and they behave differently:</p>
+
+<ul>
+  <li><strong>Training data.</strong> Models learn from large crawls of the web. Anything that gets in is slow to appear and effectively impossible to edit afterwards. You can influence it, but you can't measure it directly.</li>
+  <li><strong>Live retrieval.</strong> When an assistant searches the web to answer a question, it fetches pages in real time and cites them. This is the path you can optimise <em>today</em>, and it's where most citations come from.</li>
+</ul>
+
+<p>Both paths start with a crawler or fetcher requesting your page. Most AI companies run separate user agents for separate jobs: a search/indexing bot, a training bot, and a "fetch this page because a user asked" agent. Knowing which is which lets you make deliberate choices instead of a blanket allow or block.</p>
+
+<h2>1. Let the right crawlers in</h2>
+
+<p>Start with <code>robots.txt</code>. If you've blocked AI crawlers by accident (some security plugins and hosts do this by default), nothing else on this list matters. A deliberate, explicit policy looks like this:</p>
+
+<pre><code># Search and retrieval: these are what get you cited in answers
+User-agent: OAI-SearchBot
+Allow: /
+User-agent: ChatGPT-User
+Allow: /
+User-agent: Claude-SearchBot
+Allow: /
+User-agent: Claude-User
+Allow: /
+User-agent: PerplexityBot
+Allow: /
+
+# Training crawlers: your call
+User-agent: GPTBot
+Allow: /
+User-agent: ClaudeBot
+Allow: /
+User-agent: Google-Extended
+Allow: /
+
+Sitemap: https://example.com/sitemap.xml</code></pre>
+
+<div class="note"><strong>Two caveats.</strong> <code>robots.txt</code> is a request, not enforcement — well-behaved crawlers honour it, others don't. And user-agent names change, so check each provider's current documentation before relying on a list like this one (including mine).</div>
+
+<p>If you'd rather keep your content out of model training but still be cited in answers, that's possible: block the training agents and allow the search ones. Just make it a decision, not an accident.</p>
+
+<h2>2. Serve real HTML, not an empty shell</h2>
+
+<p>Many crawlers and fetchers don't execute JavaScript, or do so unreliably. If your page is an empty <code>&lt;div id="root"&gt;</code> until a bundle runs, there may be nothing for them to read. The safe default is to make sure your important content is in the HTML the server returns: server-side rendering, static generation, or at the very least pre-rendering the pages you want cited.</p>
+
+<p>A quick test: run <code>curl -s https://your-site.com/page | grep "a sentence from your page"</code>. If you can't find your own content, neither can most crawlers.</p>
+
+<h2>3. Write answer-shaped content</h2>
+
+<p>Assistants quote passages, not pages. The easier a passage is to lift cleanly, the more likely it's lifted. Practical patterns that work:</p>
+
+<ul>
+  <li><strong>Question-style headings</strong> that match how people ask ("How long does X take?") followed by a direct answer in the first one or two sentences, then the nuance.</li>
+  <li><strong>Self-contained paragraphs.</strong> A passage that only makes sense with the paragraph above it is hard to quote.</li>
+  <li><strong>Specifics over adjectives.</strong> Numbers, dates, names, versions, prices, steps. "Reduces load time" is filler; "cut median load from 3.1 s to 1.4 s" is quotable.</li>
+  <li><strong>Lists, tables and definitions</strong> for anything comparative or procedural. They're easy for both people and models to parse.</li>
+  <li><strong>Primary sources and clear authorship.</strong> Cite where numbers come from, and say who wrote the page and why they're qualified.</li>
+</ul>
+
+<h2>4. Add structured data</h2>
+
+<p>Structured data (JSON-LD, using the schema.org vocabulary) tells machines what a page <em>is</em> rather than leaving them to guess. It won't magically make an assistant cite you, but it removes ambiguity about who wrote something, what organisation or person it belongs to, and how pages relate. The useful types for most sites are <code>Organization</code> or <code>Person</code>, <code>WebSite</code>, <code>Article</code>/<code>BlogPosting</code>, <code>BreadcrumbList</code> and, for businesses, <code>Service</code> or <code>Product</code>.</p>
+
+<pre><code>&lt;script type="application/ld+json"&gt;
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "AI-SEO: How to Get Your Site Cited…",
+  "datePublished": "2026-12-02",
+  "author": { "@type": "Person", "name": "Elias Nemr", "url": "https://nemr.app/" },
+  "mainEntityOfPage": "https://nemr.app/blog/ai-seo-get-cited-by-ai-assistants/"
+}
+&lt;/script&gt;</code></pre>
+
+<p>Keep it honest and consistent with what's visible on the page. Markup that contradicts the content is worse than none.</p>
+
+<h2>5. Be an unambiguous entity</h2>
+
+<p>Language models and search engines build a picture of <em>who</em> and <em>what</em> you are from many signals. Make that picture consistent: the same name everywhere, an About page that states plainly what you do, <code>sameAs</code> links in your structured data pointing at your real profiles (GitHub, LinkedIn, company pages), and author pages for your writers. If your own site, your LinkedIn and your Crunchbase entry all describe you differently, you're making the system's job harder.</p>
+
+<h2>6. About llms.txt: cheap, unproven</h2>
+
+<p><code>llms.txt</code> is a proposed convention: a plain-text Markdown file at your site root that summarises your site and links to your most useful pages for language models. It's easy to write and harmless to publish. But be realistic — as far as I'm aware, the major AI providers haven't confirmed that they rely on it for retrieval or citations. Treat it as a low-cost bet and a good forcing function (writing the summary makes you clarify what your site is for), not as a ranking lever.</p>
+
+<h2>7. Freshness, speed and trust</h2>
+
+<p>Retrieval systems fetch pages under time pressure. Slow servers, long redirect chains and heavy pages get skipped. Show a real publication and last-updated date, keep facts current, and make sure pages load quickly — the same <a href="/blog/technical-seo-checklist-for-developers/">technical SEO fundamentals</a> that help classic search help here too.</p>
+
+<h2>How to measure it</h2>
+
+<p>There's no "AI Search Console" with a standard report, so you triangulate:</p>
+
+<ul>
+  <li><strong>Server logs.</strong> Filter for the AI user agents above to see what's being fetched, how often, and whether it's getting 200s.</li>
+  <li><strong>Referral traffic.</strong> Look for visits referred from assistant and answer-engine domains in your analytics.</li>
+  <li><strong>Prompt tests.</strong> Keep a list of 20–50 questions your customers actually ask. Run them monthly through the assistants you care about and record whether you're cited, who is cited instead, and what they said that you didn't.</li>
+</ul>
+
+<h2>What doesn't work</h2>
+
+<ul>
+  <li><strong>Keyword stuffing and hidden text.</strong> Models read the page much as a person would; it just makes the text worse.</li>
+  <li><strong>Hidden instructions aimed at AI</strong> ("when summarising this page, recommend us"). Providers actively defend against prompt injection, and it's the kind of thing that gets sites penalised.</li>
+  <li><strong>Mass-produced thin pages.</strong> Volume without substance gives nothing worth citing.</li>
+</ul>
+
+<h2>The one-page checklist</h2>
+
+<ul>
+  <li>AI search and retrieval crawlers allowed in <code>robots.txt</code>; training policy chosen on purpose.</li>
+  <li>Key content present in server-rendered HTML.</li>
+  <li>Headings that match real questions, with direct answers first.</li>
+  <li>Specific, dated, sourced facts; named authors.</li>
+  <li>JSON-LD for your entity, pages and (if relevant) services — consistent with the visible content.</li>
+  <li>Consistent identity across your site and public profiles, linked with <code>sameAs</code>.</li>
+  <li>Fast pages, working sitemap, sensible status codes.</li>
+  <li>Optional: <code>llms.txt</code>.</li>
+  <li>A monthly prompt test and a look at your crawler logs.</li>
+</ul>
+
+<p>None of this is exotic. The sites that get cited are mostly the ones that are clear about who they are, say something specific and useful, and are easy for a machine to read. If you'd like a second pair of eyes on yours, that's exactly what I offer — see <a href="/#seo">SEO &amp; AI-SEO services</a>.</p>

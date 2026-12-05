@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="en" style="--accent:#ff7a9c;--accent2:#ffd0a6">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>A/B Testing and Experiments on Shopify Stores: A Practical Guide to Driving Sales — Elias Nemr</title>
+  <meta name="description" content="How to run A/B tests and experiments on a Shopify store: what to test, sample sizes, tools, common mistakes, and how to turn results into sales.">
+  <meta name="author" content="Elias Nemr">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+  <meta name="theme-color" content="#07070b">
+  <meta name="color-scheme" content="dark">
+  <link rel="canonical" href="https://nemr.app/blog/ab-testing-shopify-stores-experiments-drive-sales/">
+  <link rel="alternate" type="application/rss+xml" title="Elias Nemr — Blog" href="/rss.xml">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="nemr.app">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:url" content="https://nemr.app/blog/ab-testing-shopify-stores-experiments-drive-sales/">
+  <meta property="og:title" content="A/B Testing and Experiments on Shopify Stores: A Practical Guide to Driving Sales — Elias Nemr">
+  <meta property="og:description" content="How to run A/B tests and experiments on a Shopify store: what to test, sample sizes, tools, common mistakes, and how to turn results into sales.">
+  <meta property="og:image" content="https://nemr.app/blog/ab-testing-shopify-stores-experiments-drive-sales/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="A/B Testing and Experiments on Shopify Stores: A Practical Guide to Driving Sales — Elias Nemr">
+  <meta name="twitter:description" content="How to run A/B tests and experiments on a Shopify store: what to test, sample sizes, tools, common mistakes, and how to turn results into sales.">
+  <meta name="twitter:image" content="https://nemr.app/blog/ab-testing-shopify-stores-experiments-drive-sales/og.png">
+  <meta property="article:published_time" content="2026-12-03">
+  <meta property="article:modified_time" content="2026-12-03">
+  <meta property="article:author" content="https://nemr.app/">
+  <meta property="article:tag" content="E-Commerce">
+  <meta property="article:tag" content="Engineering">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BlogPosting",
+      "@id": "https://nemr.app/blog/ab-testing-shopify-stores-experiments-drive-sales/#post",
+      "headline": "A/B Testing and Experiments on Shopify Stores: A Practical Guide to Driving Sales",
+      "description": "How to run A/B tests and experiments on a Shopify store: what to test, sample sizes, tools, common mistakes, and how to turn results into sales.",
+      "datePublished": "2026-12-03",
+      "dateModified": "2026-12-03",
+      "inLanguage": "en",
+      "wordCount": 1807,
+      "keywords": "E-Commerce, Engineering",
+      "image": "https://nemr.app/blog/ab-testing-shopify-stores-experiments-drive-sales/og.png",
+      "url": "https://nemr.app/blog/ab-testing-shopify-stores-experiments-drive-sales/",
+      "mainEntityOfPage": "https://nemr.app/blog/ab-testing-shopify-stores-experiments-drive-sales/",
+      "author": {
+        "@id": "https://nemr.app/#person"
+      },
+      "publisher": {
+        "@id": "https://nemr.app/#person"
+      },
+      "isPartOf": {
+        "@id": "https://nemr.app/blog/#blog"
+      }
+    },
+    {
+      "@type": "Person",
+      "@id": "https://nemr.app/#person",
+      "name": "Elias Nemr",
+      "url": "https://nemr.app/"
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "nemr.app",
+          "item": "https://nemr.app/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Blog",
+          "item": "https://nemr.app/blog/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "A/B Testing and Experiments on Shopify Stores: A Practical Guide to Driving Sales",
+          "item": "https://nemr.app/blog/ab-testing-shopify-stores-experiments-drive-sales/"
+        }
+      ]
+    }
+  ]
+}
+</script>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2307070b'/%3E%3Cpath d='M18 46V18l28 28V18' fill='none' stroke='%238b8bff' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/blog.css">
+  <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)}</script>
+  <script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body class="blog">
+  <header class="top">
+    <a class="brand" href="/" aria-label="nemr.app — home">nemr<span>.app</span></a>
+    <nav class="toplinks" aria-label="Main">
+      <a href="/blog/">Blog</a>
+      <a class="hello" href="/#hello">Say hello <i aria-hidden="true">→</i></a>
+    </nav>
+  </header>
+  <main class="post">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">nemr.app</a> <span>/</span> <a href="/blog/">Blog</a></nav>
+    <article>
+      <p class="tags"><em>E-Commerce</em><em>Engineering</em></p>
+      <h1>A/B Testing and Experiments on Shopify Stores: A Practical Guide to Driving Sales</h1>
+      <p class="meta"><time datetime="2026-12-03">3 December 2026</time> · 9 min read · by <a href="/">Elias Nemr</a></p>
+      <p class="dek">How to run A/B tests and experiments on a Shopify store: what to test, sample sizes, tools, common mistakes, and how to turn results into sales.</p>
+      <nav class="toc" aria-label="On this page"><p>On this page</p><ol><li><a href="#what-an-experiment-actually-is">What an experiment actually is</a></li><li><a href="#pick-the-right-metrics">Pick the right metrics</a></li><li><a href="#what-to-test-on-a-shopify-store">What to test on a Shopify store</a></li><li><a href="#how-to-run-tests-on-shopify">How to run tests on Shopify</a></li><li><a href="#sample-size-the-part-everyone-skips">Sample size: the part everyone skips</a></li><li><a href="#reading-the-results-honestly">Reading the results honestly</a></li><li><a href="#experiments-beyond-the-website">Experiments beyond the website</a></li><li><a href="#build-a-testing-programme-not-one-off-tests">Build a testing programme, not one-off tests</a></li><li><a href="#common-mistakes">Common mistakes</a></li><li><a href="#a-simple-90-day-starter-plan">A simple 90-day starter plan</a></li><li><a href="#sources-and-further-reading">Sources and further reading</a></li></ol></nav>
+      <div class="prose">
+<p>Every online shop is full of opinions. Should the free-shipping banner be bigger? Is the price better as "€49" or "from €49"? Will a review widget above the fold help, or just push the add-to-cart button down? Opinions are cheap, and the loudest person in the room often wins them.</p>
+
+<p><strong>Experiments replace opinions with evidence.</strong> You show different versions to similar visitors at the same time, measure what they do, and let the data decide. Done well, a steady programme of small tests compounds: a few percent here and there on conversion, order value or repeat purchases adds up to a meaningful difference in revenue, without buying a single extra visitor.</p>
+
+<p>This guide covers the practical side of running experiments on a <strong>Shopify</strong> store: what to test, how to measure it, how many visitors you really need, which tools exist, and the mistakes that quietly invalidate results. It's written in general terms and applies to most online shops.</p>
+
+<h2 id="what-an-experiment-actually-is"><a class="anchor" href="#what-an-experiment-actually-is">What an experiment actually is</a></h2>
+
+<p>A good experiment has four parts:</p>
+
+<ol>
+  <li><strong>A hypothesis:</strong> "If we show delivery dates on the product page, more visitors will add to cart, because uncertainty about delivery is a reason people hesitate."</li>
+  <li><strong>One meaningful change</strong> between the control (what you have now) and the variant. Change five things at once and you won't know which one mattered.</li>
+  <li><strong>A primary metric</strong> chosen <em>before</em> you start.</li>
+  <li><strong>A plan for how long to run</strong> and when you'll decide.</li>
+</ol>
+
+<p>Writing the hypothesis down is more useful than it sounds. The "because" is where you learn: when a test loses, you've disproved a belief about your customers, which is worth knowing.</p>
+
+<h2 id="pick-the-right-metrics"><a class="anchor" href="#pick-the-right-metrics">Pick the right metrics</a></h2>
+
+<p>Conversion rate is the usual starting point, but it can mislead. A discount can lift conversion and still lose money. Choose one <strong>primary metric</strong> and a few <strong>guardrails</strong> that must not get worse:</p>
+
+<ul>
+  <li><strong>Primary:</strong> conversion rate, or better, <strong>revenue per visitor</strong> (it combines conversion and order value) or profit per visitor if you can measure margin.</li>
+  <li><strong>Guardrails:</strong> average order value, refund and return rate, page speed, support contacts and repeat purchase rate.</li>
+  <li><strong>Diagnostic metrics</strong> (clicks, scroll depth, add-to-cart rate) help explain <em>why</em> a result happened, but shouldn't decide it.</li>
+</ul>
+
+<h2 id="what-to-test-on-a-shopify-store"><a class="anchor" href="#what-to-test-on-a-shopify-store">What to test on a Shopify store</a></h2>
+
+<table>
+  <thead><tr><th>Stage</th><th>Ideas worth testing</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Product page</strong></td><td>Image order and video; how the price and any discount are shown; delivery estimates; where reviews appear; size guides; short versus long descriptions.</td></tr>
+    <tr><td><strong>Collection pages</strong></td><td>Default sort order; filters; how many products load; badges such as "best seller".</td></tr>
+    <tr><td><strong>Cart</strong></td><td>Free-shipping thresholds and progress bars; upsell and bundle placement; trust messages; the visibility of the discount-code field.</td></tr>
+    <tr><td><strong>Offers and pricing</strong></td><td>Percentage versus fixed discounts; bundle pricing; shipping rates; minimum order values.</td></tr>
+    <tr><td><strong>Checkout</strong></td><td>Express payment options and their order; trust and delivery messaging (more limited on Shopify, see below).</td></tr>
+    <tr><td><strong>Marketing</strong></td><td>Ad creative and landing pages; email subject lines, send times and offers; pop-up timing.</td></tr>
+    <tr><td><strong>Speed</strong></td><td>Lighter images, fewer scripts. Faster pages tend to help every other metric.</td></tr>
+  </tbody>
+</table>
+
+<p>Prioritise tests where <strong>many visitors see the change</strong> and <strong>the change is large enough to matter</strong>. A new colour on a footer link will never reach a conclusion; a new shipping threshold or price presentation might.</p>
+
+<h2 id="how-to-run-tests-on-shopify"><a class="anchor" href="#how-to-run-tests-on-shopify">How to run tests on Shopify</a></h2>
+
+<p>Shopify's options change quickly, so check current documentation, but the landscape looks like this:</p>
+
+<ul>
+  <li><strong>Built-in testing.</strong> One 2026 guide says Shopify has added native A/B testing through a feature called Rollouts, covering whole-theme and checkout tests. It's worth checking what it supports for your plan and goals.</li>
+  <li><strong>Testing apps.</strong> Dedicated apps cover what native tools don't. <a href="https://apps.shopify.com/intelligems" rel="noopener">Intelligems</a> is positioned around price, shipping-rate and bundle tests. <a href="https://apps.shopify.com/shoplift" rel="noopener">Shoplift</a> focuses on theme and template tests that run from the theme customizer. General-purpose testing tools such as Convert and Kameleoon also integrate with Shopify. Most of the comparisons online are written by the vendors themselves, so run a trial and test against your own needs.</li>
+  <li><strong>Checkout is the hard part.</strong> Shopify's own community threads note there's no built-in way to A/B test checkout extensions, and customisation of checkout is largely a Shopify Plus feature. Since the move away from <code>checkout.liquid</code>, restrictions on third-party JavaScript mean you can't freely split-test the look and feel of checkout. Some tools work around this with cart attributes and checkout extensions, and discount or shipping logic that used to live in Shopify Scripts moves to <strong>Shopify Functions</strong>. If your tests depend on checkout, plan for extra engineering.</li>
+  <li><strong>Custom or headless stores.</strong> If you control the storefront code, you can assign variants yourself, on the server or at the edge, which avoids page flicker and gives you full control. It costs more engineering time and needs care to keep assignment consistent.</li>
+</ul>
+
+<p>Whatever tool you use, make sure the <strong>variant is recorded in your analytics</strong>, for example as an attribute on the visit or the order. You want to be able to reproduce any result in your own data instead of trusting a vendor dashboard blindly.</p>
+
+<h2 id="sample-size-the-part-everyone-skips"><a class="anchor" href="#sample-size-the-part-everyone-skips">Sample size: the part everyone skips</a></h2>
+
+<p>Most failed tests fail on arithmetic. To detect a small improvement in a rate like conversion, you need a surprising number of visitors. The table shows visitors <em>per variant</em> needed to detect a given relative lift with the usual settings (95% confidence, 80% power):</p>
+
+<table>
+  <thead><tr><th>Baseline conversion</th><th>Detect +5%</th><th>Detect +10%</th><th>Detect +20%</th></tr></thead>
+  <tbody>
+    <tr><td>2%</td><td>315,206</td><td>80,682</td><td>21,109</td></tr>
+    <tr><td>3%</td><td>207,938</td><td>53,211</td><td>13,914</td></tr>
+    <tr><td>5%</td><td>122,124</td><td>31,234</td><td>8,158</td></tr>
+  </tbody>
+</table>
+
+<p>Take a store converting at 3%. To reliably detect a 10% relative improvement (3.0% to 3.3%), you need about 53,000 visitors in <em>each</em> variant, roughly 106,000 in total. How long that takes depends on your traffic:</p>
+
+<table>
+  <thead><tr><th>Visitors per day (split 50/50)</th><th>Time to reach the sample</th></tr></thead>
+  <tbody>
+    <tr><td>1,000</td><td>about 15 weeks</td></tr>
+    <tr><td>2,000</td><td>about 8 weeks</td></tr>
+    <tr><td>5,000</td><td>about 3 weeks</td></tr>
+    <tr><td>20,000</td><td>about 1 week</td></tr>
+  </tbody>
+</table>
+
+<p>What this means in practice:</p>
+
+<ul>
+  <li><strong>Small stores should test big swings</strong> (price, offer, shipping threshold, whole-page layout), not button colours.</li>
+  <li><strong>Use a higher-traffic point in the funnel.</strong> Testing add-to-cart rate on product pages needs fewer visitors than testing completed purchases.</li>
+  <li><strong>Run whole weeks.</strong> Behaviour differs by weekday, so run at least one or two full weekly cycles, even if you reach the sample sooner.</li>
+  <li><strong>Decide the sample before you start,</strong> and don't stop the moment the dashboard turns green. Checking constantly and stopping at the first "significant" result inflates false positives badly.</li>
+</ul>
+
+<p>If you want to run the numbers yourself, this is all it takes:</p>
+
+<pre><code>from math import sqrt, ceil
+from statistics import NormalDist
+
+N = NormalDist()
+
+def visitors_per_variant(baseline, relative_lift, alpha=0.05, power=0.80):
+    p1, p2 = baseline, baseline * (1 + relative_lift)
+    za, zb = N.inv_cdf(1 - alpha / 2), N.inv_cdf(power)
+    pbar = (p1 + p2) / 2
+    n = (za * sqrt(2 * pbar * (1 - pbar)) + zb * sqrt(p1 * (1 - p1) + p2 * (1 - p2))) ** 2 / (p2 - p1) ** 2
+    return ceil(n)
+
+def two_proportion_z(conv_a, n_a, conv_b, n_b):
+    pa, pb = conv_a / n_a, conv_b / n_b
+    pooled = (conv_a + conv_b) / (n_a + n_b)
+    se = sqrt(pooled * (1 - pooled) * (1 / n_a + 1 / n_b))
+    z = (pb - pa) / se
+    return pa, pb, z, 2 * (1 - N.cdf(abs(z)))
+
+print(visitors_per_variant(0.03, 0.10))            # 53211
+print(two_proportion_z(1500, 50000, 1650, 50000))  # z = 2.72, p = 0.0066</code></pre>
+
+<h2 id="reading-the-results-honestly"><a class="anchor" href="#reading-the-results-honestly">Reading the results honestly</a></h2>
+
+<ul>
+  <li><strong>Check the split first.</strong> If you intended 50/50 and got 50,000 versus 52,000 visitors, something is wrong with assignment or tracking (a sample ratio mismatch). Don't trust a result until you've found out why.</li>
+  <li><strong>Statistical and practical significance differ.</strong> A "significant" 0.1% lift may not be worth shipping. Look at the confidence interval, not just the p-value, and ask whether even the low end of the range is worth it.</li>
+  <li><strong>Check guardrails.</strong> A version that wins on conversion but raises returns, lowers order value or slows the site may be a net loss.</li>
+  <li><strong>Be wary of slicing.</strong> Splitting a flat result into twenty segments will always find a "winner" by chance. Treat segment findings as hypotheses for the next test.</li>
+  <li><strong>Watch for novelty and seasonality.</strong> Something new can win simply because it's new, and a promotion or holiday can swamp the effect. Avoid starting tests right before big sales periods, or at least know their effect.</li>
+  <li><strong>Don't run overlapping tests</strong> on the same audience and the same step unless you understand how they interact.</li>
+</ul>
+
+<h2 id="experiments-beyond-the-website"><a class="anchor" href="#experiments-beyond-the-website">Experiments beyond the website</a></h2>
+
+<p>The same thinking improves marketing decisions:</p>
+
+<ul>
+  <li><strong>Ad creative and landing pages:</strong> change one element at a time and judge on cost per purchase or profit, not clicks.</li>
+  <li><strong>Email and messaging:</strong> subject lines, offers and timing are easy to split, and the results come quickly.</li>
+  <li><strong>Channel value (incrementality):</strong> hold out a slice of your audience or a set of regions to see what sales would have happened <em>without</em> the campaign. It's the honest answer to "is this channel really working?".</li>
+  <li><strong>Pricing and offers:</strong> measure profit per visitor. A bigger discount may raise conversion and still lose money.</li>
+</ul>
+
+<h2 id="build-a-testing-programme-not-one-off-tests"><a class="anchor" href="#build-a-testing-programme-not-one-off-tests">Build a testing programme, not one-off tests</a></h2>
+
+<ol>
+  <li><strong>Keep a backlog</strong> of ideas, each with a hypothesis and a rough score for impact, confidence and ease.</li>
+  <li><strong>Keep a test log</strong> with the hypothesis, setup, dates, result and decision. Future you (and new teammates) will thank you.</li>
+  <li><strong>Expect most tests to be flat or to lose.</strong> That isn't failure; it's cheap learning, and it stops you shipping changes that would have hurt.</li>
+  <li><strong>Ship the winners fully</strong> and re-check them later; some effects fade.</li>
+  <li><strong>Mix big and small bets:</strong> big swings find step changes, small tests polish.</li>
+</ol>
+
+<h2 id="common-mistakes"><a class="anchor" href="#common-mistakes">Common mistakes</a></h2>
+
+<ul>
+  <li>Stopping the test early because the numbers look good (or bad).</li>
+  <li>Running tests with far too little traffic to reach a conclusion.</li>
+  <li>Testing several changes at once, then not knowing what worked.</li>
+  <li>Picking the metric after seeing the results.</li>
+  <li>Ignoring returns, margin and speed.</li>
+  <li>Letting a testing tool slow the page or flash the original content before the variant loads.</li>
+  <li>Never writing down what was learned.</li>
+</ul>
+
+<h2 id="a-simple-90-day-starter-plan"><a class="anchor" href="#a-simple-90-day-starter-plan">A simple 90-day starter plan</a></h2>
+
+<ol>
+  <li><strong>Weeks 1–2: measure.</strong> Make sure your analytics is trustworthy: purchases, revenue, and the funnel steps. Know your baseline conversion and traffic.</li>
+  <li><strong>Weeks 3–4: pick your first big test</strong> (for example a free-shipping threshold or how the price is displayed) and calculate the sample size and duration before starting.</li>
+  <li><strong>Weeks 5–8: run it</strong> for full weeks without peeking, then analyse with guardrails.</li>
+  <li><strong>Weeks 9–12: ship the result,</strong> log the learning, and run the next test from your backlog.</li>
+</ol>
+
+<p>The goal isn't to run as many tests as possible; it's to make better decisions with each one. If you'd like help setting up experimentation for an online shop, or making sure your analytics and measurement are sound, <a href="/#hello">say hello</a>. You might also find the <a href="/blog/technical-seo-checklist-for-developers/">technical SEO checklist</a> useful: faster, crawlable pages help both rankings and conversion.</p>
+
+<h2 id="sources-and-further-reading"><a class="anchor" href="#sources-and-further-reading">Sources and further reading</a></h2>
+
+<p>Shopify's features and the testing-tool market change often, and many comparisons are vendor-written, so treat these as starting points and check current documentation.</p>
+
+<ul>
+  <li><a href="https://help.shopify.com/en/manual/checkout-settings/checkout-extensibility/checkout-upgrade" rel="noopener">Shopify's Checkout Extensibility upgrade guide</a></li>
+  <li><a href="https://intelligems.io/resources/blog/the-evolution-of-checkout-customization-is-here" rel="noopener">Intelligems on Checkout Extensibility and A/B testing</a></li>
+  <li><a href="https://help.kameleoon.com/integrations/cms-e-commerce/shopify/shopify-checkout-ab-testing" rel="noopener">Kameleoon's notes on Shopify checkout A/B testing</a></li>
+  <li><a href="https://www.intelligems.io/resources/blog/best-testing-tools-for-shopify" rel="noopener">Intelligems: testing tools for Shopify</a> (vendor guide)</li>
+</ul>
+      </div>
+      <aside class="cta">
+        <h2>Want to be found — by people and by AI?</h2>
+        <p>I offer SEO and AI-SEO services: technical SEO, structured data, AI search optimisation and llms.txt. Tell me about your site.</p>
+        <a class="button" href="/#hello">Say hello <i aria-hidden="true">→</i></a>
+      </aside>
+      <section class="author">
+        <p class="who"><strong>Elias Nemr</strong> is a software engineer who has built and shipped products across Blockchain, Finance, E-Commerce, AI, Energy and Indie Games. <a class="inline" href="/">More about him →</a></p>
+        <p class="coffee-line">Found this useful? <a class="coffee" href="https://revolut.me/nemr" rel="noopener" target="_blank"><span aria-hidden="true">☕</span> Buy me a coffee</a></p>
+      </section>
+    </article>
+    <section class="more">
+      <h2>Keep reading</h2>
+      <ul class="cards">
+      <li><a class="card" href="/blog/synthetic-datasets-for-ai-agents-evals-tokens-security/">
+        <span class="tags"><em>AI</em><em>Engineering</em></span>
+        <h3>Synthetic Datasets for AI Agents: Better Evals, Fewer Tokens, Safer Tools</h3>
+        <p>How synthetic datasets help you evaluate and train AI agents to use fewer tokens, finish tasks in fewer steps, and resist prompt injection, plus the traps to avoid.</p>
+        <span class="meta"><time datetime="2026-12-05">5 December 2026</time> · 9 min read</span>
+      </a></li>
+      <li><a class="card" href="/blog/expo-exact-vs-expo-react-native-performance/">
+        <span class="tags"><em>Engineering</em><em>Mobile</em></span>
+        <h3>Expo Exact vs Expo and React Native: What&#39;s Different and What the Performance Numbers Show</h3>
+        <p>Expo&#39;s experimental Exact framework compared with Expo, React Native and React: the Contract language, native rendering, and which performance claims hold up.</p>
+        <span class="meta"><time datetime="2026-12-04">4 December 2026</time> · 8 min read</span>
+      </a></li>
+      <li><a class="card" href="/blog/nitroui-react-on-the-ui-thread-vs-react-native/">
+        <span class="tags"><em>Engineering</em><em>Mobile</em></span>
+        <h3>NitroUI: React on the UI Thread, and How It Differs from React Native and Expo</h3>
+        <p>NitroUI runs React on the UI thread and renders native views directly. What it changes versus React Native and Expo, what&#39;s claimed, and what isn&#39;t proven.</p>
+        <span class="meta"><time datetime="2026-12-04">4 December 2026</time> · 7 min read</span>
+      </a></li>
+      </ul>
+    </section>
+  </main>
+  <footer class="sitefoot">
+    <p>© 2026 Elias Nemr · <a href="/">nemr.app</a> · <a href="/blog/">Blog</a> · <a href="/rss.xml">RSS</a> · <a href="https://github.com/eliasnemr" rel="me noopener">GitHub</a> · <a href="https://linkedin.com/in/eliasnemr" rel="me noopener">LinkedIn</a> · <a href="https://t.me/eliasnem" rel="me noopener">Telegram</a> · <a href="https://www.threads.com/@eliasnem" rel="me noopener">Threads</a> · <a href="mailto:hello@nemr.app">hello@nemr.app</a></p>
+  </footer>
+</body>
+</html>

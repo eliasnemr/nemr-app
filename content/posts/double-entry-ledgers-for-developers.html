@@ -1,0 +1,111 @@
+---
+title: Double-Entry Ledgers for Developers: Model Money Without Losing Any
+description: Why money bugs are data-model bugs, and how double-entry ledgers, integer amounts, idempotency keys and reconciliation keep payment systems correct.
+date: 2026-12-02
+tags: Finance, Engineering
+---
+<p>If you've ever stored a customer's balance in a column called <code>balance</code> and updated it with <code>balance = balance + 10</code>, you've built the thing every payments engineer eventually regrets. It works until two requests race, a job retries, a refund arrives late, or finance asks "why is this number wrong?" — and you can't answer, because the history was overwritten.</p>
+
+<p>The fix is five hundred years old: <strong>double-entry bookkeeping</strong>. Here's how to apply it in code, and the handful of related habits that keep money systems correct.</p>
+
+<h2>Balances are derived, not stored</h2>
+
+<p>The central idea: don't store balances as the source of truth. Store an <strong>append-only record of every movement of money</strong> and <em>compute</em> balances from it. A balance column can exist as a cache, but if it ever disagrees with the entries, the entries win.</p>
+
+<p>Entries are never edited or deleted. If something was wrong, you post a new entry that reverses it. That gives you a complete audit trail for free, and it makes "what was the balance at 3 pm last Tuesday?" a query instead of an archaeology project.</p>
+
+<h2>Every transaction balances to zero</h2>
+
+<p>In double-entry, money never appears or disappears; it moves from one account to another. Each <strong>transaction</strong> consists of two or more <strong>entries</strong>, and the debits must equal the credits. A customer paying you $100 with a 3% card fee might look like:</p>
+
+<table>
+  <thead><tr><th>Account</th><th>Debit</th><th>Credit</th></tr></thead>
+  <tbody>
+    <tr><td>Cash at payment processor</td><td>97.00</td><td></td></tr>
+    <tr><td>Processing fees (expense)</td><td>3.00</td><td></td></tr>
+    <tr><td>Customer revenue</td><td></td><td>100.00</td></tr>
+  </tbody>
+</table>
+
+<p>That invariant — <em>the entries of every transaction sum to zero</em> — is a gift. It's a check you can enforce in the database and assert in tests, and it catches a whole class of bugs the moment they happen rather than at month-end.</p>
+
+<pre><code>CREATE TABLE accounts (
+  id        BIGSERIAL PRIMARY KEY,
+  name      TEXT NOT NULL,
+  currency  CHAR(3) NOT NULL
+);
+
+CREATE TABLE transactions (
+  id              BIGSERIAL PRIMARY KEY,
+  idempotency_key TEXT NOT NULL UNIQUE,
+  description     TEXT,
+  posted_at       TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TABLE entries (
+  id             BIGSERIAL PRIMARY KEY,
+  transaction_id BIGINT NOT NULL REFERENCES transactions(id),
+  account_id     BIGINT NOT NULL REFERENCES accounts(id),
+  amount         BIGINT NOT NULL  -- signed, in minor units; debits +, credits −
+);
+
+-- Invariant: every transaction sums to zero (check on commit or in application code)
+SELECT transaction_id FROM entries GROUP BY transaction_id HAVING SUM(amount) &lt;&gt; 0;</code></pre>
+
+<h2>Use integers, in minor units</h2>
+
+<p>Never store money as a floating-point number. <code>0.1 + 0.2</code> is not <code>0.3</code> in binary floating point, and the errors compound. Store <strong>integer minor units</strong> (cents, pence, fils) alongside a currency code. Two gotchas:</p>
+
+<ul>
+  <li><strong>Currencies have different exponents.</strong> USD has 2 decimal places, JPY has 0, and some currencies (like the Kuwaiti dinar) have 3. Look the exponent up from a currency table rather than assuming 100.</li>
+  <li><strong>Never add or compare across currencies</strong> without an explicit, recorded exchange rate. Make the type system stop you: a money value is an <code>(amount, currency)</code> pair, not a bare number.</li>
+</ul>
+
+<p>Rounding is a business decision, not a coding accident. When you split $100.00 three ways, someone gets the extra cent — decide who, write it down, and test it.</p>
+
+<h2>Make every write idempotent</h2>
+
+<p>Networks fail, clients retry, queues redeliver. If "charge the customer" runs twice, the customer pays twice. The standard defence is an <strong>idempotency key</strong>: the caller sends a unique key with each logical operation, and the server records it with a unique constraint. A retry with the same key returns the original result instead of creating a second transaction (note the <code>UNIQUE</code> column in the schema above).</p>
+
+<h2>Wrap each posting in a database transaction</h2>
+
+<p>All entries of a transaction must commit together or not at all. Use your database's ACID transaction to insert the transaction row and all its entries atomically, and lock or version the accounts you're checking against. If you enforce "balance must not go below zero", make sure two concurrent debits can't both pass the check — use <code>SELECT … FOR UPDATE</code> on the account row or a serialisable transaction.</p>
+
+<h2>Model pending money explicitly</h2>
+
+<p>Card payments and bank transfers aren't instant. A card authorisation is a promise, not money. Represent that with distinct states or accounts — for example, funds <em>pending</em>, <em>available</em> and <em>held</em> — and move money between them as events arrive. Collapsing "pending" into "settled" is how you end up showing customers money that later vanishes.</p>
+
+<h2>Corrections are new entries</h2>
+
+<p>Refunds, chargebacks and mistakes are posted as new transactions that reverse or adjust the originals, linked to them by reference. Keep <strong>two timestamps</strong> where it matters: when the thing happened in the real world (event time) and when you recorded it (posting time). Reports for a closed month shouldn't silently change because a late correction arrived.</p>
+
+<h2>Reconcile against the outside world</h2>
+
+<p>Your ledger is your belief about where the money is. Your bank, card processor and payment partners hold their own belief. <strong>Reconciliation</strong> is the routine job that compares the two, flags differences, and routes them to a human. Run it daily, and treat unexplained breaks as incidents. A ledger that's never reconciled is a story, not a record.</p>
+
+<h2>Publish events reliably</h2>
+
+<p>Other systems (emails, analytics, notifications) need to know when money moved. Writing to your database and then publishing to a queue as two separate steps will eventually leave them out of sync. The <strong>transactional outbox</strong> pattern fixes it: write the event to an <code>outbox</code> table in the <em>same</em> database transaction as the ledger entries, and have a separate process publish from that table with at-least-once delivery. Consumers dedupe by event id.</p>
+
+<h2>Test the invariants, not just the examples</h2>
+
+<ul>
+  <li><strong>Property-based tests:</strong> generate random sequences of operations and assert that every transaction sums to zero and no account violates its rules.</li>
+  <li><strong>Concurrency tests:</strong> fire many simultaneous requests at the same account and check the final balance.</li>
+  <li><strong>Replay tests:</strong> rebuild all balances from the entries and compare with the cached ones.</li>
+  <li><strong>Idempotency tests:</strong> send every write twice and assert nothing changes the second time.</li>
+</ul>
+
+<h2>The short version</h2>
+
+<ul>
+  <li>Append-only entries; balances are derived.</li>
+  <li>Every transaction sums to zero.</li>
+  <li>Integer minor units plus an explicit currency; never floats.</li>
+  <li>Idempotency keys on every write; atomic database transactions.</li>
+  <li>Explicit pending/held states; corrections are new entries.</li>
+  <li>Daily reconciliation against the outside world.</li>
+  <li>Outbox for events; invariant-based tests.</li>
+</ul>
+
+<p>Money software is unforgiving precisely because the numbers are easy to check and people do check them. Model it the way accountants have for centuries, and most of the scary bugs become impossible by construction.</p>

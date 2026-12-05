@@ -1,0 +1,129 @@
+---
+title: Expo Exact vs Expo and React Native: What's Different and What the Performance Numbers Show
+description: Expo's experimental Exact framework compared with Expo, React Native and React: the Contract language, native rendering, and which performance claims hold up.
+date: 2026-12-04
+tags: Engineering, Mobile
+---
+<p>Expo has published a new framework called <strong>Exact</strong>, and the first thing to know is that it isn't the next version of Expo. It's a separate, experimental project with its own language, its own toolchain and, as far as the docs say, no React in it. That makes "how does it compare to Expo and React Native?" a more interesting question than it first sounds, because the honest answer starts with "it's a different kind of thing".</p>
+
+<div class="note"><strong>A note on sources.</strong> I haven't built an app with Exact. This post is based on Exact's own site and docs (read on 4 December 2026) and on third-party write-ups from the weeks after the announcement. The project is young and moving daily, so details will change. Performance figures below are labelled by who produced them; most are Expo's own targets, not independent measurements.</div>
+
+<h2>What Exact is</h2>
+
+<p>Exact's home page describes it as an agent-native, all-platform app framework from Expo. Coverage dates the public announcement to around 9–10 November 2026. The source lives at <code>github.com/expo/exact</code>, and the start page says there's no npm package: you work from a git checkout of the repository.</p>
+
+<p>The docs I read don't label it alpha or beta and don't show a version number, but third-party coverage consistently calls it experimental, pre-1.0 and under daily development. Treat it as a research-grade project, not something to bet a product on yet.</p>
+
+<p>Platforms: the docs include checks for web, iOS, Android, macOS, Linux and Windows. Third-party coverage says web, iOS, macOS, Android and Linux are the working targets, with Windows earlier in development. Controls are drawn by each platform rather than through a web view.</p>
+
+<h2>How it differs from Expo, React Native and React</h2>
+
+<p>Here's the structural difference, as best I can tell from the docs.</p>
+
+<table>
+  <thead><tr><th></th><th>Expo + React Native</th><th>Exact</th></tr></thead>
+  <tbody>
+    <tr><td><strong>UI language</strong></td><td>React components in JSX/TSX</td><td>A declarative language called <strong>Contract</strong>, in <code>.contract</code> files</td></tr>
+    <tr><td><strong>Logic</strong></td><td>TypeScript alongside the UI, using the npm ecosystem</td><td>A separate TypeScript data module (<code>app.ts</code>), optionally a Rust crate; Swift or Kotlin for native modules</td></tr>
+    <tr><td><strong>Rendering</strong></td><td>React drives native views through the React Native renderer</td><td>Exact compiles Contract for the web and for native hosts; each platform draws its own controls</td></tr>
+    <tr><td><strong>Tooling</strong></td><td>npm, Metro, Expo CLI, EAS</td><td>Bun and a repo script; no npm package</td></tr>
+    <tr><td><strong>Ecosystem</strong></td><td>Huge: npm, Expo Modules, community libraries</td><td>Small: recipes for things like auth, backends and purchases; pure-JavaScript packages only</td></tr>
+    <tr><td><strong>Maturity</strong></td><td>Production-proven, widely used</td><td>Experimental, pre-1.0</td></tr>
+  </tbody>
+</table>
+
+<p>A few details worth spelling out:</p>
+
+<ul>
+  <li><strong>A Contract app is a handful of files.</strong> <code>app.contract</code> describes the interface, state and interactions; <code>app.ts</code> holds data logic; <code>app.test.contract</code> holds tests; <code>app.json</code> is config. Views use HTML-like tags and CSS-style property names (<code>background-color</code>, not <code>backgroundColor</code>), and events are written as <code>press</code> rather than <code>onPress</code>.</li>
+  <li><strong>The data module is sandboxed.</strong> The docs say it refuses Node APIs, the DOM and calls such as <code>Date.now</code>, <code>setInterval</code>, <code>window</code> and <code>process</code>, and that npm packages must be pure JavaScript. That constraint is part of how Exact keeps its behaviour predictable across platforms.</li>
+  <li><strong>React isn't mentioned.</strong> None of the Exact pages I read present React, JSX or React Native as the base, and none say whether React is used internally. Several third-party write-ups call it "React-free" and Rust-based; one lists TypeScript and React. I'd trust the repository over any of those summaries, including mine.</li>
+  <li><strong>Expo itself isn't replaced.</strong> The only Expo tie-ins in the docs are recipes for Expo's build service and push notifications on Android. Expo's SDK, Router and EAS aren't described as parts of Exact, and Expo has said its React Native–based framework will keep being supported. Exact is a parallel track.</li>
+</ul>
+
+<p>If you're newer to the existing stack, my <a href="/blog/build-ios-android-apps-with-expo-react-native/">practical guide to Expo and React Native</a> covers what that route looks like today.</p>
+
+<h2>What getting started looks like</h2>
+
+<p>You clone the repository and use a script to scaffold an app. The start page's flow, trimmed:</p>
+
+<pre><code>git clone https://github.com/expo/exact.git
+bun scripts/exact.mjs new ../hello
+bun .exact/checkout/scripts/exact.mjs setup --platform web
+bun exact.mjs test web
+bun exact.mjs web</code></pre>
+
+<p>It needs Bun (the docs ask for a recent version), plus the Rust toolchain for native builds and any app that uses Rust. A machine without Rust can still build web apps. iOS simulators need macOS.</p>
+
+<h2>The performance claims</h2>
+
+<p>This is the part most coverage leads with, so it's worth separating <em>who said what</em>.</p>
+
+<table>
+  <thead><tr><th>Claim</th><th>Who says it</th><th>How much to trust it</th></tr></thead>
+  <tbody>
+    <tr><td>~100 ms cold start and ~100 ms edit-to-screen reloads; zero app JavaScript before the first pixel; ~20 KB web runtime</td><td>Exact's home page, as "hard budgets"</td><td>Targets set by the project. No hardware, baseline or method is given on the pages I read, and no comparison with React Native or Expo.</td></tr>
+    <tr><td>On the RealWorld "Conduit" web benchmark: about 26 KB vs 81 KB of code, and roughly 300 ms ahead of a React 19 server-rendered build before hydration</td><td>A third-party write-up of the announcement's numbers</td><td>Self-reported by the project, not independently reproduced. Also a web comparison, not a mobile one.</td></tr>
+    <tr><td>iOS comparisons</td><td>Announcement, per third-party analysis</td><td>Against UIKit and SwiftUI, not React Native, according to one analysis.</td></tr>
+    <tr><td>"~3x lower input latency than React Native" for gestures</td><td>One write-up</td><td>Contradicted by another analysis that says no published comparison includes React Native on mobile. I wouldn't repeat it.</td></tr>
+    <tr><td>A three-tab weather app on an iPhone 14: Exact UI shown in 350 ms vs 333 ms for SwiftUI and for Expo React Native</td><td>An engineer's own test, reported by a third party</td><td>The only independent number I found. A one-frame difference, one small app, one device.</td></tr>
+  </tbody>
+</table>
+
+<p>Two more details from the docs keep the picture honest:</p>
+
+<ul>
+  <li>The stress-test page says plainly that none of its workloads claims automatic virtualization or 120 Hz performance, and that the metrics tool is a headless diagnostic, not a physical-display frame-rate test.</li>
+  <li>Exact's porting guide includes a developer's note that loading a 2 MB JSON catalog took 314 ms in Hermes on an iPhone 17 Pro Max versus 60 ms in Bun on a desktop, with about 220 ms of it spent building a derived list at load. That's a lesson about JavaScript on a phone (it's not an Expo benchmark), but it shows that "fast runtime" and "fast app" aren't the same thing.</li>
+</ul>
+
+<h2>Reading the numbers sensibly</h2>
+
+<p>Budgets like 100 ms cold start and no JavaScript before first pixel describe an <em>architecture</em> aimed at a particular outcome: get native pixels on screen before any app code runs, then add behaviour. That's a credible design goal, and it's the same instinct behind the best web performance work. What isn't yet established is how real apps with real data, images and lists behave once they're built on it.</p>
+
+<p>The 350 ms vs 333 ms result is the most useful single data point here, precisely because it's unexciting. A well-built React Native app already starts quickly enough that users don't perceive a frame of difference. If Exact's advantage is mostly in the floor (smaller runtime, less startup JavaScript, tighter feedback loops), that matters most for the web and for very constrained devices, and less for a typical phone app that's already fine.</p>
+
+<p>The other angle the project leans into is the developer loop: fast edit-to-present reloads, a test language built into the framework, and a toolchain designed so that coding agents can build, run and test an app across platforms. That's a different pitch from "faster than React Native", and it may be the more distinctive one.</p>
+
+<h2>Migration: there isn't one</h2>
+
+<p>Neither the announcement nor the docs say React Native code, npm packages or Expo Modules work inside Exact. The porting page is a rewrite guide, not an import path: each React Native prop has a Contract equivalent, and the logic has to fit the sandboxed data module. If you have an Expo app today, treat Exact as something to read about, not something to move to.</p>
+
+<h2>When would I look at Exact?</h2>
+
+<ul>
+  <li><strong>For a production app this quarter:</strong> no. Use Expo and React Native, or fully native. The ecosystem, hiring pool, tooling and store track record aren't comparable yet.</li>
+  <li><strong>For a side project or prototype where startup and bundle size are the point:</strong> maybe. Especially web-first tools where a ~20 KB runtime would be a real advantage, if the budgets hold up in practice.</li>
+  <li><strong>For curiosity about where cross-platform is heading:</strong> definitely. A framework that drops React, compiles a declarative language to native controls and is designed around agents writing and testing apps is a bet worth watching, whether or not it wins.</li>
+</ul>
+
+<h2>What to watch for next</h2>
+
+<ul>
+  <li>Independent benchmarks on real devices, including a like-for-like comparison against React Native with Hermes.</li>
+  <li>A packaged release, a version number and a stability policy.</li>
+  <li>Whether a library ecosystem forms around Contract, or whether pure-JavaScript-only is too limiting.</li>
+  <li>How accessibility, text input, lists and other hard UI problems hold up beyond the demo apps.</li>
+</ul>
+
+<h2>The short version</h2>
+
+<ul>
+  <li>Exact is an experimental framework from Expo, not a new Expo SDK. Expo and React Native continue separately.</li>
+  <li>It replaces React and JSX with a declarative language called Contract, with logic in a sandboxed TypeScript module and platform-drawn controls.</li>
+  <li>There's no migration path and a very small ecosystem so far.</li>
+  <li>Performance numbers are mostly Expo's own targets; the one independent test found a one-frame difference against Expo React Native.</li>
+  <li>The developer loop and agent-friendly design may matter more than raw speed.</li>
+</ul>
+
+<p>If you're deciding on a stack for an app and want a second opinion, <a href="/#hello">say hello</a>.</p>
+
+<h2>Sources</h2>
+
+<ul>
+  <li><a href="https://exact.expo.dev/start">Exact: start page</a> and the project's <a href="https://github.com/expo/exact">GitHub repository</a></li>
+  <li><a href="https://void.ma/en/publications/expo-exact-react-native-alternative/">void.ma: Expo Exact, the React-free framework vs React Native</a></li>
+  <li><a href="https://www.simonesaleri.dev/blog/expo-exact-agent-native-framework">Simone Saleri: Expo Exact, what it is and should you use it</a></li>
+  <li><a href="https://blog.bokvi.com/blog/expo-exact-agent-native-runtime/">Bokvi: Exact, Expo builds a framework for the agent first</a></li>
+  <li><a href="https://www.ramonchancay.me/blog/expo-exact-react-native-alternative">Ramon Chancay: Expo Exact, a React-free framework</a></li>
+</ul>
