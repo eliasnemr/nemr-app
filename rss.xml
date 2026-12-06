@@ -6,7 +6,26 @@
     <atom:link href="https://nemr.app/rss.xml" rel="self" type="application/rss+xml"/>
     <description>Practical writing on AI, blockchain, SEO and AI-SEO, finance and software engineering.</description>
     <language>en</language>
-    <lastBuildDate>Sat, 05 Dec 2026 09:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Sun, 06 Dec 2026 09:00:00 GMT</lastBuildDate>
+    <item>
+      <title>How I Built Go, a Mac Remote for iPhone, with Expo Exact (and Why It Feels So Fast)</title>
+      <link>https://nemr.app/blog/how-i-built-go-a-mac-remote-with-expo-exact/</link>
+      <guid isPermaLink="true">https://nemr.app/blog/how-i-built-go-a-mac-remote-with-expo-exact/</guid>
+      <pubDate>Sun, 06 Dec 2026 09:00:00 GMT</pubDate>
+      <description>Building Go, an iPhone remote for the Mac, with Expo&#39;s Exact framework: Contract for the screens, Swift for the hot path, and the choices that make it feel instant.</description>
+      <category>Engineering</category>
+      <category>Mobile</category>
+      <category>AI</category>
+    </item>
+    <item>
+      <title>How to Use Claude Code on the Go, from Your iPhone (and the App I Built for It)</title>
+      <link>https://nemr.app/blog/use-claude-code-on-the-go-from-your-iphone/</link>
+      <guid isPermaLink="true">https://nemr.app/blog/use-claude-code-on-the-go-from-your-iphone/</guid>
+      <pubDate>Sun, 06 Dec 2026 09:00:00 GMT</pubDate>
+      <description>Keep Claude Code working while you&#39;re away from your desk: how I drive it on my Mac from my iPhone with Go, the keys that matter, dictation, and a setup guide.</description>
+      <category>AI</category>
+      <category>Mobile</category>
+    </item>
     <item>
       <title>Intercom Fin: Data Connectors, Workflows and Procedures That Free Up Your Support Team</title>
       <link>https://nemr.app/blog/intercom-fin-data-connectors-workflows-procedures/</link>

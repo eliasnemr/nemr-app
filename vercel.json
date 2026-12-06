@@ -1,4 +1,8 @@
 {
+  "rewrites": [
+    { "source": "/go-remote", "destination": "https://goremote-chi.vercel.app/go-remote" },
+    { "source": "/go-remote/:path*", "destination": "https://goremote-chi.vercel.app/go-remote/:path*" }
+  ],
   "headers": [
     { "source": "/content/:path*", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }] },
     { "source": "/scripts/:path*", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }] }

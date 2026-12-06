@@ -1,0 +1,116 @@
+---
+title: How I Built Go, a Mac Remote for iPhone, with Expo Exact (and Why It Feels So Fast)
+description: Building Go, an iPhone remote for the Mac, with Expo's Exact framework: Contract for the screens, Swift for the hot path, and the choices that make it feel instant.
+date: 2026-12-06
+tags: Engineering, Mobile, AI
+---
+<p>A few days ago I wrote <a href="/blog/expo-exact-vs-expo-react-native-performance/">a comparison of Expo Exact and React Native</a> with a note at the top: I hadn't built anything with Exact yet. Now I have. <strong>Go</strong> is an iPhone and iPad app that turns your phone into a remote for your Mac: you see the Mac's screen live, tap to click, use a trackpad, type on a full Mac keyboard or just talk. It's on its way to the App Store, and its free Mac companion, <strong>Go Connect</strong>, is already <a href="/go-remote">available to download</a>.</p>
+
+<p>This post covers how it's put together, what Exact was like to build with, and the thing people notice first when they pick it up: <strong>how fast it feels</strong>.</p>
+
+<aside class="app-cta">
+  <p><strong>Go: Remote Control</strong>: your Mac, in your pocket.<small>iPhone and iPad, iOS 17 or later · free Mac companion · coming soon to the App Store</small></p>
+  <a class="store" href="/go-remote#waitlist">Join the waiting list →</a>
+</aside>
+
+<div class="gallery">
+  <figure><img src="/blog/how-i-built-go-a-mac-remote-with-expo-exact/img/remote.webp" width="520" height="1130" loading="lazy" alt="Go on iPhone showing a Mac's desktop with a Notes window, an app switcher row and a compact keyboard with esc, tab and arrow keys"><figcaption>The remote: the Mac above, keys below.</figcaption></figure>
+  <figure><img src="/blog/how-i-built-go-a-mac-remote-with-expo-exact/img/fullkeys.webp" width="520" height="1130" loading="lazy" alt="Go's full Mac keyboard with brightness, Mission Control, Spotlight, media and volume keys along the top"><figcaption>The full Mac keyboard, top row included.</figcaption></figure>
+  <figure><img src="/blog/how-i-built-go-a-mac-remote-with-expo-exact/img/trackpad.webp" width="520" height="1130" loading="lazy" alt="Go's trackpad mode, with the Mac's open apps in a row above it"><figcaption>Trackpad mode, with open apps one tap away.</figcaption></figure>
+</div>
+
+<h2>What Go is made of</h2>
+
+<p>Go is two apps that talk to each other over your Wi-Fi.</p>
+
+<ul>
+  <li><strong>Go Connect</strong>, on the Mac: a small menu bar app written in Swift and SwiftUI. It captures the screen with ScreenCaptureKit, sends it as JPEG frames, and turns the phone's taps, keys and gestures into real Mac input. It can also give the phone a display of its own, shaped like the phone, so windows open at a size you can read.</li>
+  <li><strong>Go</strong>, on the iPhone and iPad: the Exact app. Its screens are written in Exact's Contract language, with a small TypeScript data module and one native Swift module for the connection and the live screen.</li>
+</ul>
+
+<p>The connection is one TCP socket found by Bonjour and encrypted with TLS using a pre-shared key. Pairing is a QR code on the Mac that carries a 256-bit key; the phone keeps it in the Keychain. There's no account and no server in the middle. I wrote the wire format down as a short protocol document before writing much code, which turned out to matter more than anything else, because both sides (and Claude, who wrote most of the code with me) had one source of truth.</p>
+
+<h2>How the iPhone app splits up</h2>
+
+<p>Exact apps are a handful of files, and Go stuck to that shape:</p>
+
+<table>
+  <thead><tr><th>File</th><th>What it does</th><th>Size</th></tr></thead>
+  <tbody>
+    <tr><td><code>app.contract</code></td><td>Every screen: the tour, Your Macs, pairing, the remote, the keyboards, the paywall</td><td>~1,140 lines</td></tr>
+    <tr><td><code>app.ts</code></td><td>The data module: passes state up from Swift and keys down to it, plus a demo Mac for the web and tests</td><td>~110 lines</td></tr>
+    <tr><td><code>app.test.contract</code></td><td>Tests that drive the real screens</td><td>~260 lines</td></tr>
+    <tr><td><code>modules/apple/*.swift</code></td><td>Pairing, Bonjour, the TLS connection, and the native view that shows the Mac's screen</td><td>~1,600 lines</td></tr>
+  </tbody>
+</table>
+
+<p>Purchases, the camera for scanning the QR code, barcode detection and dictation all come from Exact's own packages (<code>@exact/purchases</code>, <code>@exact/camera</code>, <code>@exact/barcode-detection</code>, <code>@exact/speech-recognition</code>). Dictation runs on the iPhone; the text goes to the Mac as typed characters.</p>
+
+<p>The split I'd recommend to anyone: <strong>let Contract own the interface and let native code own the hot path.</strong> Contract is excellent at layout, state and navigation. The thing that has to happen dozens of times a second, decoding a frame and drawing it, never touches JavaScript at all.</p>
+
+<h2>Why it feels so fast</h2>
+
+<p>I haven't run a formal benchmark on Go, so I won't quote milliseconds. What I can do is explain the decisions behind the feel, because "fast" in a remote app is really three separate things.</p>
+
+<h3>1. The app is there the moment you open it</h3>
+
+<p>An Exact app on iOS is UIKit views. The tab bars, buttons, lists and sheets are the system's own, not drawn in a web view and not driven over a JavaScript bridge. Exact's stated budget is no app JavaScript before the first pixel, and in practice Go opens straight to your Macs without a loading screen. The data module is tiny (about 110 lines) because there's almost nothing for it to do on launch: ask Swift for the list of paired Macs, and show it.</p>
+
+<h3>2. Touches answer immediately</h3>
+
+<p>The Mac's screen is a native view (<code>mac-screen</code>) that Contract places on the page like any other element. Taps, holds and drags on it are handled in Swift, right where the touch lands, and go out on the socket straight away. A key press is one small message. Haptics fire on the phone at the moment of the press, not when the Mac replies, so the keyboard feels like a keyboard even before the screen catches up.</p>
+
+<h3>3. The screen never falls behind</h3>
+
+<p>This is where most remote apps feel sluggish: frames pile up in a queue, and you end up watching what happened half a second ago. Go avoids that at both ends:</p>
+
+<ul>
+  <li><strong>The Mac sends only when something changes.</strong> ScreenCaptureKit delivers a frame when the screen updates, so a still screen costs nothing and the link is free for your input.</li>
+  <li><strong>A backed-up frame is dropped, not queued.</strong> If the network is busy, the Mac skips that frame rather than sending it late. You always get the newest picture.</li>
+  <li><strong>The phone decodes off the main thread and keeps only the latest.</strong> Each JPEG is decoded and prepared for display in the background, and only the newest image is handed to the view. The interface thread is never stuck waiting on a picture.</li>
+  <li><strong>The phone gets a screen of its own.</strong> Rather than shrinking a 16:10 desktop onto a tall phone, Go Connect adds a virtual display in the phone's shape. Fewer pixels are wasted, frames are smaller, and text is readable without pinching.</li>
+</ul>
+
+<p>None of that is exotic. It's just that Exact made it easy to put each job in the right place: Contract for what you see, Swift for what has to be quick.</p>
+
+<figure class="wide"><img src="/blog/how-i-built-go-a-mac-remote-with-expo-exact/img/landscape.webp" width="1130" height="520" loading="lazy" alt="Go in landscape on iPhone, showing the whole Mac screen with keys floating on top"><figcaption>Turn the phone sideways and the Mac redraws for a wide screen.</figcaption></figure>
+
+<h2>What building with Exact was like</h2>
+
+<p>The best part was the <strong>loop</strong>. Exact is built so a coding agent can build, run, look at and drive the app on its own, and that's exactly how I used it with Claude Code. A few things made the biggest difference:</p>
+
+<ul>
+  <li><strong>A demo Mac everywhere.</strong> Both the Swift module and <code>app.ts</code> include a pretend connection with three paired Macs and a picture of a desktop. That meant every screen could be built, tested, driven and screenshotted on the web or in the simulator, with no Mac on the other end. Every App Store screenshot came from that demo.</li>
+  <li><strong>Tests in Contract.</strong> <code>app.test.contract</code> drives the real screens: pair a Mac, open the remote, switch keyboards, hit the paywall. When Claude changed a layout, the tests said whether it still worked before I picked up a phone.</li>
+  <li><strong><code>bun exact.mjs verify</code></strong> to check the app on each platform, and <strong><code>bun exact.mjs share</code></strong> to put a build on my own iPhone with a link.</li>
+  <li><strong>Native when needed, without ceremony.</strong> Dropping a Swift file into <code>modules/apple</code> and calling it from <code>app.ts</code> was straightforward. Contract asks the module for state, and the module announces when the state changed.</li>
+</ul>
+
+<p>And the honest downsides:</p>
+
+<ul>
+  <li><strong>It's pre-1.0 and changes daily.</strong> You build from a checkout of the repository. There's no stability promise, and some things I needed (like laying out panes either side of a folding phone's hinge) leaned on very new parts of the framework.</li>
+  <li><strong>The ecosystem is small.</strong> If Exact doesn't have a package for something, you write the native code yourself. For Go that was fine, because the hard part (the connection and the screen) had to be native anyway.</li>
+  <li><strong>Docs move fast.</strong> When something was wrong or missing, Exact asks you to record it with <code>bun exact.mjs feedback note</code>. I'd recommend doing that; it's how the rough edges get fixed.</li>
+</ul>
+
+<h2>Made for iPhone Duo, too</h2>
+
+<p>Because Contract lays out the remote as two panes, a folding phone was a nice bonus rather than a rewrite. Fold an iPhone Duo like a laptop and the Mac sits on the top half, with a full keyboard or trackpad on the bottom. Open it flat and you get the biggest Mac screen you've held in your hand.</p>
+
+<div class="gallery">
+  <figure><img src="/blog/how-i-built-go-a-mac-remote-with-expo-exact/img/duo.webp" width="600" height="804" loading="lazy" alt="Go on iPhone Duo folded like a laptop: the Mac's screen on top, a keyboard below"><figcaption>iPhone Duo, folded like a laptop.</figcaption></figure>
+  <figure><img src="/blog/how-i-built-go-a-mac-remote-with-expo-exact/img/home.webp" width="520" height="1130" loading="lazy" alt="Go's Your Macs screen listing paired Macs and which ones are nearby"><figcaption>Your Macs: every Mac you've paired.</figcaption></figure>
+  <figure><img src="/blog/how-i-built-go-a-mac-remote-with-expo-exact/img/pair.webp" width="520" height="1130" loading="lazy" alt="Go's pairing screen with a camera view for scanning the QR code shown by Go Connect on the Mac"><figcaption>Pairing: scan the code on your Mac.</figcaption></figure>
+</div>
+
+<h2>Would I build with Exact again?</h2>
+
+<p>For an app like Go, yes. The interface was quick to build and quick to change, the result looks and behaves like a native iOS app because it is one, and the agent-friendly loop let Claude test its own work instead of handing me something to check by hand. I'd still be careful putting a large product on a pre-1.0 framework. But for a focused app where the hot path is native anyway, it was a good fit.</p>
+
+<p>If you want to see how I use Go day to day, I wrote about <a href="/blog/use-claude-code-on-the-go-from-your-iphone/">using Claude Code from your iPhone</a>.</p>
+
+<aside class="app-cta">
+  <p><strong>Get Go when it launches</strong><small>Join the waiting list and I'll email you once it's on the App Store. Go Connect for Mac is free to download now.</small></p>
+  <a class="store" href="/go-remote#waitlist">Join the waiting list →</a>
+</aside>
