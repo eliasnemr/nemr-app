@@ -27,6 +27,7 @@
 
 ## Blog
 
+- [How I Built Pip, a Sled-Racing iPhone Game, with Claude Code: From Idea to App Store Connect](https://nemr.app/blog/how-i-built-pip/): How I built Pip, a penguin sled-racing iPhone game, with Claude Code: design, StoreKit, reminders, icon, App Store Connect assets, the build upload and a launch page.
 - [How I Built Go, a Mac Remote for iPhone, with Expo Exact (and Why It Feels So Fast)](https://nemr.app/blog/how-i-built-go-a-mac-remote-with-expo-exact/): Building Go, an iPhone remote for the Mac, with Expo's Exact framework: Contract for the screens, Swift for the hot path, and the choices that make it feel instant.
 - [How to Use Claude Code on the Go, from Your iPhone (and the App I Built for It)](https://nemr.app/blog/use-claude-code-on-the-go-from-your-iphone/): Keep Claude Code working while you're away from your desk: how I drive it on my Mac from my iPhone with Go, the keys that matter, dictation, and a setup guide.
 - [Intercom Fin: Data Connectors, Workflows and Procedures That Free Up Your Support Team](https://nemr.app/blog/intercom-fin-data-connectors-workflows-procedures/): How to set up Intercom's Fin AI Agent with data connectors, Workflows and Procedures so it resolves routine requests and your support reps can focus on harder work.

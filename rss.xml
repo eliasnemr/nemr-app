@@ -6,7 +6,16 @@
     <atom:link href="https://nemr.app/rss.xml" rel="self" type="application/rss+xml"/>
     <description>Practical writing on AI, blockchain, SEO and AI-SEO, finance and software engineering.</description>
     <language>en</language>
-    <lastBuildDate>Sun, 06 Dec 2026 09:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Mon, 07 Dec 2026 09:00:00 GMT</lastBuildDate>
+    <item>
+      <title>How I Built Pip, a Sled-Racing iPhone Game, with Claude Code: From Idea to App Store Connect</title>
+      <link>https://nemr.app/blog/how-i-built-pip/</link>
+      <guid isPermaLink="true">https://nemr.app/blog/how-i-built-pip/</guid>
+      <pubDate>Mon, 07 Dec 2026 09:00:00 GMT</pubDate>
+      <description>How I built Pip, a penguin sled-racing iPhone game, with Claude Code: design, StoreKit, reminders, icon, App Store Connect assets, the build upload and a launch page.</description>
+      <category>Indie Games</category>
+      <category>AI</category>
+    </item>
     <item>
       <title>How I Built Go, a Mac Remote for iPhone, with Expo Exact (and Why It Feels So Fast)</title>
       <link>https://nemr.app/blog/how-i-built-go-a-mac-remote-with-expo-exact/</link>
