@@ -28,7 +28,7 @@ const rfc822 = (d) => new Date(d + 'T09:00:00Z').toUTCString();
 
 // ── load posts ───────────────────────────────────────────────────────────────
 const home = await readFile(path.join(ROOT, 'index.html'), 'utf8');
-const ICON = home.match(/<link rel="icon"[^>]*>/)[0];
+const ICON = home.match(/<link rel="(?:icon|apple-touch-icon)"[^>]*>/g).join('\n  ');
 
 const dir = path.join(ROOT, 'content/posts');
 const posts = [];
