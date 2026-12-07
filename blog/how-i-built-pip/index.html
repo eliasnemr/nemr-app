@@ -41,7 +41,7 @@
       "datePublished": "2026-12-07",
       "dateModified": "2026-12-07",
       "inLanguage": "en",
-      "wordCount": 2389,
+      "wordCount": 2418,
       "keywords": "Indie Games, AI",
       "image": "https://nemr.app/blog/how-i-built-pip/og.png",
       "url": "https://nemr.app/blog/how-i-built-pip/",
@@ -110,9 +110,9 @@
     <article>
       <p class="tags"><em>Indie Games</em><em>AI</em></p>
       <h1>How I Built Pip, a Sled-Racing iPhone Game, with Claude Code: From Idea to App Store Connect</h1>
-      <p class="meta"><time datetime="2026-12-07">7 December 2026</time> · 11 min read · by <a href="/">Elias Nemr</a></p>
+      <p class="meta"><time datetime="2026-12-07">7 December 2026</time> · 12 min read · by <a href="/">Elias Nemr</a></p>
       <p class="dek">How I built Pip, a penguin sled-racing iPhone game, with Claude Code: design, StoreKit, reminders, icon, App Store Connect assets, the build upload and a launch page.</p>
-      <nav class="toc" aria-label="On this page"><p>On this page</p><ol><li><a href="#the-idea">The idea</a></li><li><a href="#the-setup">The setup</a></li><li><a href="#the-mcp-part-letting-claude-see-the-game">The MCP part: letting Claude see the game</a></li><li><a href="#game-design">Game design</a></li><li><a href="#the-in-app-purchase">The in-app purchase</a></li><li><a href="#a-daily-reminder-without-a-server">A daily reminder, without a server</a></li><li><a href="#the-icon-minimal-and-snowy">The icon: minimal and snowy</a></li><li><a href="#app-store-connect-the-paperwork">App Store Connect: the paperwork</a></li><li><a href="#archiving-and-uploading-from-the-terminal">Archiving and uploading from the terminal</a></li><li><a href="#a-launch-page-with-the-northern-lights">A launch page with the northern lights</a></li><li><a href="#what-i-d-tell-you-if-you-re-doing-this">What I&#39;d tell you if you&#39;re doing this</a></li><li><a href="#what-claude-didn-t-do-for-me">What Claude didn&#39;t do for me</a></li><li><a href="#try-it">Try it</a></li></ol></nav>
+      <nav class="toc" aria-label="On this page"><p>On this page</p><ol><li><a href="#the-idea">The idea</a></li><li><a href="#the-setup">The setup</a></li><li><a href="#the-mcp-part-letting-claude-see-the-game">The MCP part: letting Claude see the game</a></li><li><a href="#game-design">Game design</a></li><li><a href="#the-in-app-purchase">The in-app purchase</a></li><li><a href="#a-daily-reminder-without-a-server">A daily reminder, without a server</a></li><li><a href="#the-icon-from-minimal-to-the-game-s-own-sled">The icon: from minimal to the game&#39;s own sled</a></li><li><a href="#app-store-connect-the-paperwork">App Store Connect: the paperwork</a></li><li><a href="#archiving-and-uploading-from-the-terminal">Archiving and uploading from the terminal</a></li><li><a href="#a-launch-page-with-the-northern-lights">A launch page with the northern lights</a></li><li><a href="#what-i-d-tell-you-if-you-re-doing-this">What I&#39;d tell you if you&#39;re doing this</a></li><li><a href="#what-claude-didn-t-do-for-me">What Claude didn&#39;t do for me</a></li><li><a href="#try-it">Try it</a></li></ol></nav>
       <div class="prose">
 <script type="application/ld+json">
 {
@@ -212,16 +212,16 @@
 
 <p>I haven't yet waited for one to actually fire on a real device.</p>
 
-<h2 id="the-icon-minimal-and-snowy"><a class="anchor" href="#the-icon-minimal-and-snowy">The icon: minimal and snowy</a></h2>
+<h2 id="the-icon-from-minimal-to-the-game-s-own-sled"><a class="anchor" href="#the-icon-from-minimal-to-the-game-s-own-sled">The icon: from minimal to the game's own sled</a></h2>
 
-<p>I made one icon, then asked for a more minimal, snowier one, and we ended up with a flat Pip on an icy gradient with a snow drift. Two things to know:</p>
+<p>I made one icon, then asked for a more minimal, snowier one: a flat Pip on an icy gradient. After a few days I wanted it to match the game instead, so I rendered the game's own Pip and rainbow sled, seen from above exactly as in a run, onto a snowy background. Two things to know:</p>
 
 <ul>
   <li><strong>The App Store rejects icons with an alpha channel.</strong> The PNGs from <code>ImageRenderer</code> had one. Conversion tools that keep the alpha didn't help, so a tiny Swift command-line tool that draws the image onto an opaque white background fixed it. It's worth checking with <code>sips -g hasAlpha</code> before you upload.</li>
   <li><strong>One 1024 × 1024 image is enough.</strong> The asset catalog takes a single universal icon and Xcode produces the rest.</li>
 </ul>
 
-<img src="/blog/how-i-built-pip/img/icon.png" width="160" height="160" loading="lazy" alt="The Pip app icon: a minimal penguin with a teal scarf on an icy background" style="border-radius:36px;display:block;margin:0 auto 1.4em">
+<img src="/blog/how-i-built-pip/img/icon.png" width="160" height="160" loading="lazy" alt="The Pip app icon: Pip seen from above, sitting in a rainbow sled with a teal scarf, on a snowy background" style="border-radius:36px;display:block;margin:0 auto 1.4em">
 
 <h2 id="app-store-connect-the-paperwork"><a class="anchor" href="#app-store-connect-the-paperwork">App Store Connect: the paperwork</a></h2>
 
@@ -311,17 +311,17 @@
         <p>A practical playbook for building an iOS game with Claude Code, from two App Store games: design, a tested core, solvers, skills, automation and App Review.</p>
         <span class="meta"><time datetime="2026-12-02">2 December 2026</time> · 9 min read</span>
       </a></li>
+      <li><a class="card" href="/blog/meet-pip-sled-racing-penguin/">
+        <span class="tags"><em>Indie Games</em></span>
+        <h3>Meet Pip: a Sled-Racing Penguin Game for iPhone, Coming Soon</h3>
+        <p>Pip is a one-finger sled-racing game for iPhone: dodge, jump, collect coins and dress up a penguin. No accounts, no ads, no tracking. Coming soon to the App Store.</p>
+        <span class="meta"><time datetime="2026-12-08">8 December 2026</time> · 2 min read</span>
+      </a></li>
       <li><a class="card" href="/blog/how-i-built-go-a-mac-remote-with-expo-exact/">
         <span class="tags"><em>Engineering</em><em>Mobile</em><em>AI</em></span>
         <h3>How I Built Go, a Mac Remote for iPhone, with Expo Exact (and Why It Feels So Fast)</h3>
         <p>Building Go, an iPhone remote for the Mac, with Expo&#39;s Exact framework: Contract for the screens, Swift for the hot path, and the choices that make it feel instant.</p>
         <span class="meta"><time datetime="2026-12-06">6 December 2026</time> · 7 min read</span>
-      </a></li>
-      <li><a class="card" href="/blog/use-claude-code-on-the-go-from-your-iphone/">
-        <span class="tags"><em>AI</em><em>Mobile</em></span>
-        <h3>How to Use Claude Code on the Go, from Your iPhone (and the App I Built for It)</h3>
-        <p>Keep Claude Code working while you&#39;re away from your desk: how I drive it on my Mac from my iPhone with Go, the keys that matter, dictation, and a setup guide.</p>
-        <span class="meta"><time datetime="2026-12-06">6 December 2026</time> · 6 min read</span>
       </a></li>
       </ul>
     </section>

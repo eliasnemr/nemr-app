@@ -102,16 +102,16 @@ tags: Indie Games, AI
 
 <p>I haven't yet waited for one to actually fire on a real device.</p>
 
-<h2>The icon: minimal and snowy</h2>
+<h2>The icon: from minimal to the game's own sled</h2>
 
-<p>I made one icon, then asked for a more minimal, snowier one, and we ended up with a flat Pip on an icy gradient with a snow drift. Two things to know:</p>
+<p>I made one icon, then asked for a more minimal, snowier one: a flat Pip on an icy gradient. After a few days I wanted it to match the game instead, so I rendered the game's own Pip and rainbow sled, seen from above exactly as in a run, onto a snowy background. Two things to know:</p>
 
 <ul>
   <li><strong>The App Store rejects icons with an alpha channel.</strong> The PNGs from <code>ImageRenderer</code> had one. Conversion tools that keep the alpha didn't help, so a tiny Swift command-line tool that draws the image onto an opaque white background fixed it. It's worth checking with <code>sips -g hasAlpha</code> before you upload.</li>
   <li><strong>One 1024 × 1024 image is enough.</strong> The asset catalog takes a single universal icon and Xcode produces the rest.</li>
 </ul>
 
-<img src="/blog/how-i-built-pip/img/icon.png" width="160" height="160" loading="lazy" alt="The Pip app icon: a minimal penguin with a teal scarf on an icy background" style="border-radius:36px;display:block;margin:0 auto 1.4em">
+<img src="/blog/how-i-built-pip/img/icon.png" width="160" height="160" loading="lazy" alt="The Pip app icon: Pip seen from above, sitting in a rainbow sled with a teal scarf, on a snowy background" style="border-radius:36px;display:block;margin:0 auto 1.4em">
 
 <h2>App Store Connect: the paperwork</h2>
 

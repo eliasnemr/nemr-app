@@ -6,7 +6,15 @@
     <atom:link href="https://nemr.app/rss.xml" rel="self" type="application/rss+xml"/>
     <description>Practical writing on AI, blockchain, SEO and AI-SEO, finance and software engineering.</description>
     <language>en</language>
-    <lastBuildDate>Mon, 07 Dec 2026 09:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Tue, 08 Dec 2026 09:00:00 GMT</lastBuildDate>
+    <item>
+      <title>Meet Pip: a Sled-Racing Penguin Game for iPhone, Coming Soon</title>
+      <link>https://nemr.app/blog/meet-pip-sled-racing-penguin/</link>
+      <guid isPermaLink="true">https://nemr.app/blog/meet-pip-sled-racing-penguin/</guid>
+      <pubDate>Tue, 08 Dec 2026 09:00:00 GMT</pubDate>
+      <description>Pip is a one-finger sled-racing game for iPhone: dodge, jump, collect coins and dress up a penguin. No accounts, no ads, no tracking. Coming soon to the App Store.</description>
+      <category>Indie Games</category>
+    </item>
     <item>
       <title>How I Built Pip, a Sled-Racing iPhone Game, with Claude Code: From Idea to App Store Connect</title>
       <link>https://nemr.app/blog/how-i-built-pip/</link>
