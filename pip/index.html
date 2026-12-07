@@ -1,44 +1,132 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="no-js">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pip: a sled-racing game starring Pip the penguin</title>
-<meta name="description" content="Race down the slope with Pip the penguin. Dodge, jump, collect coins and dress Pip up. No accounts, no ads, no tracking.">
+<meta name="description" content="Race down the slope with Pip the penguin. Dodge, jump, collect coins, dress Pip up and slide under the northern lights. No accounts, no ads, no tracking.">
+<meta name="theme-color" content="#040a20">
 <link rel="canonical" href="https://nemr.app/pip/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Pip: a sled-racing game starring Pip the penguin">
+<meta property="og:description" content="Race down the slope, collect coins, dress Pip up and slide under the northern lights.">
+<meta property="og:url" content="https://nemr.app/pip/">
+<meta property="og:image" content="https://nemr.app/pip/assets/03-gameplay-aurora.jpg">
+<meta name="twitter:card" content="summary">
 <link rel="icon" href="/pip/assets/icon.png">
 <link rel="apple-touch-icon" href="/pip/assets/apple-touch-icon.png">
-<link rel="stylesheet" href="/pip/assets/style.css">
+<link rel="stylesheet" href="/pip/assets/home.css">
 </head>
 <body>
-<header class="site"><div class="wrap">
-  <a class="brand" href="/pip/"><img src="/pip/assets/icon.png" alt="">Pip</a>
-  <nav><a href="/pip/support/">Support</a><a href="/pip/privacy/">Privacy</a><a href="/pip/terms/">Terms</a></nav>
-</div></header>
-<div class="wrap">
-  <section class="hero">
-    <img class="icon" src="/pip/assets/icon.png" alt="Pip the penguin app icon">
-    <h1>Pip</h1>
-    <p class="lead">Hop on the sled with Pip the penguin and race down the slope. Dodge, jump and collect coins, and dress Pip up in cool hats and scarves.</p>
-    <span class="badge">Coming soon to the App Store</span>
-  </section>
 
-  <section class="cards">
-    <div class="card"><h3>One-finger play</h3><p>Just drag to steer. Easy to start, hard to put down.</p></div>
-    <div class="card"><h3>Power-ups</h3><p>Shield, coin magnet and a rocket boost that smashes through everything.</p></div>
-    <div class="card"><h3>Ramps and stages</h3><p>Jump ramps for mid-air coins. Every stage is faster and trickier.</p></div>
-    <div class="card"><h3>Dress up Pip</h3><p>Hats, scarves, sleds and sparkly trails to spend your coins on.</p></div>
-    <div class="card"><h3>Midnight Aurora</h3><p>Unlock a second slope and race under the northern lights. One-time purchase.</p></div>
-    <div class="card"><h3>Private by design</h3><p>No accounts, no ads, no tracking. Your progress stays on your device.</p></div>
-  </section>
+<!-- Hero: night sky, northern lights, falling snow -->
+<section class="night hero" data-snow="1.5">
+  <div class="stars"></div>
+  <div class="aurora" aria-hidden="true">
+    <i class="g1"></i><i class="g2"></i><i class="g3"></i><i class="g4"></i>
+    <i class="curtain"></i><i class="curtain c2"></i>
+  </div>
 
-  <section class="shot">
-    <img src="/pip/assets/shop.png" alt="The Pip shop showing the Midnight Aurora slide">
-  </section>
-</div>
+  <header class="site"><div class="wrap">
+    <a class="brand" href="/pip/"><img src="/pip/assets/icon.png" alt="">Pip</a>
+    <nav><a href="#features">Features</a><a href="#aurora">Aurora</a><a href="/pip/support/">Support</a></nav>
+  </div></header>
+
+  <div class="wrap hero-grid">
+    <div class="hero-text">
+      <span class="eyebrow">New sled-racing game</span>
+      <h1>Pip</h1>
+      <p class="tagline">Race down the slope. Chase the northern lights.</p>
+      <p class="lead">Hop on the sled with Pip the penguin, dodge, jump and collect coins, and dress Pip up in cool hats and scarves.</p>
+      <div class="cta">
+        <span class="btn primary">Coming soon to the App Store</span>
+        <a class="btn ghost" href="#aurora">See Midnight Aurora</a>
+      </div>
+    </div>
+    <div class="phones" aria-hidden="true">
+      <div class="phone back"><img src="/pip/assets/02-gameplay-snowy.jpg" alt="" width="598" height="1300"></div>
+      <div class="phone back2"><img src="/pip/assets/05-shop-slides.jpg" alt="" width="598" height="1300"></div>
+      <div class="phone front"><img src="/pip/assets/03-gameplay-aurora.jpg" alt="" width="598" height="1300"></div>
+    </div>
+  </div>
+
+  <svg class="hills" viewBox="0 0 1440 150" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 96 C 180 40, 360 60, 560 84 C 760 108, 940 48, 1140 56 C 1280 62, 1380 84, 1440 74 L1440 150 L0 150 Z" fill="#7da2d6" opacity=".55"/>
+    <path d="M0 118 C 200 78, 420 96, 640 112 C 860 128, 1060 82, 1260 92 C 1350 96, 1410 108, 1440 104 L1440 150 L0 150 Z" fill="#f3f8ff"/>
+  </svg>
+</section>
+
+<!-- Features -->
+<section class="day" id="features">
+  <div class="wrap">
+    <p class="kicker reveal">Why you'll love it</p>
+    <h2 class="reveal">Easy to start. Hard to put down.</h2>
+    <p class="sub reveal">Quick runs, a speedy penguin and just enough chaos to keep you coming back for one more go.</p>
+    <div class="cards">
+      <div class="card reveal"><div class="ico">👆</div><h3>One-finger play</h3><p>Just drag to steer. Anyone can pick it up in seconds.</p></div>
+      <div class="card reveal"><div class="ico">🛡️</div><h3>Power-ups</h3><p>Shield, coin magnet and a rocket boost that smashes through everything.</p></div>
+      <div class="card reveal"><div class="ico">🏔️</div><h3>Ramps and stages</h3><p>Jump ramps for mid-air coins. Every stage is faster and trickier.</p></div>
+      <div class="card reveal"><div class="ico">🎩</div><h3>Dress up Pip</h3><p>Hats, scarves, sleds and sparkly trails to spend your coins on.</p></div>
+      <div class="card reveal"><div class="ico">🌌</div><h3>Midnight Aurora</h3><p>A second slope under the northern lights, unlocked with a one-time purchase.</p></div>
+      <div class="card reveal"><div class="ico">🔒</div><h3>Private by design</h3><p>No accounts, no ads, no tracking. Your progress stays on your device.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- Midnight Aurora showcase -->
+<section class="night showcase" id="aurora" data-snow="0.8">
+  <div class="stars"></div>
+  <div class="aurora" aria-hidden="true">
+    <i class="g1"></i><i class="g2"></i><i class="g3"></i>
+    <i class="curtain"></i><i class="curtain c2"></i>
+  </div>
+  <svg class="edge top" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0 H1440 V34 C 1210 74, 1010 14, 770 44 C 530 74, 270 16, 0 56 Z" fill="#f3f8ff"/></svg>
+  <svg class="edge bottom" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true"><path d="M0 80 H1440 V40 C 1230 74, 1010 14, 760 42 C 510 70, 250 14, 0 50 Z" fill="#f3f8ff"/></svg>
+  <div class="wrap grid">
+    <div class="reveal">
+      <p class="kicker">New slope</p>
+      <h2>Midnight Aurora</h2>
+      <p>When the sun goes down, the sky lights up. Race through a glowing, starry night with the northern lights dancing over the slope.</p>
+      <ul>
+        <li>A brand-new slope with its own look</li>
+        <li>Same fast, one-finger fun</li>
+        <li>One-time purchase, yours forever</li>
+      </ul>
+      <span class="price"><b>$1.99</b> one-time</span>
+    </div>
+    <div class="shots reveal" aria-hidden="true">
+      <div class="phone"><img src="/pip/assets/03-gameplay-aurora.jpg" alt="" width="598" height="1300" loading="lazy"></div>
+      <div class="phone"><img src="/pip/assets/05-shop-slides.jpg" alt="" width="598" height="1300" loading="lazy"></div>
+    </div>
+  </div>
+</section>
+
+<!-- Gallery -->
+<section class="day">
+  <div class="wrap">
+    <p class="kicker reveal">A peek inside</p>
+    <h2 class="reveal">Slide, collect, dress up</h2>
+  </div>
+  <div class="gallery reveal">
+    <figure><div class="phone"><img src="/pip/assets/01-home.jpg" alt="Pip's home screen with the Midnight Aurora banner" width="598" height="1300" loading="lazy"></div><figcaption>Meet Pip</figcaption></figure>
+    <figure><div class="phone"><img src="/pip/assets/02-gameplay-snowy.jpg" alt="Racing down the snowy slope collecting coins" width="598" height="1300" loading="lazy"></div><figcaption>Race and collect</figcaption></figure>
+    <figure><div class="phone"><img src="/pip/assets/04-shop-hats.jpg" alt="The shop with hats for Pip" width="598" height="1300" loading="lazy"></div><figcaption>Hats, scarves and more</figcaption></figure>
+    <figure><div class="phone"><img src="/pip/assets/03-gameplay-aurora.jpg" alt="Racing under the northern lights on Midnight Aurora" width="598" height="1300" loading="lazy"></div><figcaption>Under the lights</figcaption></figure>
+  </div>
+
+  <div class="wrap closing reveal">
+    <img class="icon" src="/pip/assets/icon.png" alt="Pip app icon" width="110" height="110">
+    <h2>Ready to slide?</h2>
+    <p class="privacy">Pip has no accounts, no ads and no tracking. It just wants to go fast.</p>
+    <span class="pill">Coming soon to the App Store</span>
+  </div>
+</section>
+
 <footer class="site"><div class="wrap">
   <a href="/pip/">Pip</a> · <a href="/pip/privacy/">Privacy Policy</a> · <a href="/pip/terms/">Terms of Use</a> · <a href="/pip/support/">Support</a>
   <p>&copy; 2026 nemr.app</p>
 </div></footer>
+
+<script src="/pip/assets/home.js" defer></script>
 </body>
 </html>
