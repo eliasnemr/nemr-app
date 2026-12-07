@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="en" style="--accent:#c6ff3d;--accent2:#ff3df0">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>How I Built Club Kitten, a Cozy Cat-Hatching Game for iPhone — Elias Nemr</title>
+  <meta name="description" content="How I built Club Kitten, a cozy cat-hatching iPhone game: cloud saves with Supabase, social features designed for safety, AI-made art and App Review lessons.">
+  <meta name="author" content="Elias Nemr">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+  <meta name="theme-color" content="#07070b">
+  <meta name="color-scheme" content="dark">
+  <link rel="canonical" href="https://nemr.app/blog/how-i-built-club-kitten/">
+  <link rel="alternate" type="application/rss+xml" title="Elias Nemr — Blog" href="/rss.xml">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="nemr.app">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:url" content="https://nemr.app/blog/how-i-built-club-kitten/">
+  <meta property="og:title" content="How I Built Club Kitten, a Cozy Cat-Hatching Game for iPhone — Elias Nemr">
+  <meta property="og:description" content="How I built Club Kitten, a cozy cat-hatching iPhone game: cloud saves with Supabase, social features designed for safety, AI-made art and App Review lessons.">
+  <meta property="og:image" content="https://nemr.app/blog/how-i-built-club-kitten/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="How I Built Club Kitten, a Cozy Cat-Hatching Game for iPhone — Elias Nemr">
+  <meta name="twitter:description" content="How I built Club Kitten, a cozy cat-hatching iPhone game: cloud saves with Supabase, social features designed for safety, AI-made art and App Review lessons.">
+  <meta name="twitter:image" content="https://nemr.app/blog/how-i-built-club-kitten/og.png">
+  <meta property="article:published_time" content="2026-12-02">
+  <meta property="article:modified_time" content="2026-12-02">
+  <meta property="article:author" content="https://nemr.app/">
+  <meta property="article:tag" content="Indie Games">
+  <meta property="article:tag" content="Engineering">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BlogPosting",
+      "@id": "https://nemr.app/blog/how-i-built-club-kitten/#post",
+      "headline": "How I Built Club Kitten, a Cozy Cat-Hatching Game for iPhone",
+      "description": "How I built Club Kitten, a cozy cat-hatching iPhone game: cloud saves with Supabase, social features designed for safety, AI-made art and App Review lessons.",
+      "datePublished": "2026-12-02",
+      "dateModified": "2026-12-02",
+      "inLanguage": "en",
+      "wordCount": 1435,
+      "keywords": "Indie Games, Engineering",
+      "image": "https://nemr.app/blog/how-i-built-club-kitten/og.png",
+      "url": "https://nemr.app/blog/how-i-built-club-kitten/",
+      "mainEntityOfPage": "https://nemr.app/blog/how-i-built-club-kitten/",
+      "author": {
+        "@id": "https://nemr.app/#person"
+      },
+      "publisher": {
+        "@id": "https://nemr.app/#person"
+      },
+      "isPartOf": {
+        "@id": "https://nemr.app/blog/#blog"
+      }
+    },
+    {
+      "@type": "Person",
+      "@id": "https://nemr.app/#person",
+      "name": "Elias Nemr",
+      "url": "https://nemr.app/"
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "nemr.app",
+          "item": "https://nemr.app/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Blog",
+          "item": "https://nemr.app/blog/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "How I Built Club Kitten, a Cozy Cat-Hatching Game for iPhone",
+          "item": "https://nemr.app/blog/how-i-built-club-kitten/"
+        }
+      ]
+    }
+  ]
+}
+</script>
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any">
+  <link rel="icon" href="/favicon-96.png" type="image/png" sizes="96x96">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/blog.css">
+  <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)}</script>
+  <script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body class="blog">
+  <header class="top">
+    <a class="brand" href="/" aria-label="nemr.app — home">nemr<span>.app</span></a>
+    <nav class="toplinks" aria-label="Main">
+      <a href="/blog/">Blog</a>
+      <a class="hello" href="/#hello">Say hello <i aria-hidden="true">→</i></a>
+    </nav>
+  </header>
+  <main class="post">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">nemr.app</a> <span>/</span> <a href="/blog/">Blog</a></nav>
+    <article>
+      <p class="tags"><em>Indie Games</em><em>Engineering</em></p>
+      <h1>How I Built Club Kitten, a Cozy Cat-Hatching Game for iPhone</h1>
+      <p class="meta"><time datetime="2026-12-02">2 December 2026</time> · 7 min read · by <a href="/">Elias Nemr</a></p>
+      <p class="dek">How I built Club Kitten, a cozy cat-hatching iPhone game: cloud saves with Supabase, social features designed for safety, AI-made art and App Review lessons.</p>
+      <nav class="toc" aria-label="On this page"><p>On this page</p><ol><li><a href="#the-game-in-one-minute">The game in one minute</a></li><li><a href="#the-stack">The stack</a></li><li><a href="#art-and-animation-made-with-ai">Art and animation, made with AI</a></li><li><a href="#cloud-saves-without-accounts">Cloud saves without accounts</a></li><li><a href="#social-features-for-a-game-rated-4">Social features for a game rated 4+</a></li><li><a href="#releases-one-small-step-at-a-time">Releases, one small step at a time</a></li><li><a href="#what-app-review-taught-me">What App Review taught me</a></li><li><a href="#a-landing-page-that-uses-the-game-s-own-animations">A landing page that uses the game&#39;s own animations</a></li><li><a href="#what-i-d-tell-someone-building-a-social-game">What I&#39;d tell someone building a social game</a></li><li><a href="#try-it">Try it</a></li></ol></nav>
+      <div class="prose">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Club Kitten",
+  "applicationCategory": "GameApplication",
+  "operatingSystem": "iOS 17.0 or later",
+  "description": "Hatch, raise and play with cats: a cozy iPhone game with mystery eggs, ten breeds, minigames, battles and a decorable Cat Lounge. No ads, no accounts to create.",
+  "url": "https://apps.apple.com/hr/app/club-kitten/id6816022537",
+  "image": "https://nemr.app/blog/how-i-built-club-kitten/img/breeds-sheet.webp",
+  "author": { "@id": "https://nemr.app/#person" }
+}
+</script>
+
+<p><strong>Club Kitten</strong> is a cozy iPhone game about cats. You hatch kittens from mystery eggs, raise them from Kitten to Legend, play minigames, win battles against rival cats, and decorate a Cat Lounge where your cats wander and your friends can visit. It has no ads and nothing to sign up for. This is how it was built.</p>
+
+<aside class="app-cta">
+  <p><strong>Club Kitten</strong> — hatch, raise and play with cats.<small>iPhone, iOS 17 or later · age 4+ · no ads</small></p>
+  <a class="store" href="https://apps.apple.com/hr/app/club-kitten/id6816022537" rel="noopener">Get it on the App Store →</a>
+</aside>
+
+<div class="gallery">
+  <figure><img src="/blog/how-i-built-club-kitten/img/hatch.webp" width="520" height="1130" loading="lazy" alt="Hatch reveal screen: a Scottish Fold kitten wearing a golden crown, labelled Legendary Find, with a field to name the kitten"><figcaption>A 3% legendary find: a Scottish Fold.</figcaption></figure>
+  <figure><img src="/blog/how-i-built-club-kitten/img/lounge.webp" width="520" height="1130" loading="lazy" alt="The Purrfect Palace cat lounge: a pink paw-print room with a fireplace, plants, a bean bag and several cats"><figcaption>The Cat Lounge, decorated.</figcaption></figure>
+  <figure><img src="/blog/how-i-built-club-kitten/img/battle.webp" width="520" height="1130" loading="lazy" alt="A turn-based battle between two cats with health bars and four moves: Swipe, Pounce, Hiss and Zoomies"><figcaption>Turn-based battles with four moves.</figcaption></figure>
+</div>
+
+<p>It's also a record of building a real, online, family-friendly game with an AI coding assistant. The repository's history starts on 25 September 2026 with a v1.0 release candidate, and all 35 commits are co-authored by Claude. Roughly 10,500 lines of Swift across 29 files, plus a Supabase backend, took it from version 1.0 to 1.5 in about a month.</p>
+
+<h2 id="the-game-in-one-minute"><a class="anchor" href="#the-game-in-one-minute">The game in one minute</a></h2>
+
+<ul>
+  <li><strong>Eggs and breeds.</strong> Every mystery egg hatches a cat with its own breed, personality and stats. There are ten breeds in four rarity tiers, from Basic through Rare and Epic to Legendary. A breed book tracks which ones you've found and how likely each tier is.</li>
+  <li><strong>Raising.</strong> Cats grow through Kitten, Young, Adult and Legend stages. You train stats and unlock moves such as Pounce, Hiss and Zoomies.</li>
+  <li><strong>Play.</strong> Minigames, daily challenges with streak bonuses, and turn-based battles against rival cats.</li>
+  <li><strong>Home.</strong> The Cat Lounge: furniture from the Cat Mart, wallpaper, recoloured fabrics, a name for your lounge, and new places to decorate (a park, a museum and a mansion).</li>
+  <li><strong>Friends.</strong> Visit each other's lounges, sign guestbooks and send playdate invites.</li>
+</ul>
+
+<div class="gallery">
+  <figure><img src="/blog/how-i-built-club-kitten/img/den.webp" width="520" height="1130" loading="lazy" alt="The den screen for a cream puff cat named Mochi at level 5, with HP, power, speed and charm bars and Battle, Play and Skills buttons"><figcaption>The den: stats, XP and a cat you can pet.</figcaption></figure>
+  <figure><img src="/blog/how-i-built-club-kitten/img/breeds.webp" width="520" height="1130" loading="lazy" alt="The breed book showing found and unfound cats in Basic, Rare, Epic and Legendary rarity tiers"><figcaption>The breed book: 6 of 10 found.</figcaption></figure>
+  <figure><img src="/blog/how-i-built-club-kitten/img/shop.webp" width="520" height="1130" loading="lazy" alt="The Cat Mart furniture shop with daily deals, a coin balance and categories for furniture, toys and wall decor"><figcaption>The Cat Mart, with daily deals.</figcaption></figure>
+</div>
+
+<h2 id="the-stack"><a class="anchor" href="#the-stack">The stack</a></h2>
+
+<p>The app is native <strong>SwiftUI</strong> for iOS 17 and later. The core game runs on the device: hatching, raising, battles, minigames and decorating don't need a connection. The online parts sit on <strong>Supabase</strong> (Postgres, anonymous authentication, realtime channels and edge functions), with <strong>Game Center</strong> for player identity and push notifications for friend activity.</p>
+
+<h2 id="art-and-animation-made-with-ai"><a class="anchor" href="#art-and-animation-made-with-ai">Art and animation, made with AI</a></h2>
+
+<p>The cat art and the idle animations were made with <a href="https://higgsfield.ai" rel="noopener">Higgsfield</a>. Version 1.4 added real walk, jump and turn-and-sit animations for all ten breeds. Your lounge then shows the cat you selected, which walks to wherever you tap. (I wrote up the <a href="/blog/animated-characters-with-higgsfield-mcp-and-claude/">workflow for driving Higgsfield from Claude</a> separately.)</p>
+
+<p>One thing worth doing before you ship AI-generated art: read the tool's terms. My App Review reply notes that Higgsfield's terms permit commercial use, so there's a written record.</p>
+
+<figure class="wide">
+  <img src="/blog/how-i-built-club-kitten/img/breeds-sheet.webp" width="960" height="390" loading="lazy" alt="Ten cartoon cats, one per breed: Bengal, British Shorthair, Calico, Cream puff, Maine Coon, Russian Blue, Scottish Fold, Siamese, Tabby and Tuxedo">
+  <figcaption>All ten breeds: Bengal, British Shorthair, Calico, Cream puff, Maine Coon, Russian Blue, Scottish Fold, Siamese, Tabby and Tuxedo.</figcaption>
+</figure>
+
+<h2 id="cloud-saves-without-accounts"><a class="anchor" href="#cloud-saves-without-accounts">Cloud saves without accounts</a></h2>
+
+<p>The App Store listing promises "no accounts", but players still expect their cats to survive a reinstall. The answer was <strong>anonymous sign-in</strong>: every install gets a Supabase account with no email or password, and the whole game is stored as one save in a <code>saves</code> table. The rules that make it safe are the interesting part:</p>
+
+<ul>
+  <li><strong>The phone is the main copy.</strong> Each save bumps a version number. The app uploads about three seconds after a change, and again when it goes to the background.</li>
+  <li><strong>Newest version wins.</strong> A <code>push_save</code> function only stores a copy newer than the server's. If an upload is rejected, the app downloads the server copy instead of retrying.</li>
+  <li><strong>A fresh install can never overwrite progress.</strong> A phone that has never synced with the account always takes the server's copy first, so a new starter save can't wipe a collection.</li>
+  <li><strong>It works offline and without keys.</strong> If the backend is unavailable, the app falls back to on-device saves.</li>
+</ul>
+
+<h2 id="social-features-for-a-game-rated-4"><a class="anchor" href="#social-features-for-a-game-rated-4">Social features for a game rated 4+</a></h2>
+
+<p>Letting people visit each other's lounges in a game that children may play means designing for safety first. The principles behind it:</p>
+
+<ul>
+  <li><strong>No free text.</strong> Live visits use a private realtime channel, and only the owner and their friends can join. What's sent is indexes into fixed lists (stickers, phrases, gifts), never typed messages. You can't be sent anything the game didn't write.</li>
+  <li><strong>Friends only, by code or Game Center.</strong> Identity comes from Game Center: the server verifies Apple's signed proof of the player in an edge function and stores it, so the client can't claim to be someone else.</li>
+  <li><strong>The server enforces the rules.</strong> Limits such as playdates per day, cooldowns and who can visit live in the database, not just in the app.</li>
+  <li><strong>Report and block everywhere.</strong> From the friends list, a lounge, the guestbook and playdate invites. Blocking is instant, reports go to a table I review, and suspended players disappear from everyone's friends and can't visit, sign guestbooks or invite anyone.</li>
+  <li><strong>Account deletion inside the app</strong>, added for an App Review round (build 4 of version 1.2).</li>
+</ul>
+
+<p>One honest trade-off: coins, stats and battles are still stored on the device. That's fine for a cozy single-player economy, but moving them to the server is the next step if cheating ever becomes a problem. Choosing what <em>not</em> to put on a server is a design decision too.</p>
+
+<div class="gallery places">
+  <figure><img src="/blog/how-i-built-club-kitten/img/place-lounge.webp" width="640" height="708" loading="lazy" alt="The main lounge room in Club Kitten"><figcaption>The lounge.</figcaption></figure>
+  <figure><img src="/blog/how-i-built-club-kitten/img/place-park.webp" width="640" height="708" loading="lazy" alt="The Sunny Park place in Club Kitten"><figcaption>Sunny Park.</figcaption></figure>
+  <figure><img src="/blog/how-i-built-club-kitten/img/place-museum.webp" width="640" height="708" loading="lazy" alt="The Cat Museum place in Club Kitten"><figcaption>The Cat Museum.</figcaption></figure>
+  <figure><img src="/blog/how-i-built-club-kitten/img/place-mansion.webp" width="640" height="708" loading="lazy" alt="The Mansion place with a red patterned wall, a chandelier and four cats on a rug"><figcaption>The Mansion.</figcaption></figure>
+</div>
+
+<h2 id="releases-one-small-step-at-a-time"><a class="anchor" href="#releases-one-small-step-at-a-time">Releases, one small step at a time</a></h2>
+
+<p>The version history reads like a conversation with players:</p>
+
+<ul>
+  <li><strong>1.0:</strong> hatching, ten breeds, battles, minigames and the lounge. The app began as "Kitten Hatchery" and was renamed Club Kitten the same day.</li>
+  <li><strong>1.1:</strong> cloud saves.</li>
+  <li><strong>1.2:</strong> friends, with report and block, and a dev mode with practice friends for testing without a second phone.</li>
+  <li><strong>1.3:</strong> new places: park, museum and mansion.</li>
+  <li><strong>1.4:</strong> friend requests, arena defenders that earn coins, optional notifications, walking cats and tap-to-move in the lounge. Version 1.4.1 followed a day later to fix a playdate invite that got stuck on "Waiting…".</li>
+  <li><strong>1.5:</strong> a Kitty match memory game, Pond fishing with a rare golden fish (and old boots as junk), and rebalanced coin rewards.</li>
+</ul>
+
+<h2 id="what-app-review-taught-me"><a class="anchor" href="#what-app-review-taught-me">What App Review taught me</a></h2>
+
+<p>The most useful rejection was about the iPad. Club Kitten is an iPhone app, so on an iPad it runs in iPhone compatibility mode, in a small 375 × 667 point window. A few screens had been laid out for taller iPhones and didn't fit: the hatch screen pushed its title and button off screen, the decorating tray was squeezed with a tab label cut off, and the report sheet hid its Send button. The fix was to make those screens scale to the space available and keep the key controls visible with the keyboard open, then test <em>every</em> screen in compatibility mode on a real iPad size, not just on iPhone.</p>
+
+<p>An earlier round led to in-app account deletion. In both cases, a short reply that says exactly what changed, how to test it and what the app uses goes a long way.</p>
+
+<h2 id="a-landing-page-that-uses-the-game-s-own-animations"><a class="anchor" href="#a-landing-page-that-uses-the-game-s-own-animations">A landing page that uses the game's own animations</a></h2>
+
+<p>The marketing page is a small static site that reuses the app's real animations: a walking parade of all ten breeds that jump when you tap them, a few screenshots, and a download button that shows the real App Store price, localised for each visitor. Reusing the assets meant the page was cheap to build and always matches the game.</p>
+
+<h2 id="what-i-d-tell-someone-building-a-social-game"><a class="anchor" href="#what-i-d-tell-someone-building-a-social-game">What I'd tell someone building a social game</a></h2>
+
+<ul>
+  <li><strong>Start with safety</strong>: fixed vocabularies instead of free text, report and block, deletion, and rules enforced on the server.</li>
+  <li><strong>Make progress safe by design</strong>: version your saves and never let a new install overwrite an old one.</li>
+  <li><strong>Keep the game playable offline</strong> and put on a server only what has to be there.</li>
+  <li><strong>Test on the smallest screen you support</strong>, including iPad compatibility mode.</li>
+  <li><strong>Ship small and often</strong>, and fix the annoying bug the day after.</li>
+  <li><strong>Check the terms</strong> of any AI tool before you ship what it made.</li>
+</ul>
+
+<h2 id="try-it"><a class="anchor" href="#try-it">Try it</a></h2>
+
+<aside class="app-cta">
+  <p><strong>Play Club Kitten</strong><small>Hatch your first cat, decorate a lounge and invite a friend over.</small></p>
+  <a class="store" href="https://apps.apple.com/hr/app/club-kitten/id6816022537" rel="noopener">Open in the App Store →</a>
+</aside>
+
+<p>My other game is <a href="/blog/how-i-built-pompa-the-chinchompa/">Pompa the Chinchompa</a>, a rolling puzzle, and the general approach is in my <a href="/blog/how-to-build-an-ios-game-with-claude/">playbook for building an iOS game with Claude</a>. If you're planning a game or an app and want a second pair of hands, <a href="/#hello">say hello</a>.</p>
+      </div>
+      <aside class="cta">
+        <h2>Want to be found — by people and by AI?</h2>
+        <p>I offer SEO and AI-SEO services: technical SEO, structured data, AI search optimisation and llms.txt. Tell me about your site.</p>
+        <a class="button" href="/#hello">Say hello <i aria-hidden="true">→</i></a>
+      </aside>
+      <section class="author">
+        <p class="who"><strong>Elias Nemr</strong> is a software engineer who has built and shipped products across Blockchain, Finance, E-Commerce, AI, Energy and Indie Games. <a class="inline" href="/">More about him →</a></p>
+        <p class="coffee-line">Found this useful? <a class="coffee" href="https://revolut.me/nemr" rel="noopener" target="_blank"><span aria-hidden="true">☕</span> Buy me a coffee</a></p>
+      </section>
+    </article>
+    <section class="more">
+      <h2>Keep reading</h2>
+      <ul class="cards">
+      <li><a class="card" href="/blog/how-i-built-pompa-the-chinchompa/">
+        <span class="tags"><em>Indie Games</em><em>Engineering</em></span>
+        <h3>How I Built Pompa the Chinchompa, a Rolling Puzzle Game for iPhone</h3>
+        <p>How I built Pompa the Chinchompa, a rolling puzzle for iPhone: the solver behind every level, the loop bug I fixed, AI-made animation and App Store lessons.</p>
+        <span class="meta"><time datetime="2026-12-02">2 December 2026</time> · 10 min read</span>
+      </a></li>
+      <li><a class="card" href="/blog/how-the-particle-morph-on-this-site-works/">
+        <span class="tags"><em>Engineering</em><em>Indie Games</em></span>
+        <h3>How the Particle Morph on This Site Works (Three.js, 11,000 Points)</h3>
+        <p>A walkthrough of the three.js particle scene on nemr.app: sampling shapes, per-particle easing, a custom shader, pointer interaction and a small bundle.</p>
+        <span class="meta"><time datetime="2026-12-02">2 December 2026</time> · 5 min read</span>
+      </a></li>
+      <li><a class="card" href="/blog/how-i-built-go-a-mac-remote-with-expo-exact/">
+        <span class="tags"><em>Engineering</em><em>Mobile</em><em>AI</em></span>
+        <h3>How I Built Go, a Mac Remote for iPhone, with Expo Exact (and Why It Feels So Fast)</h3>
+        <p>Building Go, an iPhone remote for the Mac, with Expo&#39;s Exact framework: Contract for the screens, Swift for the hot path, and the choices that make it feel instant.</p>
+        <span class="meta"><time datetime="2026-12-06">6 December 2026</time> · 7 min read</span>
+      </a></li>
+      </ul>
+    </section>
+  </main>
+  <footer class="sitefoot">
+    <p>© 2026 Elias Nemr · <a href="/">nemr.app</a> · <a href="/blog/">Blog</a> · <a href="/rss.xml">RSS</a> · <a href="https://github.com/eliasnemr" rel="me noopener">GitHub</a> · <a href="https://linkedin.com/in/eliasnemr" rel="me noopener">LinkedIn</a> · <a href="https://t.me/eliasnem" rel="me noopener">Telegram</a> · <a href="https://www.threads.com/@eliasnem" rel="me noopener">Threads</a> · <a href="mailto:hello@nemr.app">hello@nemr.app</a></p>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,159 @@
+---
+title: How I Built Pompa the Chinchompa, a Rolling Puzzle Game for iPhone
+description: How I built Pompa the Chinchompa, a rolling puzzle for iPhone: the solver behind every level, the loop bug I fixed, AI-made animation and App Store lessons.
+date: 2026-12-02
+tags: Indie Games, Engineering
+---
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Pompa the Chinchompa",
+  "alternateName": "Pompa",
+  "applicationCategory": "GameApplication",
+  "operatingSystem": "iOS 17.0 or later",
+  "description": "A rolling-logic puzzle game for iPhone. Drag to aim, release to roll, and guide a chinchompa to the burrow in as few rolls as possible.",
+  "url": "https://apps.apple.com/us/app/pompa-the-chinchompa/id6823087186",
+  "image": "https://nemr.app/blog/how-i-built-pompa-the-chinchompa/img/title.webp",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+  "author": { "@id": "https://nemr.app/#person" }
+}
+</script>
+
+<p><strong>Pompa the Chinchompa</strong> is a small rolling puzzle for iPhone. You play a round, fluffy chinchompa who can't stop rolling: drag across the board to aim, let go, and Pompa slides until something blocks the way. Get to the burrow in as few rolls as you can, and collect the seeds for extra stars.</p>
+
+<aside class="app-cta">
+  <p><strong>Pompa the Chinchompa</strong> — free on the App Store, no ads and no sign-in.<small>iPhone, iOS 17 or later · 11 languages</small></p>
+  <a class="store" href="https://apps.apple.com/us/app/pompa-the-chinchompa/id6823087186" rel="noopener">Get it on the App Store →</a>
+</aside>
+
+<div class="gallery">
+  <figure><img src="/blog/how-i-built-pompa-the-chinchompa/img/title.webp" width="520" height="1130" loading="lazy" alt="Pompa's title screen: a grey chinchompa on a cream background with Play and Burrow shop buttons"><figcaption>The title screen.</figcaption></figure>
+  <figure><img src="/blog/how-i-built-pompa-the-chinchompa/img/aim.webp" width="520" height="1130" loading="lazy" alt="Level 3, Seed trail: a drag-to-aim trail turns a corner on a six-by-six board with rocks and two seeds"><figcaption>Level 3: drag, turn a corner, chain two rolls.</figcaption></figure>
+  <figure><img src="/blog/how-i-built-pompa-the-chinchompa/img/win.webp" width="520" height="1130" loading="lazy" alt="The level complete card with a happy Pompa and three stars: moves 6, par 6, seeds 2 of 2"><figcaption>Three stars: finished, every seed, at par.</figcaption></figure>
+</div>
+
+<p>This is the story of how it was made: the rules engine, how the levels were found, a bug that taught me to write things down, how Pompa got his personality, and what the App Store taught me. It's also a record of working with an AI coding assistant on a real project. The repository's first commit is dated 15 October 2026, and every commit is co-authored by Claude. The design started as a design canvas made with Claude, and the code was written with Claude Code.</p>
+
+<h2>The idea</h2>
+
+<p>Sliding puzzles are a classic: you don't walk, you slide, and the fun is in planning where you'll stop. Pompa wraps that idea in a small, calm game with a round, friendly character. The core rules are tiny:</p>
+
+<ul>
+  <li>You drag to aim and release to roll. Pompa keeps rolling until a rock or the board edge stops him.</li>
+  <li><strong>Arrows</strong> turn the roll, <strong>cracked ground</strong> crumbles behind you, and <strong>warp holes</strong> teleport him to their twin.</li>
+  <li>The goal is the <strong>burrow</strong>. Every level has <strong>par</strong>: the fewest rolls that collect every seed and reach the burrow.</li>
+  <li>Three stars per level: finish, collect all the seeds, and match par.</li>
+</ul>
+
+<p>A second world, <strong>Mossy Hollow</strong>, adds <strong>switches and gates</strong>: gates start closed and block like rocks, and rolling over a switch flips every gate of its colour.</p>
+
+<h2>The stack, and why "boring" was the goal</h2>
+
+<p>Pompa is a native <strong>SwiftUI</strong> app for iOS 17 and later with <strong>no third-party dependencies</strong>, about 3,100 lines of Swift. No analytics, no ads, no accounts, no servers. Progress is saved on the device and mirrored through iCloud key-value storage so it follows a player between their own devices. That's why the App Store privacy label can honestly say <em>Data Not Collected</em>.</p>
+
+<p>The key design decision was to keep the game rules in a <strong>pure engine</strong> with no UI in it. A level is a grid of tiles, and rolling is a function:</p>
+
+<pre><code>enum Tile: Hashable {
+    case floor, rock, burrow, cracked
+    case arrow(Direction)
+    case portal(Int)
+    case switchTile(Int)   // flips every gate of the same colour
+    case gate(Int)         // blocks like a rock until its switch opens it
+}
+
+static func roll(_ level: Level, from: Cell, direction: Direction,
+                 broken: Set&lt;Cell&gt; = [], open: Set&lt;Int&gt; = []) -> RollResult</code></pre>
+
+<p>Because <code>Engine.roll</code> is a pure function, everything else can lean on it: the SwiftUI views just animate the steps it returns, the solver calls it millions of times, and the tests can check every tile rule without launching a simulator. By the end there were over 60 automated tests.</p>
+
+<h2>Par comes from a solver, not from me</h2>
+
+<p>The most useful decision was never typing a par by hand. The engine has a <code>solve</code> function, and par is whatever the solver finds: the fewest rolls that collect every seed and reach the burrow. That guarantees two things: every level is solvable, and <strong>three stars is always reachable</strong>, so the game is never lying to the player.</p>
+
+<h2>Finding levels with a search, then checking them</h2>
+
+<p>I didn't draw 44 levels by hand. Boards are written as small ASCII grids (<code>.</code> floor, <code>#</code> rock, <code>S</code> start, <code>B</code> burrow, <code>*</code> seed, <code>^v&lt;&gt;</code> arrows, and so on), and a search script generates candidates from a spec: board size, how many rocks, arrows, cracks, gates, and the par range I wanted. The rules are mirrored in the script, and it only keeps boards that pass hard checks:</p>
+
+<ul>
+  <li>Solvable with every seed collected.</li>
+  <li>Every mechanic on the board must matter: arrows, cracks and warp holes have to shorten the shortest solution, and in Mossy Hollow the shortest solution must pass through an opened gate.</li>
+  <li>Par never drops from one level to the next in a world, so difficulty ramps up, and boards are at most 8 × 8.</li>
+  <li>A new idea arrives in its own level, with a tip, before it's combined with others.</li>
+</ul>
+
+<p>The result is 20 free levels in <strong>Dusty Dunes</strong> and 24 in <strong>Mossy Hollow</strong>. One honest limit of this approach: a search finds <em>solvable</em> boards, not necessarily <em>good</em> ones. Some boards feel arbitrary, so a human still has to play them and swap the dull ones out.</p>
+
+<div class="gallery">
+  <figure><img src="/blog/how-i-built-pompa-the-chinchompa/img/map.webp" width="520" height="1130" loading="lazy" alt="The Dusty Dunes level map with a winding path of numbered level nodes and stars"><figcaption>The Dusty Dunes level map.</figcaption></figure>
+  <figure><img src="/blog/how-i-built-pompa-the-chinchompa/img/moss.webp" width="520" height="1130" loading="lazy" alt="Mossy Hollow level 9, Sage and blue: a seven by six board with green and blue switches and gates, rocks, two seeds and the burrow"><figcaption>Mossy Hollow level 9: two colours, two switches, par 11.</figcaption></figure>
+  <figure><img src="/blog/how-i-built-pompa-the-chinchompa/img/shop.webp" width="520" height="1130" loading="lazy" alt="The Burrow shop where players can unlock Mossy Hollow, hats for Pompa and hint packs"><figcaption>The Burrow shop: worlds, hats and hints.</figcaption></figure>
+</div>
+
+<h2>The bug that taught me to write a skill</h2>
+
+<p>Early on, Dusty Dunes level 14 had a right-arrow and a left-arrow facing each other one tile apart. A roll that entered the gap bounced between them until a 120-step safety cap stopped it, so the player sat through ten seconds of Pompa oscillating and felt stuck. My search only checked "is it solvable?", so it had missed it. Four levels across the two worlds had reachable loops.</p>
+
+<p>The fix had two parts. First, the engine now tracks its full state (position, heading, which gates are open, which tiles have crumbled) and stops a roll the moment that state repeats. Pompa gets a dizzy wiggle and a short pause instead of ten seconds of nothing. Second, the search and the test suite now check that <strong>no roll reachable from the start can loop</strong>, and the four bad levels were replaced with loop-free boards of the same par.</p>
+
+<p>Then I did something that I'd recommend to anyone working with an AI assistant: I wrote the lesson down as a <strong>project skill</strong>, a short document the assistant reads whenever it touches levels or engine rules. It lists the hard rules, the commands to run, and everything else that must be updated when a level changes (expected par arrays in the tests, translations of level names in all 11 languages, regenerated screenshots, a new build number). The mistake is now impossible to repeat by accident, for me or for the assistant.</p>
+
+<h2>Controls: from buttons to drag-to-aim</h2>
+
+<p>The first version had four arrow buttons. On the same day they were replaced with <strong>drag-to-aim</strong>, which suits a game about momentum much better: a fading trail follows your finger, Pompa winds up against the aim, and a chevron shows the first direction. The nicest part is <strong>chained rolls</strong>: if you turn a corner without lifting your finger, the leg you just drew locks in, so "right, then down" rolls right and then down, with a little pill above the board showing the queue (up to six legs). Dragging back to the start cancels. VoiceOver users get roll left, right, up and down actions on the board instead.</p>
+
+<h2>Teaching without a wall of text</h2>
+
+<p>A rolling puzzle is easy to explain with a finger and hard to explain with words. The How to play flow uses four small guided boards. A <strong>ghost finger</strong> demonstrates each move until the player takes over (a real touch always wins), and the counter being explained (Moves, Par or Seeds) pulses. Tapping any counter in any level opens a short explanation. The tutorial boards are checked by tests too: they're solvable, the demos finish their boards, and none of it counts as progress.</p>
+
+<h2>Giving Pompa a personality</h2>
+
+<p>Pompa started as a character drawn in code: separate SwiftUI layers for tail, torso, ears, eyes, mouth and hats, with code-driven animation. It's lightweight and crisp at any size. But a character on a home screen feels more alive with real motion, so I added animation made with <a href="https://higgsfield.ai" rel="noopener">Higgsfield</a>, an AI video tool, generating clips with the Seedance model. (If you want the workflow, I wrote up <a href="/blog/animated-characters-with-higgsfield-mcp-and-claude/">how to drive Higgsfield from Claude with MCP</a>.)</p>
+
+<p>The interesting engineering was turning generated video into something that sits cleanly on top of a game:</p>
+
+<ul>
+  <li><strong>Transparency.</strong> Video normally has no alpha channel. The clips are cut out against white and black versions of the footage, which makes it possible to recover the transparency. The result is a transparent HEVC video, premultiplied so AVFoundation composites it correctly.</li>
+  <li><strong>Seamless loops.</strong> One clip ended mid tail-swing and snapped back to its first frame. A small script now trims to the calmest late frame and cross-fades into frame zero, so the last frame matches the first.</li>
+  <li><strong>Subtle idle.</strong> Looping an idle clip back to back looks frantic. Pompa now rests on frame zero and breathes slowly, and plays the clip only once every few seconds.</li>
+  <li><strong>A cheer on level complete</strong> that plays once, and a fallback to the drawn Pompa if the clip can't load or when he's wearing a hat the clip doesn't have.</li>
+  <li><strong>The curl.</strong> When Pompa rolls, he curls into a ball. That clip is cut into ten sprite frames, so the roll is driven by distance travelled and the curl and stand-up overlap the movement, which keeps every move as fast as before.</li>
+</ul>
+
+<figure class="wide">
+  <img src="/blog/how-i-built-pompa-the-chinchompa/img/curl-frames.webp" width="960" height="390" loading="lazy" alt="Ten frames of Pompa the chinchompa going from standing, to crouching, to curled into a round ball">
+  <figcaption>The ten curl frames, cut from a generated clip. The roll animation plays them by distance travelled.</figcaption>
+</figure>
+
+<p>Because the clips are made during development and bundled as files, nothing AI-related runs inside the app. That's also how I described it to App Review, which brings me to shipping.</p>
+
+<h2>Shipping: where the real friction was</h2>
+
+<ul>
+  <li><strong>Localisation from day one.</strong> The interface and the store listing are translated into 11 languages (English, Spanish, French, German, Portuguese, Italian, Japanese, Korean, Simplified and Traditional Chinese, Russian) using a String Catalog. Every new level name or tip needs all 11 translations, which is exactly the kind of chore the project skill now spells out.</li>
+  <li><strong>Screenshots by script.</strong> Debug-only launch arguments put the game in any state (open level 9, autoplay the shortest solution, hold a drag in progress, seed some progress), and a script captures five or six shots in all 11 languages. It's also how the pictures in this post were made.</li>
+  <li><strong>Size rules.</strong> App Store Connect rejected the first screenshot set for the medium-display slot because the dimensions were invalid, so I regenerated the set at the right resolution. It also rejects images with an alpha channel, so a tiny script flattens every PNG losslessly.</li>
+  <li><strong>Purchases.</strong> StoreKit 2 handles one non-consumable world (Mossy Hollow), three hats and two hint packs, with restore purchases. Hint packs are credited exactly once, keyed by transaction ID, and there's a test for it.</li>
+  <li><strong>App Review.</strong> The first review came back asking for information (Guideline 2.1). My reply covered a screen recording of the app, a plain description of its purpose and audience, how to reach the paid content, and the services used: only Apple frameworks, no third-party SDKs, and a note that the animations were made with an AI tool during development. Clear, complete answers beat clever ones.</li>
+</ul>
+
+<h2>What I'd tell someone building their first game</h2>
+
+<ul>
+  <li><strong>Put the rules in a pure, testable core</strong> and keep the UI thin. Everything else gets easier.</li>
+  <li><strong>Let a solver, not your intuition, decide the numbers</strong> (par, difficulty ramp) and make "impossible to get stuck" a tested property.</li>
+  <li><strong>Search finds valid content; humans make it good.</strong> Budget time for playtesting.</li>
+  <li><strong>Write each hard-won lesson down</strong> where your tools (and future you) will read it.</li>
+  <li><strong>Teach by showing.</strong> A ghost finger beats three paragraphs.</li>
+  <li><strong>Generated video needs engineering</strong> (alpha, loops, restraint) before it feels like part of the game.</li>
+  <li><strong>Automate the boring release work:</strong> screenshots, translations, size checks.</li>
+</ul>
+
+<h2>Try it</h2>
+
+<aside class="app-cta">
+  <p><strong>Play Pompa the Chinchompa</strong><small>Free first world, no ads, no accounts. 20 levels in Dusty Dunes, 24 more in Mossy Hollow.</small></p>
+  <a class="store" href="https://apps.apple.com/us/app/pompa-the-chinchompa/id6823087186" rel="noopener">Open in the App Store →</a>
+</aside>
+
+<p>I also made <a href="/blog/how-i-built-club-kitten/">Club Kitten</a>, a cozy cat-hatching game, and I wrote the general <a href="/blog/how-to-build-an-ios-game-with-claude/">playbook for building an iOS game with Claude</a>, plus a guide to <a href="/blog/build-ios-android-apps-with-expo-react-native/">building iOS and Android apps</a>. If you're planning a game or an app and want a second pair of hands, <a href="/#hello">say hello</a>.</p>

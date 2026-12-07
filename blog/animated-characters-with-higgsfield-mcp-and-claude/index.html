@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en" style="--accent:#7a6cff;--accent2:#3de6ff">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Create Animated Characters with Claude and the Higgsfield MCP — Elias Nemr</title>
+  <meta name="description" content="A practical workflow for consistent animated characters using Claude and Higgsfield&#39;s MCP: setup, character bible, keyframes, shots, costs and pitfalls.">
+  <meta name="author" content="Elias Nemr">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+  <meta name="theme-color" content="#07070b">
+  <meta name="color-scheme" content="dark">
+  <link rel="canonical" href="https://nemr.app/blog/animated-characters-with-higgsfield-mcp-and-claude/">
+  <link rel="alternate" type="application/rss+xml" title="Elias Nemr — Blog" href="/rss.xml">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="nemr.app">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:url" content="https://nemr.app/blog/animated-characters-with-higgsfield-mcp-and-claude/">
+  <meta property="og:title" content="Create Animated Characters with Claude and the Higgsfield MCP — Elias Nemr">
+  <meta property="og:description" content="A practical workflow for consistent animated characters using Claude and Higgsfield&#39;s MCP: setup, character bible, keyframes, shots, costs and pitfalls.">
+  <meta property="og:image" content="https://nemr.app/blog/animated-characters-with-higgsfield-mcp-and-claude/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Create Animated Characters with Claude and the Higgsfield MCP — Elias Nemr">
+  <meta name="twitter:description" content="A practical workflow for consistent animated characters using Claude and Higgsfield&#39;s MCP: setup, character bible, keyframes, shots, costs and pitfalls.">
+  <meta name="twitter:image" content="https://nemr.app/blog/animated-characters-with-higgsfield-mcp-and-claude/og.png">
+  <meta property="article:published_time" content="2026-12-02">
+  <meta property="article:modified_time" content="2026-12-02">
+  <meta property="article:author" content="https://nemr.app/">
+  <meta property="article:tag" content="AI">
+  <meta property="article:tag" content="Animation">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BlogPosting",
+      "@id": "https://nemr.app/blog/animated-characters-with-higgsfield-mcp-and-claude/#post",
+      "headline": "Create Animated Characters with Claude and the Higgsfield MCP",
+      "description": "A practical workflow for consistent animated characters using Claude and Higgsfield's MCP: setup, character bible, keyframes, shots, costs and pitfalls.",
+      "datePublished": "2026-12-02",
+      "dateModified": "2026-12-02",
+      "inLanguage": "en",
+      "wordCount": 1807,
+      "keywords": "AI, Animation",
+      "image": "https://nemr.app/blog/animated-characters-with-higgsfield-mcp-and-claude/og.png",
+      "url": "https://nemr.app/blog/animated-characters-with-higgsfield-mcp-and-claude/",
+      "mainEntityOfPage": "https://nemr.app/blog/animated-characters-with-higgsfield-mcp-and-claude/",
+      "author": {
+        "@id": "https://nemr.app/#person"
+      },
+      "publisher": {
+        "@id": "https://nemr.app/#person"
+      },
+      "isPartOf": {
+        "@id": "https://nemr.app/blog/#blog"
+      }
+    },
+    {
+      "@type": "Person",
+      "@id": "https://nemr.app/#person",
+      "name": "Elias Nemr",
+      "url": "https://nemr.app/"
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "nemr.app",
+          "item": "https://nemr.app/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Blog",
+          "item": "https://nemr.app/blog/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Create Animated Characters with Claude and the Higgsfield MCP",
+          "item": "https://nemr.app/blog/animated-characters-with-higgsfield-mcp-and-claude/"
+        }
+      ]
+    }
+  ]
+}
+</script>
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any">
+  <link rel="icon" href="/favicon-96.png" type="image/png" sizes="96x96">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/blog.css">
+  <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)}</script>
+  <script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body class="blog">
+  <header class="top">
+    <a class="brand" href="/" aria-label="nemr.app — home">nemr<span>.app</span></a>
+    <nav class="toplinks" aria-label="Main">
+      <a href="/blog/">Blog</a>
+      <a class="hello" href="/#hello">Say hello <i aria-hidden="true">→</i></a>
+    </nav>
+  </header>
+  <main class="post">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">nemr.app</a> <span>/</span> <a href="/blog/">Blog</a></nav>
+    <article>
+      <p class="tags"><em>AI</em><em>Animation</em></p>
+      <h1>Create Animated Characters with Claude and the Higgsfield MCP</h1>
+      <p class="meta"><time datetime="2026-12-02">2 December 2026</time> · 9 min read · by <a href="/">Elias Nemr</a></p>
+      <p class="dek">A practical workflow for consistent animated characters using Claude and Higgsfield&#39;s MCP: setup, character bible, keyframes, shots, costs and pitfalls.</p>
+      <nav class="toc" aria-label="On this page"><p>On this page</p><ol><li><a href="#what-mcp-gives-you-here">What MCP gives you here</a></li><li><a href="#what-you-need">What you need</a></li><li><a href="#connect-it">Connect it</a></li><li><a href="#the-workflow-for-an-animated-character">The workflow for an animated character</a></li><li><a href="#prompts-that-work-well-with-claude-as-the-director">Prompts that work well with Claude as the director</a></li><li><a href="#pitfalls">Pitfalls</a></li><li><a href="#when-this-isn-t-the-right-tool">When this isn&#39;t the right tool</a></li><li><a href="#the-short-version">The short version</a></li><li><a href="#sources-and-further-reading">Sources and further reading</a></li></ol></nav>
+      <div class="prose">
+<p>AI video tools can now produce striking clips from a sentence. The hard part isn't one pretty shot; it's making the <em>same character</em> appear in shot after shot, and not burning your credits finding out how. Connecting Claude to Higgsfield through MCP gives you something useful for exactly that: an assistant that plans the work, writes the prompts, calls the generation tools and keeps the whole project organised.</p>
+
+<div class="note"><strong>A note on sources.</strong> This guide is based on Higgsfield's public documentation and blog posts as of December 2026. Much of it is vendor material, and models, limits and prices in this space change quickly. I've avoided quoting exact prices; check Higgsfield's current pages before you commit credits. The workflow advice is general practice for AI character work, not guarantees about any one tool.</div>
+
+<h2 id="what-mcp-gives-you-here"><a class="anchor" href="#what-mcp-gives-you-here">What MCP gives you here</a></h2>
+
+<p><strong>MCP (Model Context Protocol)</strong> is an open standard that lets an AI assistant use external tools. Higgsfield runs a hosted MCP server, so Claude can call Higgsfield's generation tools directly instead of you copying prompts back and forth between two apps.</p>
+
+<p>Per Higgsfield's pages, Claude can use it to generate images and video from text or reference images, run a shot on several models, upscale, reframe, edit or extend video, work with audio such as voiceovers and dubbing, train a reusable character, and browse and reuse past generations. Generation is asynchronous, so Claude submits a job and checks back for the result. Higgsfield describes access to 35-plus image and video models; the exact list changes, and you can either name a model or let Claude choose.</p>
+
+<p>The practical effect is that Claude acts as <strong>director and producer</strong>: it breaks your idea into shots, writes consistent prompts, picks models, tracks what's been approved and tells you what each step will cost.</p>
+
+<h2 id="what-you-need"><a class="anchor" href="#what-you-need">What you need</a></h2>
+
+<ul>
+  <li><strong>A Claude account</strong> that supports custom connectors.</li>
+  <li><strong>A Higgsfield account with credits.</strong> Every generation made through MCP uses credits, whatever your plan. Higgsfield's pages say an active paid plan is required for MCP, though one of its posts also mentions a trial, so check the current terms.</li>
+  <li><strong>No API key.</strong> The hosted connector signs you in through your Higgsfield account.</li>
+</ul>
+
+<h2 id="connect-it"><a class="anchor" href="#connect-it">Connect it</a></h2>
+
+<h3>Claude on the web or desktop</h3>
+<ol>
+  <li>Open Claude's connector settings (<em>Settings</em> or <em>Customize</em>, then <em>Connectors</em>) and add a <strong>custom connector</strong>.</li>
+  <li>Name it <code>Higgsfield</code> and paste the server URL: <code>https://mcp.higgsfield.ai/mcp</code>.</li>
+  <li>Sign in with your Higgsfield account when prompted.</li>
+  <li>In a new conversation, make sure the connector is switched on, then ask Claude to generate a test image.</li>
+</ol>
+
+<h3>Claude Code</h3>
+<p>Claude Code's usual way to add a remote server is:</p>
+<pre><code>claude mcp add --transport http higgsfield https://mcp.higgsfield.ai/mcp</code></pre>
+<p>Higgsfield's own documentation for Claude Code points to its CLI and Skills instead (<code>npx skills add higgsfield-ai/skills</code>, then <code>higgsfield auth login</code>), so check which route it currently recommends. Whichever you use, keep the URL from Higgsfield's own page rather than from an old tutorial or screenshot.</p>
+
+<p><strong>Smoke-test first.</strong> Ask for one small, cheap image and confirm you can open the result before you plan anything bigger.</p>
+
+<h2 id="the-workflow-for-an-animated-character"><a class="anchor" href="#the-workflow-for-an-animated-character">The workflow for an animated character</a></h2>
+
+<p>Higgsfield's guidance and general AI-video practice agree on one principle: <strong>fix problems in stills, not in finished video.</strong> Images are cheap and fast; video is slow and expensive. Do the design work in images, then animate only what you've approved.</p>
+
+<h3>1. Write a character bible with Claude</h3>
+<p>Before generating anything, have Claude help you write a short, specific document you'll reuse in every prompt:</p>
+<ul>
+  <li>Name, age, personality, and a one-line role in the story.</li>
+  <li>Silhouette and proportions (head-to-body ratio, build, height relative to props).</li>
+  <li>Face and hair details, plus two or three distinctive features.</li>
+  <li>Outfit, with exact colours (hex codes beat colour names).</li>
+  <li>Art style (flat 2D, cel-shaded, painterly, 3D toy-like), line weight and lighting.</li>
+  <li>A "never" list: things that must not appear, such as extra accessories or a different hairstyle.</li>
+</ul>
+<p>Then ask Claude to compress it into a <strong>canonical description paragraph</strong>. You'll paste the same text into every prompt, which is the cheapest consistency trick there is.</p>
+
+<pre><code>Help me design an animated character. Interview me with five short
+questions about the story, then write: (1) a character bible,
+(2) one canonical description paragraph under 80 words I can reuse
+verbatim in every prompt, and (3) a "never change" list.</code></pre>
+
+<h3>2. Generate a style frame and a character sheet</h3>
+<p>Ask for a reference set: front, side, back and three-quarter views on a plain background, plus a few expressions (neutral, happy, surprised, determined). Review the set, and have Claude critique each image against the bible: <em>"List every difference from the character bible, then regenerate the worst one."</em> Iterate here until the design is right. This is the stage where changes cost almost nothing.</p>
+
+<h3>3. Lock the identity</h3>
+<p>You have two main tools, and you can combine them:</p>
+<ul>
+  <li><strong>Reference images in every prompt.</strong> Feed the approved character sheet into each generation so the model has something concrete to match.</li>
+  <li><strong>A trained character.</strong> Higgsfield offers character training (Soul ID). Its guidance recommends 20 or more consistent images of the same character, and says that for an invented character you should first create a consistent portrait set and then train on it.</li>
+</ul>
+<p><strong>A caveat worth testing early:</strong> Higgsfield's character-consistency material is mostly framed around realistic people, and its pages don't show clear stylised or cartoon examples. Whether training works well for your art style is something to try on a small scale before you build a project on it. If it doesn't, reference images plus a rigid canonical description still go a long way.</p>
+
+<h3>4. Plan the story as a shot list</h3>
+<p>Give Claude the scene and ask for a shot list instead of a video:</p>
+<pre><code>Break this scene into 6 shots of 3–6 seconds each. For every shot give:
+camera (framing, angle, movement), what the character does, where they
+are, the emotion, and a continuity note (what must match the previous
+shot). Do not generate anything yet.</code></pre>
+<p>Edit the list yourself. It's the screenplay and the budget in one table.</p>
+
+<h3>5. Make a keyframe for each shot</h3>
+<p>Generate one still per shot, using the character sheet as a reference and the canonical description in the prompt. Approve every keyframe before spending video credits. If a keyframe is wrong, you've lost seconds, not minutes.</p>
+
+<h3>6. Animate, with cost control</h3>
+<p>Use image-to-video from each approved keyframe, with short clips. You can let Claude choose a model or name one. Always add a guard:</p>
+<pre><code>For each clip, tell me which model you'll use, the resolution, and the
+estimated credit cost, then wait for my OK before generating.</code></pre>
+<p>Higgsfield's own examples use exactly this pattern, because there is no built-in spending cap. Cost scales with model, length and resolution; one example on its blog showed a 10-second clip costing several times more at the highest resolution than at 720p. So <strong>draft at low resolution, and re-render only the winners at high quality.</strong></p>
+
+<h3>7. Chain shots without drifting</h3>
+<p>A popular technique is to use the last frame of one clip as the first frame of the next, and to keep the same written character description in every prompt. Be aware that small errors accumulate across a long chain. Every few shots, return to the original reference sheet rather than the latest frame, and use editing tools on a clip (swapping an object, fixing a detail) rather than regenerating the whole scene when only a small part is wrong.</p>
+
+<h3>8. Add sound and assemble</h3>
+<p>The connector also covers voice, such as voiceovers, voice changing and dubbing. Keep dialogue short and let a person decide final timing and music. Assemble the shots in a video editor, where you can trim, add transitions and fix continuity glitches with cutaways.</p>
+
+<h2 id="prompts-that-work-well-with-claude-as-the-director"><a class="anchor" href="#prompts-that-work-well-with-claude-as-the-director">Prompts that work well with Claude as the director</a></h2>
+
+<ul>
+  <li><strong>Make Claude confirm the plan first.</strong> "Summarise what you're about to generate and what it will cost."</li>
+  <li><strong>Ask for a critique, not just a result.</strong> "Compare this output with the character bible and list the differences."</li>
+  <li><strong>Be specific about camera and motion.</strong> "Slow dolly-in, character turns to the left and smiles" gives better results than "make it dynamic".</li>
+  <li><strong>Reuse text verbatim.</strong> Paste the canonical description each time instead of letting it be paraphrased.</li>
+  <li><strong>Keep a running log.</strong> Ask Claude to maintain a table of approved assets: shot number, prompt, model, reference used, status.</li>
+</ul>
+
+<h2 id="pitfalls"><a class="anchor" href="#pitfalls">Pitfalls</a></h2>
+
+<ul>
+  <li><strong>Identity drift.</strong> Faces, outfits and proportions slowly change between shots. Counter it with reference images, a rigid description and resets to the original sheet.</li>
+  <li><strong>Hands, text and fine detail.</strong> Models still struggle here. Avoid close-ups of hands and readable text in important shots, or fix them in an editor.</li>
+  <li><strong>Slow generation.</strong> Video can take minutes per clip. Queue several shots and review as they finish.</li>
+  <li><strong>Surprise bills.</strong> Without a cost check, a "just make it better" loop can burn credits quickly. Failed generations usually return credits, but completed ones are charged.</li>
+  <li><strong>Rights and consent.</strong> Only train characters on images you have the right to use, never recreate a real person's likeness without their permission, and check the platform's terms for commercial use. Consider labelling AI-generated work.</li>
+  <li><strong>Connector hygiene.</strong> Only connect MCP servers you trust, read the tool-call approvals Claude shows you, and keep high-spend actions behind a confirmation step.</li>
+</ul>
+
+<h2 id="when-this-isn-t-the-right-tool"><a class="anchor" href="#when-this-isn-t-the-right-tool">When this isn't the right tool</a></h2>
+
+<p>AI video is excellent for concepts, pitches, short clips, social content and pre-visualisation. It's less suited to frame-accurate production animation or to characters that have to be controlled interactively. For a game character or a mascot that needs to perform exactly the same motion every time, use a rigged character in a proper animation tool (such as Spine, Rive or Blender). You can still use AI-generated stills for the design phase.</p>
+
+<h2 id="the-short-version"><a class="anchor" href="#the-short-version">The short version</a></h2>
+
+<ul>
+  <li>Connect Higgsfield to Claude with the hosted MCP server and your Higgsfield account; test with one cheap image.</li>
+  <li>Write a character bible and a canonical description; reuse it word for word.</li>
+  <li>Design in stills first: character sheet, then one approved keyframe per shot.</li>
+  <li>Lock identity with reference images, and test character training on your art style early.</li>
+  <li>Have Claude plan a shot list, quote costs and wait for your approval before every generation.</li>
+  <li>Draft cheap, re-render the winners, and reset to your references to fight drift.</li>
+  <li>Respect rights and terms, and keep a human in charge of the final edit.</li>
+</ul>
+
+<p>The same discipline from <a href="/blog/shipping-llm-features-to-production/">shipping LLM features to production</a> applies: define what "good" looks like before you generate, keep costs bounded, and verify outputs instead of trusting them. If you'd like help building an AI-assisted creative pipeline, <a href="/#hello">say hello</a>.</p>
+
+<h2 id="sources-and-further-reading"><a class="anchor" href="#sources-and-further-reading">Sources and further reading</a></h2>
+
+<ul>
+  <li><a href="https://higgsfield.ai/mcp" rel="noopener">Higgsfield MCP</a> and <a href="https://higgsfield.ai/skills" rel="noopener">Higgsfield Skills</a> — the connector, supported clients, and skills/CLI route.</li>
+  <li><a href="https://higgsfield.ai/blog/claude-higgsfield-mcp-creative-studio" rel="noopener">Claude + Higgsfield MCP as a creative studio</a> and <a href="https://higgsfield.ai/blog/Generate-AI-Videos-From-Claude-with-Higgsfield-MCP" rel="noopener">Generating AI videos from Claude</a> — what Claude can drive, and example prompts.</li>
+  <li><a href="https://higgsfield.ai/blog/keep-characters-consistent-ai-animated-series" rel="noopener">Keeping characters consistent in an AI animated series</a> and <a href="https://higgsfield.ai/blog/keep-ai-character-consistent" rel="noopener">Keeping an AI character consistent</a> — character references, training and chaining.</li>
+</ul>
+      </div>
+      <aside class="cta">
+        <h2>Want to be found — by people and by AI?</h2>
+        <p>I offer SEO and AI-SEO services: technical SEO, structured data, AI search optimisation and llms.txt. Tell me about your site.</p>
+        <a class="button" href="/#hello">Say hello <i aria-hidden="true">→</i></a>
+      </aside>
+      <section class="author">
+        <p class="who"><strong>Elias Nemr</strong> is a software engineer who has built and shipped products across Blockchain, Finance, E-Commerce, AI, Energy and Indie Games. <a class="inline" href="/">More about him →</a></p>
+        <p class="coffee-line">Found this useful? <a class="coffee" href="https://revolut.me/nemr" rel="noopener" target="_blank"><span aria-hidden="true">☕</span> Buy me a coffee</a></p>
+      </section>
+    </article>
+    <section class="more">
+      <h2>Keep reading</h2>
+      <ul class="cards">
+      <li><a class="card" href="/blog/how-i-built-go-a-mac-remote-with-expo-exact/">
+        <span class="tags"><em>Engineering</em><em>Mobile</em><em>AI</em></span>
+        <h3>How I Built Go, a Mac Remote for iPhone, with Expo Exact (and Why It Feels So Fast)</h3>
+        <p>Building Go, an iPhone remote for the Mac, with Expo&#39;s Exact framework: Contract for the screens, Swift for the hot path, and the choices that make it feel instant.</p>
+        <span class="meta"><time datetime="2026-12-06">6 December 2026</time> · 7 min read</span>
+      </a></li>
+      <li><a class="card" href="/blog/use-claude-code-on-the-go-from-your-iphone/">
+        <span class="tags"><em>AI</em><em>Mobile</em></span>
+        <h3>How to Use Claude Code on the Go, from Your iPhone (and the App I Built for It)</h3>
+        <p>Keep Claude Code working while you&#39;re away from your desk: how I drive it on my Mac from my iPhone with Go, the keys that matter, dictation, and a setup guide.</p>
+        <span class="meta"><time datetime="2026-12-06">6 December 2026</time> · 6 min read</span>
+      </a></li>
+      <li><a class="card" href="/blog/intercom-fin-data-connectors-workflows-procedures/">
+        <span class="tags"><em>AI</em><em>Customer Support</em></span>
+        <h3>Intercom Fin: Data Connectors, Workflows and Procedures That Free Up Your Support Team</h3>
+        <p>How to set up Intercom&#39;s Fin AI Agent with data connectors, Workflows and Procedures so it resolves routine requests and your support reps can focus on harder work.</p>
+        <span class="meta"><time datetime="2026-12-05">5 December 2026</time> · 10 min read</span>
+      </a></li>
+      </ul>
+    </section>
+  </main>
+  <footer class="sitefoot">
+    <p>© 2026 Elias Nemr · <a href="/">nemr.app</a> · <a href="/blog/">Blog</a> · <a href="/rss.xml">RSS</a> · <a href="https://github.com/eliasnemr" rel="me noopener">GitHub</a> · <a href="https://linkedin.com/in/eliasnemr" rel="me noopener">LinkedIn</a> · <a href="https://t.me/eliasnem" rel="me noopener">Telegram</a> · <a href="https://www.threads.com/@eliasnem" rel="me noopener">Threads</a> · <a href="mailto:hello@nemr.app">hello@nemr.app</a></p>
+  </footer>
+</body>
+</html>

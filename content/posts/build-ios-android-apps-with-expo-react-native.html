@@ -1,0 +1,170 @@
+---
+title: Building iOS and Android Apps with Expo and React Native: A Practical Guide
+description: How to build an iOS and Android app with Expo and React Native: when to choose it, setup, testing, builds, over-the-air updates, store submission and pitfalls.
+date: 2026-12-02
+tags: Engineering, Mobile
+---
+<p>Shipping a mobile app used to mean two codebases, two languages and two teams. Today, for a large share of products, you can build for iOS and Android from one TypeScript codebase and still end up with a real native app. The most practical way to do that is <strong>React Native with Expo</strong>.</p>
+
+<p>I've worked with React Native, Ionic and native Objective-C and Java on blockchain apps (wallets and other tools that talk to node APIs), and I've just spent a lot of time building and shipping this website. This guide combines both: the technical path to a store-ready app, and the habits from day-to-day development that matter just as much as the framework choice.</p>
+
+<h2>Native, cross-platform or web app?</h2>
+
+<p>Start by being honest about what the app has to do. The decision is less about technology fashion and more about which constraints actually apply:</p>
+
+<table>
+  <thead><tr><th>Approach</th><th>Choose it when</th><th>Watch out for</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Native</strong> (Swift/SwiftUI, Kotlin)</td><td>You need the newest platform APIs on day one, heavy graphics or very demanding performance, or a deeply platform-specific experience.</td><td>Two codebases, two skill sets, roughly double the maintenance.</td></tr>
+    <tr><td><strong>React Native + Expo</strong></td><td>Business, social, content, commerce, fintech, productivity apps; a web or React team; one team shipping both stores.</td><td>Rare native features may need custom native code; you depend on the ecosystem keeping up with new OS releases.</td></tr>
+    <tr><td><strong>Web app / PWA</strong></td><td>Content-first or tool-like products where store distribution isn't essential.</td><td>Limited access to some device features, especially on iOS, and no store presence by default.</td></tr>
+    <tr><td><strong>Game engine</strong> (Unity, Godot)</td><td>Games and anything real-time 3D.</td><td>Not a good fit for form-heavy, list-heavy business apps.</td></tr>
+  </tbody>
+</table>
+
+<p>If your app is mostly screens, lists, forms, authentication, payments and a backend, React Native with Expo is usually the fastest route to a good result.</p>
+
+<h2>What Expo adds on top of React Native</h2>
+
+<p>React Native gives you the runtime: your JavaScript or TypeScript drives real native views. <strong>Expo</strong> is the toolchain and platform around it, and it removes most of the painful setup:</p>
+
+<ul>
+  <li><strong>Project scaffolding and a dev server</strong> that works on simulators and real phones.</li>
+  <li><strong>Expo Router</strong>, file-based navigation: the file tree under <code>app/</code> becomes your screens, much like a Next.js project.</li>
+  <li><strong>A library of native modules</strong> (camera, notifications, secure storage, file system, maps and more) that work on both platforms.</li>
+  <li><strong>Config plugins</strong>, so native configuration (permissions, URL schemes, entitlements) lives in a config file rather than in hand-edited Xcode and Gradle projects.</li>
+  <li><strong>EAS (Expo Application Services)</strong>: cloud builds for iOS and Android, store submission, and over-the-air updates.</li>
+</ul>
+
+<p>Recent React Native versions also use the New Architecture and the Hermes JavaScript engine by default, which improves startup time and the bridge between JavaScript and native code. You mostly benefit from this without touching it.</p>
+
+<h2>Step 1: Scaffold the project</h2>
+
+<pre><code>npx create-expo-app@latest my-app
+cd my-app
+npx expo start</code></pre>
+
+<p>Press <code>i</code> for the iOS simulator (needs a Mac with Xcode) or <code>a</code> for an Android emulator (Android Studio), or scan the QR code with a phone. Edit a file and the app hot-reloads in seconds. Keep TypeScript on from the start; the type errors it catches in navigation params and API responses will save you far more time than it costs.</p>
+
+<h2>Step 2: Structure the app</h2>
+
+<ul>
+  <li><strong>Navigation:</strong> use Expo Router. Put screens in <code>app/</code>, shared UI in <code>components/</code>, and API and business logic in a separate <code>lib/</code> or <code>services/</code> folder so screens stay thin.</li>
+  <li><strong>Server data:</strong> use a data-fetching library such as TanStack Query for caching, retries and loading/error states. Hand-rolled <code>useEffect</code> fetching becomes a bug farm quickly.</li>
+  <li><strong>Local state:</strong> start with React state and context. Reach for a store only when you feel the pain.</li>
+  <li><strong>Forms and validation:</strong> validate with a schema library and share the schema with your backend where you can.</li>
+  <li><strong>Design system early:</strong> a small set of spacing, colour and text tokens, and a few base components (Button, Input, Screen), keeps the app consistent and makes dark mode and accessibility far easier.</li>
+</ul>
+
+<h2>Step 3: Develop on real devices, not just simulators</h2>
+
+<p>Simulators are great for fast iteration, but they hide real-world problems: slow networks, notch and gesture-bar layouts, keyboard behaviour, low-end Android phones, permissions prompts and background behaviour. Test on at least one real iPhone and one mid-range Android phone throughout development, not only at the end.</p>
+
+<p>A practical note on <strong>Expo Go</strong>: it's a great sandbox for the start, but once you add libraries with custom native code you'll need a <strong>development build</strong> (your own app binary with the dev tools included). Switch to it early so you aren't surprised later.</p>
+
+<h2>Step 4: Keep secrets on the server</h2>
+
+<p>This is the mistake I see most often in mobile and web projects alike: putting an API key in the client. Anything you ship in an app bundle can be extracted. Environment variables that are inlined into the JavaScript bundle are <em>public</em>, not secret.</p>
+
+<p>The fix is the same pattern I used for this site's contact form: the app calls <em>your</em> small backend endpoint, and the endpoint holds the key. On this site, the form posts to a serverless function, which calls the email provider with a key that never reaches the browser. For a mobile app that means authenticating users, calling your own API, and letting the server talk to third-party services (payments, email, AI models, databases). The app should hold at most short-lived user tokens, kept in secure storage (Keychain on iOS, Keystore on Android) rather than plain storage.</p>
+
+<h2>Step 5: Use native capabilities carefully</h2>
+
+<ul>
+  <li><strong>Permissions:</strong> iOS requires a human-readable usage description for each sensitive permission (camera, location, photos). Ask in context, right when the feature is needed, and handle "denied" gracefully. Apps that demand everything on first launch get uninstalled.</li>
+  <li><strong>Push notifications:</strong> they go through Apple's APNs and Google's FCM. Expo's notifications library wraps both. Treat the notification permission as a feature of its own and don't spend it on launch.</li>
+  <li><strong>Deep links:</strong> configure URL schemes and universal/app links so web links open the right screen. They're also how password-reset and magic-link flows work.</li>
+  <li><strong>Native code when you must:</strong> if no library does what you need, write a native module (Swift/Objective-C and Kotlin/Java). That's where prior native experience pays off, and it's the main reason not to treat React Native as "no native knowledge needed".</li>
+</ul>
+
+<h2>Step 6: Test the real path</h2>
+
+<p>A lesson I keep re-learning: <strong>"I tested it" is not the same as "it works".</strong> While building this site, I verified the contact form's states in the browser, the API function with mocks, and the deployment with probes. But the server logs then showed that no real submission had ever reached production. The checks had passed, and the real path had not been exercised yet. Mobile has the same trap in a worse form, because the feedback loop (build, upload, review) is slower. So:</p>
+
+<ul>
+  <li><strong>Unit tests</strong> (Jest) for logic: formatting, validation, reducers, API clients.</li>
+  <li><strong>Component tests</strong> (React Native Testing Library) for behaviour: "when I tap Send with an empty field, I see the error".</li>
+  <li><strong>End-to-end tests</strong> on a simulator or emulator with a tool like Maestro or Detox, covering the few flows that must never break: sign-up, login, purchase, the core action.</li>
+  <li><strong>Real-device smoke tests</strong> before each release, with a written checklist.</li>
+  <li><strong>Check the other end.</strong> After a test submission, confirm in the backend logs that the request actually arrived and did what you expected.</li>
+</ul>
+
+<h2>Step 7: Performance and app size</h2>
+
+<ul>
+  <li><strong>Long lists:</strong> use <code>FlatList</code> or the faster <code>FlashList</code>, give items stable keys, and keep list-item components light.</li>
+  <li><strong>Avoid needless re-renders:</strong> memoise expensive components and keep state close to where it's used.</li>
+  <li><strong>Images:</strong> serve appropriately sized, compressed images and cache them. Huge images are the most common cause of janky scrolling and memory crashes.</li>
+  <li><strong>Animations:</strong> run them on the native/UI thread (Reanimated) rather than driving them from JavaScript every frame.</li>
+  <li><strong>Set a budget.</strong> On this site I held the 3D scene to a small bundle on purpose (about 133 KB gzipped) and capped particle counts on phones. For an app, set a target for startup time and install size, measure them on a low-end device, and watch for regressions as dependencies creep in.</li>
+</ul>
+
+<h2>Step 8: Build, preview and ship with EAS</h2>
+
+<pre><code>npm i -g eas-cli
+eas login
+eas build:configure
+
+eas build --platform all --profile preview      # installable test builds
+eas build --platform all --profile production   # store builds
+eas submit --platform all                       # upload to the stores
+eas update --branch production --message "Fix typo"   # over-the-air JS update</code></pre>
+
+<p>Three ideas make this smooth:</p>
+
+<ul>
+  <li><strong>Preview builds for every change.</strong> It's the same instinct as preview deployments on the web: reviewers and testers should be able to try a change on a real device without building it themselves.</li>
+  <li><strong>Over-the-air updates (EAS Update)</strong> let you push JavaScript and asset changes without a new store review, which is wonderful for fixing a bug quickly. But they <em>cannot</em> change native code. Anything that adds a native module, changes permissions or bumps the SDK needs a new binary, so tie updates to a runtime version so a new JS bundle never lands on an incompatible binary.</li>
+  <li><strong>Environments.</strong> Keep separate configs for development, preview and production (API URL, bundle identifiers, app icons), so a test build can never write to production data.</li>
+</ul>
+
+<h2>Step 9: Get through the stores</h2>
+
+<ul>
+  <li><strong>Accounts:</strong> Apple's developer programme is an annual paid membership and Google Play charges a one-time registration fee. Set these up early; identity verification can take days. Newer Play personal accounts may also need a closed-testing period before production release, so check the current Play Console requirements.</li>
+  <li><strong>Test tracks first:</strong> TestFlight for iOS and Internal/Closed testing for Android. Ship to real testers before the public.</li>
+  <li><strong>Listing assets:</strong> icon, screenshots for the required device sizes, a short and long description, a support URL and a privacy policy URL.</li>
+  <li><strong>Privacy disclosures:</strong> Apple's privacy "nutrition labels" and Google's Data safety form must match what the app and its SDKs actually collect. Mismatches are a common rejection reason.</li>
+  <li><strong>Review guidelines:</strong> Apple rejects apps that are essentially a website in a wrapper with no real native value (the minimum-functionality guideline), and requires account deletion in-app if you allow account creation. If you sell digital goods, understand the in-app purchase rules before you design your pricing flow.</li>
+  <li><strong>Staged rollouts:</strong> release to a small percentage first, watch crash rates, then widen.</li>
+</ul>
+
+<h2>Step 10: After launch</h2>
+
+<ul>
+  <li><strong>Crash and error reporting</strong> (for example Sentry) with source maps uploaded, so a stack trace points at your code.</li>
+  <li><strong>Analytics</strong> for the handful of events that tell you whether the product works: onboarding completed, core action performed, purchase made.</li>
+  <li><strong>A force-update path:</strong> a way to tell very old versions to upgrade when the API changes.</li>
+  <li><strong>OS release season:</strong> each autumn, new iOS and Android versions arrive. Test your app on the betas, and update your Expo SDK on a regular schedule instead of letting it drift for years.</li>
+  <li><strong>A landing page:</strong> a fast, crawlable website for the app helps people find it. The <a href="/blog/technical-seo-checklist-for-developers/">technical SEO checklist</a> applies directly, and an <a href="/blog/ai-seo-get-cited-by-ai-assistants/">AI-SEO</a> pass helps assistants cite it.</li>
+</ul>
+
+<h2>Pitfalls to avoid</h2>
+
+<ul>
+  <li>Secrets in the app bundle.</li>
+  <li>Testing only on a simulator and only on a fast phone.</li>
+  <li>Asking for every permission at first launch.</li>
+  <li>Assuming an over-the-air update can ship a native change.</li>
+  <li>Skipping privacy-label accuracy or an in-app account deletion option.</li>
+  <li>Letting dependencies and the SDK version drift for a year, then facing a painful upgrade.</li>
+  <li>Building features before the one core flow is smooth, fast and tested.</li>
+</ul>
+
+<h2>When not to choose Expo and React Native</h2>
+
+<p>If your product is a high-end game or real-time 3D experience, use a game engine. If it depends on very new or unusual platform APIs, or needs the absolute best performance on a single platform, going fully native is simpler. And if people mostly need information or a simple tool, a good web app may be all you need. Pick the least complex tool that meets the real requirements.</p>
+
+<h2>The short version</h2>
+
+<ul>
+  <li>Choose Expo and React Native for most business and consumer apps; go native or use an engine when the requirements demand it.</li>
+  <li>Scaffold with Expo, structure with Expo Router, and fetch data with a proper data layer.</li>
+  <li>Test on real devices early, and check the backend to confirm real submissions actually arrive.</li>
+  <li>Keep every secret on the server; keep tokens in secure storage.</li>
+  <li>Use EAS for preview builds, store builds and OTA updates, and remember OTA can't ship native changes.</li>
+  <li>Plan for the stores: accounts, privacy disclosures, test tracks and staged rollout.</li>
+  <li>Measure performance and size, watch crashes after launch and keep your SDK current.</li>
+</ul>
+
+<p>Most of what makes an app good isn't the framework. It's the same discipline as any other software: ship small, test the real path, keep secrets safe and measure what matters. If you're planning an app and want a second opinion on the approach, <a href="/#hello">say hello</a>.</p>

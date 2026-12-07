@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en" style="--accent:#7c8cff;--accent2:#ff6ad5">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>How the Particle Morph on This Site Works (Three.js, 11,000 Points) — Elias Nemr</title>
+  <meta name="description" content="A walkthrough of the three.js particle scene on nemr.app: sampling shapes, per-particle easing, a custom shader, pointer interaction and a small bundle.">
+  <meta name="author" content="Elias Nemr">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+  <meta name="theme-color" content="#07070b">
+  <meta name="color-scheme" content="dark">
+  <link rel="canonical" href="https://nemr.app/blog/how-the-particle-morph-on-this-site-works/">
+  <link rel="alternate" type="application/rss+xml" title="Elias Nemr — Blog" href="/rss.xml">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="nemr.app">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:url" content="https://nemr.app/blog/how-the-particle-morph-on-this-site-works/">
+  <meta property="og:title" content="How the Particle Morph on This Site Works (Three.js, 11,000 Points) — Elias Nemr">
+  <meta property="og:description" content="A walkthrough of the three.js particle scene on nemr.app: sampling shapes, per-particle easing, a custom shader, pointer interaction and a small bundle.">
+  <meta property="og:image" content="https://nemr.app/blog/how-the-particle-morph-on-this-site-works/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="How the Particle Morph on This Site Works (Three.js, 11,000 Points) — Elias Nemr">
+  <meta name="twitter:description" content="A walkthrough of the three.js particle scene on nemr.app: sampling shapes, per-particle easing, a custom shader, pointer interaction and a small bundle.">
+  <meta name="twitter:image" content="https://nemr.app/blog/how-the-particle-morph-on-this-site-works/og.png">
+  <meta property="article:published_time" content="2026-12-02">
+  <meta property="article:modified_time" content="2026-12-02">
+  <meta property="article:author" content="https://nemr.app/">
+  <meta property="article:tag" content="Engineering">
+  <meta property="article:tag" content="Indie Games">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BlogPosting",
+      "@id": "https://nemr.app/blog/how-the-particle-morph-on-this-site-works/#post",
+      "headline": "How the Particle Morph on This Site Works (Three.js, 11,000 Points)",
+      "description": "A walkthrough of the three.js particle scene on nemr.app: sampling shapes, per-particle easing, a custom shader, pointer interaction and a small bundle.",
+      "datePublished": "2026-12-02",
+      "dateModified": "2026-12-02",
+      "inLanguage": "en",
+      "wordCount": 1148,
+      "keywords": "Engineering, Indie Games",
+      "image": "https://nemr.app/blog/how-the-particle-morph-on-this-site-works/og.png",
+      "url": "https://nemr.app/blog/how-the-particle-morph-on-this-site-works/",
+      "mainEntityOfPage": "https://nemr.app/blog/how-the-particle-morph-on-this-site-works/",
+      "author": {
+        "@id": "https://nemr.app/#person"
+      },
+      "publisher": {
+        "@id": "https://nemr.app/#person"
+      },
+      "isPartOf": {
+        "@id": "https://nemr.app/blog/#blog"
+      }
+    },
+    {
+      "@type": "Person",
+      "@id": "https://nemr.app/#person",
+      "name": "Elias Nemr",
+      "url": "https://nemr.app/"
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "nemr.app",
+          "item": "https://nemr.app/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Blog",
+          "item": "https://nemr.app/blog/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "How the Particle Morph on This Site Works (Three.js, 11,000 Points)",
+          "item": "https://nemr.app/blog/how-the-particle-morph-on-this-site-works/"
+        }
+      ]
+    }
+  ]
+}
+</script>
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any">
+  <link rel="icon" href="/favicon-96.png" type="image/png" sizes="96x96">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/blog.css">
+  <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)}</script>
+  <script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body class="blog">
+  <header class="top">
+    <a class="brand" href="/" aria-label="nemr.app — home">nemr<span>.app</span></a>
+    <nav class="toplinks" aria-label="Main">
+      <a href="/blog/">Blog</a>
+      <a class="hello" href="/#hello">Say hello <i aria-hidden="true">→</i></a>
+    </nav>
+  </header>
+  <main class="post">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">nemr.app</a> <span>/</span> <a href="/blog/">Blog</a></nav>
+    <article>
+      <p class="tags"><em>Engineering</em><em>Indie Games</em></p>
+      <h1>How the Particle Morph on This Site Works (Three.js, 11,000 Points)</h1>
+      <p class="meta"><time datetime="2026-12-02">2 December 2026</time> · 5 min read · by <a href="/">Elias Nemr</a></p>
+      <p class="dek">A walkthrough of the three.js particle scene on nemr.app: sampling shapes, per-particle easing, a custom shader, pointer interaction and a small bundle.</p>
+      <nav class="toc" aria-label="On this page"><p>On this page</p><ol><li><a href="#the-core-idea-same-particles-different-targets">The core idea: same particles, different targets</a></li><li><a href="#generating-shapes-by-sampling">Generating shapes by sampling</a></li><li><a href="#morphing-per-particle-exponential-easing">Morphing: per-particle exponential easing</a></li><li><a href="#the-shader-soft-additive-slightly-alive">The shader: soft, additive, slightly alive</a></li><li><a href="#driving-it-from-scroll">Driving it from scroll</a></li><li><a href="#keeping-it-fast-and-robust">Keeping it fast and robust</a></li><li><a href="#why-it-s-good-for-seo-too">Why it&#39;s good for SEO too</a></li><li><a href="#what-i-d-do-differently">What I&#39;d do differently</a></li></ol></nav>
+      <div class="prose">
+<p>The home page of this site is one WebGL canvas with about 11,000 particles that reshape themselves into a planet, a chain of blocks, a candlestick chart, a neural network, a lightning bolt, a space invader and a magnifying glass as you scroll. There's no model, no texture and no asset file behind any of it: every shape is generated from a few lines of maths. Here's how it works.</p>
+
+<h2 id="the-core-idea-same-particles-different-targets"><a class="anchor" href="#the-core-idea-same-particles-different-targets">The core idea: same particles, different targets</a></h2>
+
+<p>The trick that makes morphing easy is to give <strong>every shape the same number of points</strong>. Particle #4,217 is always particle #4,217; only its <em>target position</em> changes. To morph, each particle just moves toward its new target. There's no matching problem, no mesh topology, no keyframes.</p>
+
+<p>So the whole scene is: one <code>Points</code> object, one position buffer that's updated every frame, and a list of precomputed target buffers — one per shape.</p>
+
+<h2 id="generating-shapes-by-sampling"><a class="anchor" href="#generating-shapes-by-sampling">Generating shapes by sampling</a></h2>
+
+<p>Each shape is a function that returns one random point on (or in) that shape. Call it N times and you have a point cloud. A few examples:</p>
+
+<ul>
+  <li><strong>Sphere.</strong> Pick <code>y</code> uniformly in [−1, 1], an angle uniformly in [0, 2π), and compute the ring radius <code>√(1−y²)</code>. That's uniform on the sphere's surface, which avoids bunching at the poles that naive latitude/longitude sampling causes.</li>
+  <li><strong>Wireframe cubes.</strong> Choose one of a cube's 12 edges at random and a random position along it. Rotate and translate per cube to make the chain.</li>
+  <li><strong>Box surfaces (candles, parcel).</strong> Choose a face with probability proportional to its area, then a random point on it.</li>
+  <li><strong>Lightning bolt.</strong> Define the bolt as a 7-vertex polygon, then use <em>rejection sampling</em>: pick random points in its bounding box and keep the ones that pass an even-odd point-in-polygon test. No triangulation needed.</li>
+  <li><strong>Space invader.</strong> An 11×8 bitmap. Choose a filled cell at random and a random point inside it, slightly shrunk so the pixels read as separate voxels.</li>
+</ul>
+
+<pre><code>// uniform point on a sphere's surface
+const y = 1 - 2 * rnd();
+const r = Math.sqrt(1 - y * y);
+const th = Math.PI * 2 * rnd();
+return [Math.cos(th) * r * R, y * R, Math.sin(th) * r * R];</code></pre>
+
+<p>Because the random number generator is <strong>seeded</strong> (a tiny <code>mulberry32</code>), the shapes are identical on every load. Each sampler also returns a 0–1 value that picks a colour along that world's two-colour gradient — for the finance chart it's literally "up candle or down candle".</p>
+
+<h2 id="morphing-per-particle-exponential-easing"><a class="anchor" href="#morphing-per-particle-exponential-easing">Morphing: per-particle exponential easing</a></h2>
+
+<p>On each frame, every particle moves a fraction of the way to its target:</p>
+
+<pre><code>const k = 1 - Math.exp(-dt * rate[i]);   // frame-rate independent
+cur[j]     += (dx - dz * swirl[i]) * k;
+cur[j + 1] += dy * k;
+cur[j + 2] += (dz + dx * swirl[i]) * k;</code></pre>
+
+<p>Two details make it feel alive instead of mechanical:</p>
+
+<ul>
+  <li><strong>Every particle has its own speed</strong> (<code>rate</code>, randomly 1.4–5.0 per second), so the cloud stretches and then snaps into shape instead of arriving as a block.</li>
+  <li><strong>A small swirl term</strong> adds a component of the displacement perpendicular to the direction of travel (around the Y axis). Particles spiral toward their targets rather than flying in straight lines. When the world changes, a small random burst is added to the positions first, so it reads as an event.</li>
+</ul>
+
+<p><code>1 - exp(-dt·rate)</code> is the frame-rate-independent version of "move 10% closer each frame": it behaves the same on a 60 Hz and a 144 Hz display. Colours ease the same way. Once every particle is within a tiny threshold of its target, a <code>moving</code> flag turns off and the buffers stop being re-uploaded to the GPU, so a settled scene costs almost nothing.</p>
+
+<h2 id="the-shader-soft-additive-slightly-alive"><a class="anchor" href="#the-shader-soft-additive-slightly-alive">The shader: soft, additive, slightly alive</a></h2>
+
+<p>Particles are drawn as <code>gl_POINTS</code> with a custom <code>ShaderMaterial</code>:</p>
+
+<ul>
+  <li><strong>Additive blending</strong> with depth writing off. Overlapping particles add their light, so dense regions glow and sparse ones stay faint — free depth cues without sorting.</li>
+  <li><strong>Soft round points.</strong> The fragment shader computes the distance from the point's centre and applies a smooth falloff (<code>pow(smoothstep(0.5, 0.0, d), 1.6)</code>), so each point is a small glow rather than a hard square.</li>
+  <li><strong>Size attenuation.</strong> <code>gl_PointSize</code> scales with <code>10.0 / -mv.z</code>, so nearer points look bigger. A per-particle random seed varies size and brightness, which stops the cloud looking like a regular grid.</li>
+  <li><strong>Idle shimmer in the vertex shader.</strong> A few sines offset each point by a hair, keyed by its seed. It costs nothing on the CPU because it never touches the buffers.</li>
+  <li><strong>Pointer repulsion.</strong> The pointer's position is converted to view space on the CPU, and the vertex shader pushes nearby points away with a smooth falloff. Doing it in view space keeps it correct however the model is rotated.</li>
+</ul>
+
+<h2 id="driving-it-from-scroll"><a class="anchor" href="#driving-it-from-scroll">Driving it from scroll</a></h2>
+
+<p>The page is ordinary HTML sections. An <code>IntersectionObserver</code> with a root margin of <code>-50% 0px -50% 0px</code> collapses the viewport to a single line through its middle, so "which section is active?" is simply "which one is crossing that line". That index selects the target shape and the accent colour (a registered CSS custom property, so it transitions smoothly). Hovering the industry chips previews a world using the same call.</p>
+
+<h2 id="keeping-it-fast-and-robust"><a class="anchor" href="#keeping-it-fast-and-robust">Keeping it fast and robust</a></h2>
+
+<ul>
+  <li><strong>Small bundle.</strong> Importing from the full three.js package would pull in far more than needed. I bundled only the classes the scene uses with esbuild, which comes to about 520 KB minified and 133 KB gzipped, served from the same origin with no third-party requests.</li>
+  <li><strong>Fewer particles on phones</strong> (6,500 instead of 11,000), and the device pixel ratio is capped at 2.</li>
+  <li><strong>Reduced motion.</strong> If the user prefers reduced motion, shapes snap into place and the sway and shimmer are turned off.</li>
+  <li><strong>Progressive enhancement.</strong> The scene loads with a dynamic <code>import()</code> inside a <code>try/catch</code>. If WebGL fails, the canvas is hidden and the page still works.</li>
+</ul>
+
+<h2 id="why-it-s-good-for-seo-too"><a class="anchor" href="#why-it-s-good-for-seo-too">Why it's good for SEO too</a></h2>
+
+<p>A WebGL hero can be a trap for search: if the content lives in the canvas, crawlers see nothing. Here the canvas is purely decorative and <code>aria-hidden</code>; all the text is real, server-delivered HTML with proper headings, so search engines and AI crawlers read the page exactly as a person would. The animation is an enhancement, not the content. (More on this in <a href="/blog/technical-seo-checklist-for-developers/">the technical SEO checklist</a>.)</p>
+
+<h2 id="what-i-d-do-differently"><a class="anchor" href="#what-i-d-do-differently">What I'd do differently</a></h2>
+
+<p>CPU-side easing for 11,000 points is perfectly fine, but at 100,000+ you'd want the morph on the GPU: store targets in textures or attributes, interpolate in the vertex shader with a single time uniform, and never touch the buffers per frame. You'd lose the per-frame swirl feedback loop but gain two orders of magnitude of headroom. For a landing page, the simple version is the right one.</p>
+
+<p>The whole thing is a few hundred lines. If you build your own, start with just two shapes and a <code>lerp</code>; everything above is refinement on that one idea.</p>
+      </div>
+      <aside class="cta">
+        <h2>Want to be found — by people and by AI?</h2>
+        <p>I offer SEO and AI-SEO services: technical SEO, structured data, AI search optimisation and llms.txt. Tell me about your site.</p>
+        <a class="button" href="/#hello">Say hello <i aria-hidden="true">→</i></a>
+      </aside>
+      <section class="author">
+        <p class="who"><strong>Elias Nemr</strong> is a software engineer who has built and shipped products across Blockchain, Finance, E-Commerce, AI, Energy and Indie Games. <a class="inline" href="/">More about him →</a></p>
+        <p class="coffee-line">Found this useful? <a class="coffee" href="https://revolut.me/nemr" rel="noopener" target="_blank"><span aria-hidden="true">☕</span> Buy me a coffee</a></p>
+      </section>
+    </article>
+    <section class="more">
+      <h2>Keep reading</h2>
+      <ul class="cards">
+      <li><a class="card" href="/blog/how-i-built-club-kitten/">
+        <span class="tags"><em>Indie Games</em><em>Engineering</em></span>
+        <h3>How I Built Club Kitten, a Cozy Cat-Hatching Game for iPhone</h3>
+        <p>How I built Club Kitten, a cozy cat-hatching iPhone game: cloud saves with Supabase, social features designed for safety, AI-made art and App Review lessons.</p>
+        <span class="meta"><time datetime="2026-12-02">2 December 2026</time> · 7 min read</span>
+      </a></li>
+      <li><a class="card" href="/blog/how-i-built-pompa-the-chinchompa/">
+        <span class="tags"><em>Indie Games</em><em>Engineering</em></span>
+        <h3>How I Built Pompa the Chinchompa, a Rolling Puzzle Game for iPhone</h3>
+        <p>How I built Pompa the Chinchompa, a rolling puzzle for iPhone: the solver behind every level, the loop bug I fixed, AI-made animation and App Store lessons.</p>
+        <span class="meta"><time datetime="2026-12-02">2 December 2026</time> · 10 min read</span>
+      </a></li>
+      <li><a class="card" href="/blog/how-i-built-go-a-mac-remote-with-expo-exact/">
+        <span class="tags"><em>Engineering</em><em>Mobile</em><em>AI</em></span>
+        <h3>How I Built Go, a Mac Remote for iPhone, with Expo Exact (and Why It Feels So Fast)</h3>
+        <p>Building Go, an iPhone remote for the Mac, with Expo&#39;s Exact framework: Contract for the screens, Swift for the hot path, and the choices that make it feel instant.</p>
+        <span class="meta"><time datetime="2026-12-06">6 December 2026</time> · 7 min read</span>
+      </a></li>
+      </ul>
+    </section>
+  </main>
+  <footer class="sitefoot">
+    <p>© 2026 Elias Nemr · <a href="/">nemr.app</a> · <a href="/blog/">Blog</a> · <a href="/rss.xml">RSS</a> · <a href="https://github.com/eliasnemr" rel="me noopener">GitHub</a> · <a href="https://linkedin.com/in/eliasnemr" rel="me noopener">LinkedIn</a> · <a href="https://t.me/eliasnem" rel="me noopener">Telegram</a> · <a href="https://www.threads.com/@eliasnem" rel="me noopener">Threads</a> · <a href="mailto:hello@nemr.app">hello@nemr.app</a></p>
+  </footer>
+</body>
+</html>

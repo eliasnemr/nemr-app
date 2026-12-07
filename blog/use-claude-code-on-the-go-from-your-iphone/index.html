@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en" style="--accent:#7a6cff;--accent2:#3de6ff">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>How to Use Claude Code on the Go, from Your iPhone (and the App I Built for It) — Elias Nemr</title>
+  <meta name="description" content="Keep Claude Code working while you&#39;re away from your desk: how I drive it on my Mac from my iPhone with Go, the keys that matter, dictation, and a setup guide.">
+  <meta name="author" content="Elias Nemr">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+  <meta name="theme-color" content="#07070b">
+  <meta name="color-scheme" content="dark">
+  <link rel="canonical" href="https://nemr.app/blog/use-claude-code-on-the-go-from-your-iphone/">
+  <link rel="alternate" type="application/rss+xml" title="Elias Nemr — Blog" href="/rss.xml">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="nemr.app">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:url" content="https://nemr.app/blog/use-claude-code-on-the-go-from-your-iphone/">
+  <meta property="og:title" content="How to Use Claude Code on the Go, from Your iPhone (and the App I Built for It) — Elias Nemr">
+  <meta property="og:description" content="Keep Claude Code working while you&#39;re away from your desk: how I drive it on my Mac from my iPhone with Go, the keys that matter, dictation, and a setup guide.">
+  <meta property="og:image" content="https://nemr.app/blog/use-claude-code-on-the-go-from-your-iphone/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="How to Use Claude Code on the Go, from Your iPhone (and the App I Built for It) — Elias Nemr">
+  <meta name="twitter:description" content="Keep Claude Code working while you&#39;re away from your desk: how I drive it on my Mac from my iPhone with Go, the keys that matter, dictation, and a setup guide.">
+  <meta name="twitter:image" content="https://nemr.app/blog/use-claude-code-on-the-go-from-your-iphone/og.png">
+  <meta property="article:published_time" content="2026-12-06">
+  <meta property="article:modified_time" content="2026-12-06">
+  <meta property="article:author" content="https://nemr.app/">
+  <meta property="article:tag" content="AI">
+  <meta property="article:tag" content="Mobile">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BlogPosting",
+      "@id": "https://nemr.app/blog/use-claude-code-on-the-go-from-your-iphone/#post",
+      "headline": "How to Use Claude Code on the Go, from Your iPhone (and the App I Built for It)",
+      "description": "Keep Claude Code working while you're away from your desk: how I drive it on my Mac from my iPhone with Go, the keys that matter, dictation, and a setup guide.",
+      "datePublished": "2026-12-06",
+      "dateModified": "2026-12-06",
+      "inLanguage": "en",
+      "wordCount": 1359,
+      "keywords": "AI, Mobile",
+      "image": "https://nemr.app/blog/use-claude-code-on-the-go-from-your-iphone/og.png",
+      "url": "https://nemr.app/blog/use-claude-code-on-the-go-from-your-iphone/",
+      "mainEntityOfPage": "https://nemr.app/blog/use-claude-code-on-the-go-from-your-iphone/",
+      "author": {
+        "@id": "https://nemr.app/#person"
+      },
+      "publisher": {
+        "@id": "https://nemr.app/#person"
+      },
+      "isPartOf": {
+        "@id": "https://nemr.app/blog/#blog"
+      }
+    },
+    {
+      "@type": "Person",
+      "@id": "https://nemr.app/#person",
+      "name": "Elias Nemr",
+      "url": "https://nemr.app/"
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "nemr.app",
+          "item": "https://nemr.app/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Blog",
+          "item": "https://nemr.app/blog/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "How to Use Claude Code on the Go, from Your iPhone (and the App I Built for It)",
+          "item": "https://nemr.app/blog/use-claude-code-on-the-go-from-your-iphone/"
+        }
+      ]
+    }
+  ]
+}
+</script>
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any">
+  <link rel="icon" href="/favicon-96.png" type="image/png" sizes="96x96">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/blog.css">
+  <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)}</script>
+  <script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body class="blog">
+  <header class="top">
+    <a class="brand" href="/" aria-label="nemr.app — home">nemr<span>.app</span></a>
+    <nav class="toplinks" aria-label="Main">
+      <a href="/blog/">Blog</a>
+      <a class="hello" href="/#hello">Say hello <i aria-hidden="true">→</i></a>
+    </nav>
+  </header>
+  <main class="post">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">nemr.app</a> <span>/</span> <a href="/blog/">Blog</a></nav>
+    <article>
+      <p class="tags"><em>AI</em><em>Mobile</em></p>
+      <h1>How to Use Claude Code on the Go, from Your iPhone (and the App I Built for It)</h1>
+      <p class="meta"><time datetime="2026-12-06">6 December 2026</time> · 6 min read · by <a href="/">Elias Nemr</a></p>
+      <p class="dek">Keep Claude Code working while you&#39;re away from your desk: how I drive it on my Mac from my iPhone with Go, the keys that matter, dictation, and a setup guide.</p>
+      <nav class="toc" aria-label="On this page"><p>On this page</p><ol><li><a href="#why-a-remote-and-not-just-a-chat-app">Why a remote, and not just a chat app?</a></li><li><a href="#setting-it-up-about-a-minute">Setting it up (about a minute)</a></li><li><a href="#the-screen-a-mac-shaped-like-your-phone">The screen: a Mac shaped like your phone</a></li><li><a href="#the-keys-that-matter-for-claude-code">The keys that matter for Claude Code</a></li><li><a href="#talk-instead-of-type">Talk instead of type</a></li><li><a href="#check-the-result-without-going-back-to-the-desk">Check the result without going back to the desk</a></li><li><a href="#tips">Tips</a></li><li><a href="#privacy-and-security">Privacy and security</a></li><li><a href="#pricing">Pricing</a></li></ol></nav>
+      <div class="prose">
+<p>Most of my code these days is written with Claude Code. The trouble is that Claude Code works in long stretches and then needs me for ten seconds: to approve a command, answer a question, pick an option, or tell it what's next. If I've walked away from the desk, everything stops until I come back.</p>
+
+<p>So I built <strong>Go</strong>, an iPhone app that turns your phone into a remote for your Mac. I use it to keep Claude Code moving from the couch, the kitchen or the other end of the house. This post explains how to set it up and the handful of keys and habits that make Claude Code comfortable from a phone. (If you're curious how the app itself was made, that's in <a href="/blog/how-i-built-go-a-mac-remote-with-expo-exact/">how I built Go with Expo Exact</a>.)</p>
+
+<aside class="app-cta">
+  <p><strong>Go is coming to the App Store</strong><small>Join the waiting list and I'll email you the day it's live. Go Connect for Mac is free to download now.</small></p>
+  <a class="store" href="/go-remote#waitlist">Join the waiting list →</a>
+</aside>
+
+<h2 id="why-a-remote-and-not-just-a-chat-app"><a class="anchor" href="#why-a-remote-and-not-just-a-chat-app">Why a remote, and not just a chat app?</a></h2>
+
+<p>There are already good ways to talk to Claude from a phone, and for plenty of tasks they're all you need. A remote solves a different problem: <strong>it gives you the whole Mac.</strong> Claude Code keeps running in the terminal it started in, with your files, your tools, your logged-in sessions and your dev server. From the phone you can:</p>
+
+<ul>
+  <li>answer a permission prompt or a question in the session that's already running;</li>
+  <li>switch to the browser to check the page Claude just changed, or to the simulator to try the build;</li>
+  <li>read a diff, scroll back through the output, or copy an error into the prompt;</li>
+  <li>start the next task without losing the context of the last one.</li>
+</ul>
+
+<p>Nothing new runs on your Mac except a small menu bar app, and nothing goes through a server. Your phone talks to your Mac directly, encrypted, over your own Wi-Fi.</p>
+
+<div class="note"><strong>About "on the go".</strong> Go connects over your local network: your iPhone and Mac need to be on the same Wi-Fi. That covers the whole house or office, but not the train. I'd rather say that up front than have you find out on the platform.</div>
+
+<h2 id="setting-it-up-about-a-minute"><a class="anchor" href="#setting-it-up-about-a-minute">Setting it up (about a minute)</a></h2>
+
+<ol>
+  <li><strong>Install Go Connect on your Mac.</strong> <a href="/go-remote/download">Download it here</a>. It's free, signed and notarized by Apple, and lives in the menu bar. The first time, allow <strong>Screen Recording</strong> (so your phone can see the screen) and <strong>Accessibility</strong> (so your taps and keys can act on the Mac).</li>
+  <li><strong>Pair your iPhone.</strong> In Go Connect, choose <strong>Pair iPhone</strong>. In Go, tap <strong>Add a Mac</strong> and scan the QR code. The code carries a secret key that only your phone receives; every connection is encrypted with it.</li>
+  <li><strong>Turn on "Open at login"</strong> and <strong>"Keep this Mac awake while sharing"</strong> in Go Connect, so the Mac is ready whenever you reach for your phone.</li>
+  <li><strong>Start Claude Code</strong> in a terminal as usual, and walk away.</li>
+</ol>
+
+<div class="gallery">
+  <figure><img src="/blog/use-claude-code-on-the-go-from-your-iphone/img/pair.webp" width="520" height="1130" loading="lazy" alt="Go's pairing screen with a camera view for scanning the QR code shown by Go Connect"><figcaption>Scan the code Go Connect shows.</figcaption></figure>
+  <figure><img src="/blog/use-claude-code-on-the-go-from-your-iphone/img/remote.webp" width="520" height="1130" loading="lazy" alt="Go showing a Mac's desktop with an app switcher row and a compact keyboard with esc, tab and arrow keys"><figcaption>The remote: esc, tab and arrows always there.</figcaption></figure>
+  <figure><img src="/blog/use-claude-code-on-the-go-from-your-iphone/img/fullkeys.webp" width="520" height="1130" loading="lazy" alt="Go's full Mac keyboard with fn, control, option and command keys"><figcaption>The full keyboard, for every shortcut.</figcaption></figure>
+</div>
+
+<h2 id="the-screen-a-mac-shaped-like-your-phone"><a class="anchor" href="#the-screen-a-mac-shaped-like-your-phone">The screen: a Mac shaped like your phone</a></h2>
+
+<p>When your phone connects, Go Connect gives it a display of its own, sized for the phone. That's what makes a terminal readable: instead of a 16:10 desktop squeezed onto a tall screen, you get a tall Mac screen with text at a normal size.</p>
+
+<p>My setup: I keep a terminal window with Claude Code on the phone's display. When I sit back down at the desk, I drag it back to the main screen, or just tap <strong>Disconnect</strong> and the windows return. To look at your main display instead, pick it from the display list in Go.</p>
+
+<ul>
+  <li><strong>Tap</strong> to click, <strong>hold</strong> to drag (great for selecting text in the terminal), <strong>two fingers</strong> to right-click.</li>
+  <li><strong>Pinch</strong> to zoom into a long line of output.</li>
+  <li><strong>Turn the phone sideways</strong> for a wide screen when you want to read a diff side by side.</li>
+</ul>
+
+<h2 id="the-keys-that-matter-for-claude-code"><a class="anchor" href="#the-keys-that-matter-for-claude-code">The keys that matter for Claude Code</a></h2>
+
+<p>Claude Code is driven mostly from the keyboard, and Go's compact keyboard keeps the important keys on screen all the time: <kbd>esc</kbd>, <kbd>tab</kbd>, the arrows, <kbd>⌃</kbd>, <kbd>⌥</kbd> and <kbd>⌘</kbd>. Here's what I use most:</p>
+
+<table>
+  <thead><tr><th>What you want</th><th>Keys in Go</th></tr></thead>
+  <tbody>
+    <tr><td>Approve or pick an option in a prompt</td><td><kbd>↑</kbd> <kbd>↓</kbd> to choose, <kbd>return</kbd> to confirm</td></tr>
+    <tr><td>Stop Claude mid-task</td><td><kbd>esc</kbd></td></tr>
+    <tr><td>Go back and edit an earlier message</td><td><kbd>esc</kbd> twice</td></tr>
+    <tr><td>Cycle permission modes (for example, plan mode or accepting edits)</td><td><kbd>shift</kbd> + <kbd>tab</kbd></td></tr>
+    <tr><td>Reuse a previous prompt</td><td><kbd>↑</kbd> in an empty prompt</td></tr>
+    <tr><td>Complete a file path or command</td><td><kbd>tab</kbd></td></tr>
+    <tr><td>Run a slash command</td><td>type <kbd>/</kbd> and pick from the list with the arrows</td></tr>
+    <tr><td>Cancel the input, or quit</td><td><kbd>⌃</kbd> + <kbd>c</kbd></td></tr>
+    <tr><td>Copy and paste between apps on the Mac</td><td><kbd>⌘</kbd> + <kbd>c</kbd>, <kbd>⌘</kbd> + <kbd>v</kbd></td></tr>
+  </tbody>
+</table>
+
+<p>Claude Code's shortcuts change from time to time; if one doesn't do what you expect, type <code>/help</code> in the session for the current list.</p>
+
+<h2 id="talk-instead-of-type"><a class="anchor" href="#talk-instead-of-type">Talk instead of type</a></h2>
+
+<p>Typing a long prompt on a phone keyboard is the slowest part, so don't. <strong>Hold the microphone button</strong> in Go and speak; your words are recognized on the iPhone and typed into whatever has focus on the Mac, which is your Claude Code prompt. Let go, glance at the text, press <kbd>return</kbd>.</p>
+
+<p>This changes how I write prompts. Spoken prompts come out longer and more specific ("the button on the settings page is still grey in dark mode, check the token it uses and fix it in both themes"), and Claude does better with that than with anything I'd bother to thumb-type.</p>
+
+<h2 id="check-the-result-without-going-back-to-the-desk"><a class="anchor" href="#check-the-result-without-going-back-to-the-desk">Check the result without going back to the desk</a></h2>
+
+<p>Above the keyboard there's a row with your Mac's open apps, most recent first. One tap brings an app forward, and its window moves onto your phone's display. So the loop becomes:</p>
+
+<ol>
+  <li>Ask Claude for a change by voice.</li>
+  <li>Approve what it needs with the arrows and <kbd>return</kbd>.</li>
+  <li>Tap the browser or the simulator in the app row and try it.</li>
+  <li>Tap the terminal and say what's next.</li>
+</ol>
+
+<p>For scrolling long pages or careful pointing, switch the bottom half to <strong>Trackpad</strong>: one finger moves the pointer, two scroll, three swipe between spaces.</p>
+
+<h2 id="tips"><a class="anchor" href="#tips">Tips</a></h2>
+
+<ul>
+  <li><strong>Give Claude bigger tasks.</strong> Claude Code works best when it can go for a while on its own. Ask it to plan first (<kbd>shift</kbd> + <kbd>tab</kbd> into plan mode), approve the plan from the phone, and let it run.</li>
+  <li><strong>Turn on notifications in your terminal</strong> so you hear when Claude needs you, then pick up the phone.</li>
+  <li><strong>Pre-approve the safe commands.</strong> Allow things like running tests and linters in Claude Code's settings, so the prompts you get on the phone are the ones that need a human.</li>
+  <li><strong>Bring a keyboard for longer sessions.</strong> Pair a Bluetooth keyboard with your iPhone and Go sends every key to the Mac, while the bottom half becomes a trackpad. A phone, a small keyboard and a sofa is a surprisingly good workstation.</li>
+  <li><strong>Use a folding phone if you have one.</strong> On iPhone Duo, fold it like a laptop: Mac on top, keyboard below.</li>
+</ul>
+
+<h2 id="privacy-and-security"><a class="anchor" href="#privacy-and-security">Privacy and security</a></h2>
+
+<p>Your screen goes straight from your Mac to your iPhone over your own network, encrypted with a key that only your paired phone holds. There are no accounts, no servers and no analytics. Only a phone that scanned your Mac's code can connect, and you can remove a device, or turn off its keyboard and pointer, from Go Connect at any time. Screen Recording and Accessibility are used only while a paired phone is connected.</p>
+
+<h2 id="pricing"><a class="anchor" href="#pricing">Pricing</a></h2>
+
+<p>Go Connect for Mac is free. The iPhone and iPad app is free for seven days from your first connection, then $19.99 a year or $45.99 once, both with Family Sharing.</p>
+
+<h2 id="waitlist">Join the waiting list</h2>
+
+<p>Go is on its way to the App Store. If you want it the day it's out, leave your email on the Go page and I'll send one message when it's live (and nothing else).</p>
+
+<aside class="app-cta">
+  <p><strong>Go: Remote Control</strong>: Claude Code, and the rest of your Mac, from your iPhone.<small>iPhone and iPad, iOS 17 or later · Mac with macOS 14 or later</small></p>
+  <a class="store" href="/go-remote#waitlist">Join the waiting list →</a>
+</aside>
+      </div>
+      <aside class="cta">
+        <h2>Want to be found — by people and by AI?</h2>
+        <p>I offer SEO and AI-SEO services: technical SEO, structured data, AI search optimisation and llms.txt. Tell me about your site.</p>
+        <a class="button" href="/#hello">Say hello <i aria-hidden="true">→</i></a>
+      </aside>
+      <section class="author">
+        <p class="who"><strong>Elias Nemr</strong> is a software engineer who has built and shipped products across Blockchain, Finance, E-Commerce, AI, Energy and Indie Games. <a class="inline" href="/">More about him →</a></p>
+        <p class="coffee-line">Found this useful? <a class="coffee" href="https://revolut.me/nemr" rel="noopener" target="_blank"><span aria-hidden="true">☕</span> Buy me a coffee</a></p>
+      </section>
+    </article>
+    <section class="more">
+      <h2>Keep reading</h2>
+      <ul class="cards">
+      <li><a class="card" href="/blog/how-i-built-go-a-mac-remote-with-expo-exact/">
+        <span class="tags"><em>Engineering</em><em>Mobile</em><em>AI</em></span>
+        <h3>How I Built Go, a Mac Remote for iPhone, with Expo Exact (and Why It Feels So Fast)</h3>
+        <p>Building Go, an iPhone remote for the Mac, with Expo&#39;s Exact framework: Contract for the screens, Swift for the hot path, and the choices that make it feel instant.</p>
+        <span class="meta"><time datetime="2026-12-06">6 December 2026</time> · 7 min read</span>
+      </a></li>
+      <li><a class="card" href="/blog/intercom-fin-data-connectors-workflows-procedures/">
+        <span class="tags"><em>AI</em><em>Customer Support</em></span>
+        <h3>Intercom Fin: Data Connectors, Workflows and Procedures That Free Up Your Support Team</h3>
+        <p>How to set up Intercom&#39;s Fin AI Agent with data connectors, Workflows and Procedures so it resolves routine requests and your support reps can focus on harder work.</p>
+        <span class="meta"><time datetime="2026-12-05">5 December 2026</time> · 10 min read</span>
+      </a></li>
+      <li><a class="card" href="/blog/synthetic-datasets-for-ai-agents-evals-tokens-security/">
+        <span class="tags"><em>AI</em><em>Engineering</em></span>
+        <h3>Synthetic Datasets for AI Agents: Better Evals, Fewer Tokens, Safer Tools</h3>
+        <p>How synthetic datasets help you evaluate and train AI agents to use fewer tokens, finish tasks in fewer steps, and resist prompt injection, plus the traps to avoid.</p>
+        <span class="meta"><time datetime="2026-12-05">5 December 2026</time> · 9 min read</span>
+      </a></li>
+      </ul>
+    </section>
+  </main>
+  <footer class="sitefoot">
+    <p>© 2026 Elias Nemr · <a href="/">nemr.app</a> · <a href="/blog/">Blog</a> · <a href="/rss.xml">RSS</a> · <a href="https://github.com/eliasnemr" rel="me noopener">GitHub</a> · <a href="https://linkedin.com/in/eliasnemr" rel="me noopener">LinkedIn</a> · <a href="https://t.me/eliasnem" rel="me noopener">Telegram</a> · <a href="https://www.threads.com/@eliasnem" rel="me noopener">Threads</a> · <a href="mailto:hello@nemr.app">hello@nemr.app</a></p>
+  </footer>
+</body>
+</html>
