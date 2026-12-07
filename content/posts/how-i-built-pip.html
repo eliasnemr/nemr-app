@@ -1,0 +1,183 @@
+---
+title: How I Built Pip, a Sled-Racing iPhone Game, with Claude Code: From Idea to App Store Connect
+description: How I built Pip, a penguin sled-racing iPhone game, with Claude Code: design, StoreKit, reminders, icon, App Store Connect assets, the build upload and a launch page.
+date: 2026-12-07
+tags: Indie Games, AI
+---
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Pip",
+  "applicationCategory": "GameApplication",
+  "operatingSystem": "iOS 18.0 or later",
+  "description": "Race down the slope with Pip the penguin. Dodge, jump, collect coins, dress Pip up and slide under the northern lights. No accounts, no ads, no tracking.",
+  "url": "https://nemr.app/pip/",
+  "image": "https://nemr.app/blog/how-i-built-pip/img/aurora.jpg",
+  "author": { "@id": "https://nemr.app/#person" }
+}
+</script>
+
+<p><strong>Pip</strong> is a small iPhone game about a penguin on a sled. You drag to steer down a snowy slope, dodge rocks and trees, hit ramps, grab coins and spend them on hats, scarves, sleds and sparkly trails. A second slope, <strong>Midnight Aurora</strong>, is a one-time $1.99 purchase. This post covers the whole path: the idea, the game design, the tools that let Claude see and test the game, the in-app purchase, the App Store Connect paperwork, the build upload and the launch page.</p>
+
+<p>A note on where things stand: build 1.0 is uploaded to App Store Connect and the page at <a href="/pip/">nemr.app/pip</a> is live, but Pip isn't on the App Store yet. I'll say plainly what I haven't verified as I go.</p>
+
+<aside class="app-cta">
+  <p><strong>Pip</strong>: race down the slope with a penguin.<small>iPhone, iOS 18 or later · no accounts, no ads, no tracking</small></p>
+  <a class="store" href="/pip/" rel="noopener">See the Pip page →</a>
+</aside>
+
+<div class="gallery">
+  <figure><img src="/blog/how-i-built-pip/img/home.jpg" width="598" height="1300" loading="lazy" alt="Pip's home screen: a penguin wearing a golden crown and rainbow scarf, a Play button, a Shop button and a Midnight Aurora banner"><figcaption>Home: Pip wears whatever you've equipped.</figcaption></figure>
+  <figure><img src="/blog/how-i-built-pip/img/gameplay.jpg" width="598" height="1300" loading="lazy" alt="Pip on a sled racing down a snowy slope past a pine tree, with the distance and coin counters"><figcaption>The snowy slope.</figcaption></figure>
+  <figure><img src="/blog/how-i-built-pip/img/aurora.jpg" width="598" height="1300" loading="lazy" alt="Pip racing down the Midnight Aurora slope at night past a snowy pine tree"><figcaption>Midnight Aurora, the paid slope.</figcaption></figure>
+</div>
+
+<h2>The idea</h2>
+
+<p>I wanted something with the feel of the sled-racing minigame in Club Penguin: a penguin, a slope, coins, a few obstacles, and runs short enough to play while waiting for a coffee. My first cut used a different camera. Then I showed Claude a screenshot of that old Club Penguin sled view and said, roughly, "make it like this, but better". We replaced the whole view with a top-down one, and that decision shaped everything after it: obstacles drift toward you, steering is one finger on the screen, and the slope can curve left and right.</p>
+
+<h2>The setup</h2>
+
+<p>Everything runs in <strong>Claude Code</strong> inside one Xcode project. The rules I set at the start were deliberately boring:</p>
+
+<ul>
+  <li><strong>SwiftUI only, iOS 18, no third-party packages.</strong> Nothing to update, nothing that can break an App Review.</li>
+  <li><strong>Everything drawn in code.</strong> Pip, the sled, trees, rocks, coins, snow and the aurora sky are all drawn with <code>Canvas</code> and redrawn every frame by a <code>TimelineView</code>. The only image in the project is the app icon, so there's no asset pipeline and every look can be changed with a variable.</li>
+  <li><strong>One source of truth for the player.</strong> A single <code>PlayerStore</code> holds coins, owned items, what's equipped and the best distance, and saves to <code>UserDefaults</code>. Even the purchased slope is just another owned item.</li>
+</ul>
+
+<p>The finished project is about 3,400 lines of Swift in 16 files. The repository has seven commits, all dated 7 December 2026.</p>
+
+<h2>The MCP part: letting Claude see the game</h2>
+
+<p>The biggest speed-up wasn't the code, it was closing the loop. Claude Code had an <strong>iOS Simulator tool, provided over MCP</strong>, that can build the Xcode project, boot a simulator, launch the app, tap and swipe, type, and take screenshots. So instead of me describing what was wrong, Claude built it, ran it, pressed Play and looked.</p>
+
+<p>That caught the kind of bugs that don't show up in a compile:</p>
+
+<ul>
+  <li><strong>The shop opened on the wrong tab.</strong> Tapping the Midnight Aurora banner should land on the Slides tab, but it sometimes opened on Hats. A screenshot made it obvious; the fix was to present the shop with an item-based <code>fullScreenCover</code> that carries the tab with it.</li>
+  <li><strong>The selected tab was off screen.</strong> On Slides, the highlighted tab sat past the right edge of the tab bar. A <code>ScrollViewReader</code> that scrolls the chosen tab into view fixed it.</li>
+  <li><strong>Different devices, same build.</strong> The same tool drove an iPhone, an iPad and an iPhone Duo, which mattered a lot at the end.</li>
+</ul>
+
+<p>The same idea worked for art. I needed an app icon and a header image, and rather than open a design tool, I added a temporary hook that used SwiftUI's <code>ImageRenderer</code> to render the game's own Pip into a PNG. The icon, the header and the in-app screenshots all come from the real drawing code, so they can't drift from the game. (I removed the hook afterwards.) For the website I used the built-in browser pane to preview pages on desktop and mobile widths. If you want the MCP side in depth, I wrote about <a href="/blog/animated-characters-with-higgsfield-mcp-and-claude/">driving Higgsfield from Claude over MCP</a> and about <a href="/blog/how-to-build-an-ios-game-with-claude/">the general playbook for building an iOS game with Claude</a>.</p>
+
+<h2>Game design</h2>
+
+<p>Short runs, a clear reason to play another one, and a reason to come back tomorrow.</p>
+
+<ul>
+  <li><strong>It gets faster and harder.</strong> The run is split into stages ("Stage 1 · Sunny Slopes" and onward). Each stage raises the speed and adds trickier obstacle patterns, so a good run feels like it's escalating.</li>
+  <li><strong>Power-ups.</strong> A shield, a coin magnet and a rocket boost that smashes straight through everything.</li>
+  <li><strong>Ramps.</strong> Jump a ramp and the coins are in the air, so skill is rewarded with more coins.</li>
+  <li><strong>A shop that changes Pip.</strong> Hats, scarves, sleds and trails, paid for with coins from runs. Whatever you equip appears on the home screen Pip and in the game, which made a bigger difference to how the game feels than I expected.</li>
+  <li><strong>A pause menu that doesn't make you quit by accident.</strong> It has Start over and a way back Home. My first version had "Start over" and "Home" styled alike, and I said they should look different; they're now clearly separate actions.</li>
+  <li><strong>A paid slope.</strong> Midnight Aurora is the same game under a starry sky with the northern lights. It's a banner on the home screen, a tab in the shop and the only thing you can buy with real money.</li>
+</ul>
+
+<div class="gallery">
+  <figure><img src="/blog/how-i-built-pip/img/shop.jpg" width="598" height="1300" loading="lazy" alt="The shop's Hats tab showing a live preview of Pip and a grid of hats with coin prices"><figcaption>The shop: a live preview of Pip on his sled.</figcaption></figure>
+  <figure><img src="/blog/how-i-built-pip/img/slides.jpg" width="598" height="1300" loading="lazy" alt="The shop's Slides tab with the Snowy Slope equipped and Midnight Aurora available for $1.99"><figcaption>Slides: Midnight Aurora for $1.99.</figcaption></figure>
+</div>
+
+<h2>The in-app purchase</h2>
+
+<p>Midnight Aurora is a <strong>non-consumable StoreKit 2</strong> product. A small <code>Purchases</code> class wraps the App Store: it loads the product, runs the purchase, listens to <code>Transaction.updates</code> for anything that completes later, and offers <strong>Restore Purchases</strong> on the Slides tab. When a purchase succeeds it simply marks the slope as owned in <code>PlayerStore</code>, so the rest of the app doesn't care how you got it.</p>
+
+<p>To test without an App Store Connect product, the project includes a local <code>Products.storekit</code> file and a shared scheme that points at it. The catch: StoreKit testing only works when the app is launched from Xcode, not from a command-line build. The price falls back to "$1.99" if the product can't load, so the banner never shows an empty button.</p>
+
+<p><strong>What I haven't verified:</strong> a real purchase against App Store Connect. That needs the product created and the Paid Apps agreement in place, and I haven't run it yet.</p>
+
+<h2>A daily reminder, without a server</h2>
+
+<p>I wanted a gentle "come and play" once a day. Because the reminder doesn't depend on anything my server knows, it uses <strong>local notifications</strong>, which means no push capability, no certificates and no backend. The details that make it feel respectful:</p>
+
+<ul>
+  <li><strong>It asks after your first run, not on launch.</strong> You've seen what the game is before the permission prompt appears.</li>
+  <li><strong>The next 14 days are scheduled at 6 pm,</strong> with varied wording, and re-planned whenever you open or close the app.</li>
+  <li><strong>If you've already played today, today's reminder is skipped.</strong> If you stop opening the app, the reminders run out on their own instead of nagging forever.</li>
+  <li><strong>There's a switch in the How to Play sheet,</strong> with a shortcut to Settings if you've declined.</li>
+</ul>
+
+<p>I haven't yet waited for one to actually fire on a real device.</p>
+
+<h2>The icon: minimal and snowy</h2>
+
+<p>I made one icon, then asked for a more minimal, snowier one, and we ended up with a flat Pip on an icy gradient with a snow drift. Two things to know:</p>
+
+<ul>
+  <li><strong>The App Store rejects icons with an alpha channel.</strong> The PNGs from <code>ImageRenderer</code> had one. Conversion tools that keep the alpha didn't help, so a tiny Swift command-line tool that draws the image onto an opaque white background fixed it. It's worth checking with <code>sips -g hasAlpha</code> before you upload.</li>
+  <li><strong>One 1024 × 1024 image is enough.</strong> The asset catalog takes a single universal icon and Xcode produces the rest.</li>
+</ul>
+
+<img src="/blog/how-i-built-pip/img/icon.png" width="160" height="160" loading="lazy" alt="The Pip app icon: a minimal penguin with a teal scarf on an icy background" style="border-radius:36px;display:block;margin:0 auto 1.4em">
+
+<h2>App Store Connect: the paperwork</h2>
+
+<p>Most of the remaining work wasn't code. I kept a <code>README.md</code> in the repository as a living checklist, and Claude filled it in as I went through App Store Connect:</p>
+
+<ul>
+  <li><strong>The bundle ID</strong> (<code>com.app.pip</code>) and the product ID derived from it (<code>com.app.pip.midnightaurora</code>).</li>
+  <li><strong>Capabilities:</strong> only <strong>In-App Purchase</strong>. No Push Notifications, because the reminders are local.</li>
+  <li><strong>Store copy:</strong> the name, subtitle, promotional text, description and a 95-character keyword list (the limit is 100, and my first draft was 104).</li>
+  <li><strong>A review screenshot for the in-app purchase,</strong> which Apple asks for separately from the store screenshots.</li>
+  <li><strong>Header art:</strong> 3840 × 1646 for the header and 3:2 for search results, all without alpha.</li>
+  <li><strong>Privacy policy, terms of use and a support page.</strong> App Store Connect needs public URLs, so I built them as static pages under <a href="/pip/">nemr.app/pip</a>, with a support email on the same domain.</li>
+</ul>
+
+<figure class="wide">
+  <img src="/blog/how-i-built-pip/img/header.jpg" width="1800" height="771" loading="lazy" alt="The Pip App Store header: the Pip title over an aurora sky with a penguin on a sled">
+  <figcaption>The App Store header, rendered from the game's own drawing code.</figcaption>
+</figure>
+
+<h3>The screenshot-size trap</h3>
+
+<p>App Store Connect now sorts iPhones into classes, and the size you need depends on the class. I first exported 1320 × 2868 screenshots from the iPhone 17 Pro Max simulator and got "File dimensions are invalid" in the required slot, <strong>iPhone with Dynamic Island (medium display)</strong>, which only takes 1179 × 2556 or 1206 × 2622. The larger size belongs to the optional large-display slot. I resized the set to the medium sizes and made separate sets for iPad 13-inch (2752 × 2064) and the iPhone Duo (2007 × 2853 inner, 2034 × 1398 outer). The lesson: read the exact slot name and its list of sizes before you export, not after.</p>
+
+<h3>The Duo found a real bug</h3>
+
+<p>The iPhone Duo has a large inner screen and a small landscape outer one, so I tested on both. The inner screen was fine. On the outer screen, the home screen's tall column of Pip, the buttons and the Aurora banner overflowed, and the banner covered the Shop button. Any iPhone held sideways would have had the same problem, so I'm glad it showed up before release. The fix was a side-by-side layout for short landscape screens: Pip on the left, the buttons and banner on the right.</p>
+
+<div class="gallery">
+  <figure><img src="/blog/how-i-built-pip/img/duo-outer.jpg" width="1400" height="962" loading="lazy" alt="Pip's home screen on the iPhone Duo outer screen in landscape: Pip on the left, Play and Shop buttons and the Midnight Aurora banner on the right"><figcaption>The short landscape layout on the Duo's outer screen.</figcaption></figure>
+  <figure><img src="/blog/how-i-built-pip/img/duo-outer-game.jpg" width="1400" height="962" loading="lazy" alt="Pip racing down the slope on the iPhone Duo outer screen in landscape"><figcaption>A run on the same screen.</figcaption></figure>
+</div>
+
+<h2>Archiving and uploading from the terminal</h2>
+
+<p>I didn't need Xcode's Organizer to ship the build. With automatic signing and my developer account signed in to Xcode, two commands were enough:</p>
+
+<ul>
+  <li><code>xcodebuild archive</code> for a Release build with <code>-allowProvisioningUpdates</code>.</li>
+  <li><code>xcodebuild -exportArchive</code> with an export options file that sets the method to <code>app-store-connect</code> and the destination to <code>upload</code>. That signs the build for distribution and sends it straight to App Store Connect.</li>
+</ul>
+
+<p>Before that I set three things in the project: the development team, the marketing version (<code>1.0</code>, it had been <code>0.1</code>), and <code>ITSAppUsesNonExemptEncryption = NO</code>, so Apple doesn't ask an export-compliance question on every build. The upload finished with "Upload succeeded"; after that, App Store Connect processes the build for a while before it shows up under TestFlight and on the version page. From there, the steps are things only I can do in the web interface: create the in-app purchase, attach the build, answer the privacy questions and submit for review.</p>
+
+<h2>A launch page with the northern lights</h2>
+
+<p>The last piece was the page at <a href="/pip/">nemr.app/pip</a>. The first version was a plain card layout, so I asked for something more interesting. The new one has a night-sky hero where the aurora is built from blurred, drifting gradient glows plus swaying vertical "curtain" stripes, and snow is a small canvas script (up to about 230 circles, each with its own speed and sway, paused when off screen and switched off for visitors who prefer reduced motion). Below it are the features, a Midnight Aurora showcase and a screenshot gallery. It's plain HTML, CSS and one small script, and the screenshots are the same ones I uploaded to App Store Connect.</p>
+
+<p>One bug is worth sharing: the first deploy looked broken because <code>/pip</code> served the page without redirecting to <code>/pip/</code>, so relative links to the stylesheet and icons resolved to the wrong place. Using root-absolute links and a redirect fixed it. Always open the URL you'll hand to App Store Connect without the trailing slash.</p>
+
+<h2>What I'd tell you if you're doing this</h2>
+
+<ol>
+  <li><strong>Give Claude eyes.</strong> A simulator tool that builds, launches, taps and screenshots turns "it should work" into "I just watched it work".</li>
+  <li><strong>Draw everything in code if you can.</strong> No assets means no asset pipeline, and your icon and marketing art come from the same code as the game.</li>
+  <li><strong>Keep one source of truth</strong> for what the player owns, and let purchases just flip a flag.</li>
+  <li><strong>Prefer local notifications</strong> if the reminder doesn't need server knowledge, and ask for permission after the first win.</li>
+  <li><strong>Test the odd screens early.</strong> A tiny landscape screen exposed a layout bug that would have affected every phone on its side.</li>
+  <li><strong>Check the exact App Store Connect requirements.</strong> Alpha-free icons, per-class screenshot sizes and a public privacy URL each cost me a round-trip.</li>
+  <li><strong>Treat the README as the project's memory.</strong> The checklist survived every context switch.</li>
+  <li><strong>Know what's still unverified.</strong> For Pip that's a real purchase, a real notification and App Review itself.</li>
+</ol>
+
+<h2>What Claude didn't do for me</h2>
+
+<p>It didn't decide what's fun. The camera, the pace, the look of the penguin and the Aurora price were my calls, and the best improvements came from me playing it and saying "that feels wrong". It also can't click through App Store Connect for me or accept the agreements. It's a fast, tireless pair of hands, and I still do the judgement and the final taps.</p>
+
+<h2>Try it</h2>
+
+<p>Pip is at <a href="/pip/">nemr.app/pip</a>, with the privacy policy, terms and support linked from the page. I'll add the App Store link here once it's live. If you've built something similar, or you'd like me to write up any part of this in more depth (the StoreKit setup and the notification scheduler are the most reusable), <a href="/#hello">say hello</a>.</p>
