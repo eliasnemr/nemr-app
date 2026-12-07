@@ -1,0 +1,38 @@
+---
+title: Meet Pip: a Sled-Racing Penguin Game for iPhone, Coming Soon
+description: Pip is a one-finger sled-racing game for iPhone: dodge, jump, collect coins and dress up a penguin. No accounts, no ads, no tracking. Coming soon to the App Store.
+date: 2026-12-08
+tags: Indie Games
+---
+<p><strong>Pip</strong> is a small iPhone game about a penguin on a rainbow sled. You drag one finger to steer down a snowy slope, dodge rocks and trees, hit ramps for mid-air coins, and spend what you collect on hats, scarves, sleds and sparkly trails. It's coming soon to the App Store.</p>
+
+<!-- VIDEO: add the gameplay video here, e.g.
+<figure class="wide"><video src="/blog/meet-pip-sled-racing-penguin/pip-gameplay.mp4" controls playsinline muted loop poster="/blog/how-i-built-pip/img/gameplay.jpg" width="1080" height="1920"></video><figcaption>A run on the snowy slope.</figcaption></figure>
+-->
+
+<aside class="app-cta">
+  <p><strong>Pip</strong>: race down the slope with a penguin.<small>iPhone, iOS 18 or later · no accounts, no ads, no tracking</small></p>
+  <a class="store" href="/pip/" rel="noopener">See the Pip page →</a>
+</aside>
+
+<h2>What you do</h2>
+
+<p>Runs are short and the controls are one finger. The slope curves left and right and speeds up as you go, so each 300 metres is a new stage with its own name: Sunny Slopes, Snowfall, Snowball Alley, Icy Rapids, Blizzard and Whiteout. Along the way you can pick up a shield, a coin magnet or a rocket boost that smashes through whatever is in front of you.</p>
+
+<div class="gallery">
+  <figure><img src="/blog/how-i-built-pip/img/gameplay.jpg" width="598" height="1300" loading="lazy" alt="Pip on a sled racing down a snowy slope past a pine tree, with the distance and coin counters"><figcaption>The snowy slope.</figcaption></figure>
+  <figure><img src="/blog/how-i-built-pip/img/aurora.jpg" width="598" height="1300" loading="lazy" alt="Pip racing down the Midnight Aurora slope at night past a snowy pine tree"><figcaption>Midnight Aurora.</figcaption></figure>
+  <figure><img src="/blog/how-i-built-pip/img/shop.jpg" width="598" height="1300" loading="lazy" alt="The shop's Hats tab showing a live preview of Pip and a grid of hats with coin prices"><figcaption>Dress up Pip.</figcaption></figure>
+</div>
+
+<h2>Free to play, with one purchase</h2>
+
+<p>The snowy slope and everything in the coin shop are free to earn by playing. A second slope, <strong>Midnight Aurora</strong>, where the northern lights dance over a starry night, is a one-time $1.99 purchase. There are no accounts, no ads and no tracking, and your progress stays on your phone.</p>
+
+<h2>A bug that only showed up on a real phone</h2>
+
+<p>The last bug I fixed before launch is a good reminder to test on the real device. I moved Pip's game canvas into its own SwiftUI view to stop a stutter, and the iOS Simulator looked fine. On my phone the game froze: the game logic still ran 60 times a second, but the screen was drawn once and never again. The canvas had nothing in it that changed from frame to frame, so SwiftUI stopped redrawing it. Reading the frame's timestamp inside the canvas fixed it. I found it by streaming the phone's log while the game ran, which showed 60 game steps a second against a single draw.</p>
+
+<h2>Want to know when it's out?</h2>
+
+<p>The App Store link will go on the <a href="/pip/">Pip page</a> as soon as it's live. If you're curious how the game, the icon, the App Store assets and this site were made with Claude Code, I wrote that up in <a href="/blog/how-i-built-pip/">How I Built Pip</a>.</p>
