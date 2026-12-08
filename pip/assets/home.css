@@ -174,7 +174,7 @@ section.day { padding: 78px 0 40px; background: var(--snow); position: relative;
 .closing .icon { width: 110px; height: 110px; border-radius: 26px; box-shadow: 0 14px 34px rgba(33,43,74,.25); }
 .closing h2 { margin-top: 20px; }
 .closing .privacy { max-width: 32em; margin: 0 auto 24px; color: var(--ink-light); font-weight: 600; font-size: 1.08rem; }
-.pill { display: inline-block; background: var(--beak); color: #fff; padding: 13px 28px; border-radius: 999px; font-weight: 800; box-shadow: 0 5px 0 var(--beak-deep); }
+.pill { display: inline-block; text-decoration: none; transition: transform .15s ease; background: var(--beak); color: #fff; padding: 13px 28px; border-radius: 999px; font-weight: 800; box-shadow: 0 5px 0 var(--beak-deep); }
 footer.site { text-align: center; padding: 26px 0 48px; color: var(--ink-light); font-weight: 600; font-size: .95rem; }
 footer.site a { margin: 0 8px; }
 
@@ -211,3 +211,6 @@ footer.site a { margin: 0 8px; }
   .stars, .stars::after, .aurora i, .phone, .reveal { animation: none !important; transition: none !important; }
   .reveal { opacity: 1; transform: none; }
 }
+
+.pill:hover { color: #fff; transform: translateY(-2px); }
+.btn .apple, .pill .apple { vertical-align: -3px; margin-right: 6px; }
