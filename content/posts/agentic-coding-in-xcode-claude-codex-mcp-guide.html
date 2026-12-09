@@ -1,0 +1,165 @@
+---
+title: Agentic Coding in Xcode: Claude, Codex, MCP, and What Xcode 27 Changed
+description: How agentic coding works in Xcode: built-in agents, external agents over MCP, setup steps, plan mode, and what Xcode 27 added since Xcode 26.3.
+date: 2026-12-09
+tags: AI, Mobile, Engineering
+---
+<p>On 3 February 2026, Apple announced that <a href="https://www.apple.com/newsroom/2026/02/xcode-26-point-3-unlocks-the-power-of-agentic-coding/">Xcode 26.3 unlocks agentic coding</a>: coding agents such as Anthropic's Claude Agent and OpenAI's Codex, working inside Xcode with access to more of its tools. Ten months later that announcement is the start of the story, not the end. Xcode 27 arrived in beta in June with a redesigned agent experience, and the way you set agents up has changed shape since the first release candidate.</p>
+
+<p>This post is a practical map: what Apple announced, the two ways to use an agent with Xcode, how to set each up, what the workflow looks like day to day, and what Xcode 27 adds.</p>
+
+<div class="note"><strong>A note on sources.</strong> This post is based on Apple's newsroom announcements, Apple's developer documentation and the WWDC26 sessions, all read on 9 December 2026. I build my own iOS apps with Claude Code (see <a href="/blog/how-to-build-an-ios-game-with-claude/">how to build an iOS game with Claude</a>), but I haven't tested every feature described here, and Apple's tools change quickly. The screenshots in the setup sections are from my own Mac. Where something comes from third-party coverage instead of Apple, I say so.</div>
+
+<h2>What Apple announced in Xcode 26.3</h2>
+
+<p>Apple's announcement describes agentic coding as a new way to build apps in Xcode, where an agent can work with more autonomy toward your goal: breaking down tasks, making decisions based on your project's architecture and using built-in tools. Three things stand out:</p>
+
+<ul>
+  <li><strong>Built-in agents.</strong> Integrations for Anthropic's Claude Agent and OpenAI's Codex, available directly in Xcode. Apple notes that Anthropic's and OpenAI's terms of service may apply.</li>
+  <li><strong>More of Xcode available to agents.</strong> Per the announcement, agents can search documentation, explore file structure, update project settings, and check their own work visually by capturing Xcode Previews, then iterate through builds and fixes.</li>
+  <li><strong>MCP.</strong> Xcode also makes its capabilities available through the Model Context Protocol, an open standard, so other compatible agents and tools can use Xcode as well.</li>
+</ul>
+
+<p>At announcement it was a release candidate for Apple Developer Program members, with an App Store release "coming soon". The page doesn't mention pricing or requirements beyond that.</p>
+
+<h2>Two ways to use an agent with Xcode</h2>
+
+<p>The distinction that matters most is where the agent runs.</p>
+
+<table>
+  <thead><tr><th></th><th>Agent inside Xcode</th><th>External agent (outside Xcode)</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Where you talk to it</strong></td><td>Xcode's coding assistant (conversation sidebar, transcript and artifacts panes)</td><td>Your own tool, for example Claude Code or Codex in Terminal</td></tr>
+    <tr><td><strong>How it reaches Xcode</strong></td><td>Built in: an enabled agent automatically has access to Xcode capabilities such as building and testing</td><td>Through the MCP server Xcode provides</td></tr>
+    <tr><td><strong>Setup</strong></td><td>Xcode &gt; Settings &gt; Intelligence: enable the agent, sign in</td><td>Allow access in Intelligence settings, then register the MCP server with your agent</td></tr>
+    <tr><td><strong>Best when</strong></td><td>You want one window, plan mode, previews and the history slider</td><td>You already have a workflow, config and habits in another agent</td></tr>
+  </tbody>
+</table>
+
+<h2>Setting up an agent inside Xcode</h2>
+
+<p>From Apple's "Setting up coding intelligence" page:</p>
+
+<ol>
+  <li>Choose <strong>Xcode &gt; Settings</strong> and select <strong>Intelligence</strong> (or click "Get Started with Agents" in the coding assistant sidebar).</li>
+  <li>Under <strong>Agents</strong>, click <strong>Get</strong> next to the agent you want, then <strong>Install</strong>. Xcode keeps downloaded agents updated where it can.</li>
+  <li>If the agent has an account, sign in from the agent's settings (the <strong>…</strong> button in the Account row).</li>
+</ol>
+
+<figure>
+  <img src="/blog/agentic-coding-in-xcode-claude-codex-mcp-guide/img/intelligence-settings.webp" width="1344" height="890" loading="lazy" alt="Xcode's Settings window on the Intelligence pane, with an Agents list showing Claude Agent from Anthropic, Codex from OpenAI and Antigravity from Google, each with a Get button, and an Add an Agent button below">
+  <figcaption>Xcode &gt; Settings &gt; Intelligence. On my Mac the Agents list shows Claude Agent, Codex and Antigravity, with an Add an Agent button for anything else.</figcaption>
+</figure>
+
+<figure style="max-width:560px">
+  <img src="/blog/agentic-coding-in-xcode-claude-codex-mcp-guide/img/claude-agent-installed.webp" width="762" height="266" loading="lazy" alt="Xcode's Downloads window showing Claude Agent with a blue tick, meaning it has finished installing">
+  <figcaption>After Get and Install, Xcode downloads the agent. The tick means it's ready.</figcaption>
+</figure>
+
+<p>The same page covers other options. ChatGPT can be turned on in Xcode with or without an account, and Claude Sonnet &amp; Opus can be enabled by signing in under Chat. A chat provider of your own needs to support the Chat Completions API, including the <code>/v1/models</code> and <code>/v1/chat/completions</code> endpoints. For agents that aren't listed, there's an <strong>Add an Agent</strong> option for anything that supports the Agent Client Protocol (ACP).</p>
+
+<p>Two things from that page are worth knowing before you start. First, when you use an agent, it may access your project files and other information while processing your requests; Apple points to a privacy link in the Intelligence settings. Second, you control which commands, tools and skills agents use. On managed Macs, a device-management key (<code>CodingAssistantAllowExternalIntegrations</code>) can turn the coding assistant off.</p>
+
+<h2>Connecting an external agent over MCP</h2>
+
+<p>If you'd rather keep using Claude Code or Codex in a terminal, Apple's "Giving external agents access to Xcode" page gives these steps:</p>
+
+<ol>
+  <li>In Xcode, go to <strong>Settings &gt; Intelligence</strong>. Under <strong>Model Context Protocol</strong>, set "Allow External Agents to Use Xcode Tools" to <strong>Always</strong> or <strong>While Xcode is Open</strong>. (<strong>Never</strong> turns it off.)</li>
+  <li>Register Xcode's MCP server with your agent, using <code>xcrun mcpbridge</code>:</li>
+</ol>
+
+<pre><code># Claude Code
+claude mcp add --transport stdio xcode -- xcrun mcpbridge
+
+# Codex
+codex mcp add xcode -- xcrun mcpbridge</code></pre>
+
+<ol start="3">
+  <li>Check it with <code>claude mcp list</code> or <code>codex mcp list</code>.</li>
+  <li><strong>Open your project in Xcode</strong> before you prompt the agent. Xcode alerts you when the external agent connects and when it's active.</li>
+</ol>
+
+<p>Apple also suggests adding hints about Xcode and your project to the configuration files your agent already reads, such as <code>AGENTS.md</code> or <code>CLAUDE.md</code>. That's a cheap way to tell the agent which scheme to build and which simulator to use.</p>
+
+<h2>What working with the built-in agent looks like</h2>
+
+<p>The "Writing code with intelligence in Xcode" page describes the day-to-day workflow. Two entry points are worth knowing. The Coding Assistant button in the toolbar opens a conversation sidebar, with New Conversation, New Group and an Archive for old threads. The New Conversation button in the middle of the toolbar opens a prompt box from anywhere in the project.</p>
+
+<figure style="max-width:420px">
+  <img src="/blog/agentic-coding-in-xcode-claude-codex-mcp-guide/img/coding-assistant-button.webp" width="528" height="338" loading="lazy" alt="The top of an Xcode window with the Coding Assistant sparkle button highlighted, and the conversation sidebar below it showing New Conversation, New Group and an Archive folder">
+  <figcaption>The Coding Assistant button opens the conversation sidebar.</figcaption>
+</figure>
+
+<figure style="max-width:560px">
+  <img src="/blog/agentic-coding-in-xcode-claude-codex-mcp-guide/img/new-conversation.webp" width="804" height="468" loading="lazy" alt="A popover from Xcode's toolbar reading New conversation with Claude Agent, with an attachment button and Default Model and Manual Mode menus at the bottom">
+  <figcaption>Start a conversation from anywhere. The box shows which agent you're talking to, plus model and mode menus.</figcaption>
+</figure>
+
+<p>From there, the workflow looks like this:</p>
+
+<ul>
+  <li><strong>Start a conversation.</strong> Press <kbd>⌘</kbd><kbd>0</kbd> to open the coding assistant, or use the New Conversation button in the toolbar. Choose an agent if you've set up more than one, and switch models from the Model menu.</li>
+  <li><strong>Give it context.</strong> Type <kbd>@</kbd> to reference symbols and files, or attach files from inside or outside the project.</li>
+  <li><strong>Watch it work.</strong> The transcript shows progress. Xcode may build your app to verify the code and fix warnings and errors on its own, and the toolbar's Jump to Next Active Conversation button shows when it needs you. It can ask permission to run a command-line tool, or ask a question with answer options.</li>
+  <li><strong>Review the artifacts.</strong> Changes to files appear in the artifacts pane with comparison views and previews. You can annotate a file or a line and send that as the next prompt.</li>
+  <li><strong>Plan before it edits.</strong> Start a prompt with <code>/plan</code> and Xcode proposes changes in the artifacts pane without touching your code. Annotate the plan, then answer Yes to "Implement the plan?", or use <code>/exit-plan</code> to leave plan mode.</li>
+  <li><strong>Roll back.</strong> The History view lists your prompts with a slider to unwind or reapply changes. It needs a Git repository, and Xcode offers to create one if you don't have one.</li>
+  <li><strong>Stay organised.</strong> Run several conversations at once, rename them, and group them by feature.</li>
+</ul>
+
+<h2>What Xcode 27 changed</h2>
+
+<p>Apple's June 2026 announcement says Xcode 27 brings agents from Anthropic, Google and OpenAI into the workflow, and the WWDC26 session "What's new in Xcode 27" shows the redesign. The main changes:</p>
+
+<ul>
+  <li><strong>Agents in the editor.</strong> Conversations open as editor panes with full tab and split support. A coding-agent button sits in the toolbar, and the sidebar lists parallel conversations and flags the ones that need input.</li>
+  <li><strong>Agents that verify their own work.</strong> Apple says agents can write and run tests, try ideas in isolation in Playgrounds, check visual changes with previews and interact with the simulator in the new <strong>Device Hub</strong>, so they can run autonomously for longer.</li>
+  <li><strong><code>/plan</code> gets stronger.</strong> In the session, the agent gathers context without changing code, and can start sub-agents in parallel. You can leave inline feedback on the plan before it implements.</li>
+  <li><strong>Open protocols.</strong> Any agent compatible with the Agent Client Protocol can connect to Xcode, tools can arrive through MCP, and plug-ins can add custom skills. Apple named GitHub and Figma as the first to offer simple installation of their tools into Xcode.</li>
+  <li><strong>Agent-run chores.</strong> The session shows agents setting up localisation and translating a String Catalog, and Organizer can have an agent work through diagnostic data. Another WWDC26 session is dedicated to this: "Translate your app using agents in Xcode".</li>
+</ul>
+
+<p>Xcode 27 also isn't only about agents: Apple says the app is Apple silicon only and about 30 percent smaller. Apple's developer news page lists a 27.3 release candidate posted on 7 December, though I haven't checked the release notes for what it contains.</p>
+
+<h2>Limits and open questions</h2>
+
+<ul>
+  <li><strong>Launch-era limits.</strong> Coverage of the 26.3 release, for example <a href="https://venturebeat.com/technology/apple-integrates-anthropics-claude-and-openais-codex-into-xcode-26-3-in-push">VentureBeat's</a>, reported that it didn't let several agents work on one project at once and had no direct MCP tool for the debugger. One third-party guide says Xcode 27 adds debugger-related tools. I couldn't confirm that from Apple's pages, so check the current docs.</li>
+  <li><strong>Accounts and costs.</strong> The agents are third-party services with their own accounts and terms. Apple's pages don't give agent pricing, so check each provider.</li>
+  <li><strong>Privacy.</strong> An enabled agent may read your project files. If you work on client or proprietary code, read the privacy notes and any team policy first. IT can disable the feature with the MDM key above.</li>
+  <li><strong>Review the output.</strong> The Apple session itself ends with a reminder to review the results, including testing accessibility changes by hand.</li>
+</ul>
+
+<h2>Which route would I pick?</h2>
+
+<ul>
+  <li><strong>New to agentic coding on Apple platforms:</strong> start with an agent inside Xcode. There's no config to manage, plan mode and the history slider are built in, and previews and builds are right there.</li>
+  <li><strong>Already working with Claude Code or Codex:</strong> connect it over MCP with the two commands above and keep your own setup. Put your scheme and simulator details in <code>CLAUDE.md</code>.</li>
+  <li><strong>On a team:</strong> decide on one default, commit the project hints and read your privacy policy before turning anything on.</li>
+</ul>
+
+<p>Whichever you choose, Apple's own advice from the session is a good habit: let the agent explore first, plan before it edits, give it build, preview and test loops to check itself, and review the result yourself. It's the same discipline I'd apply to any agent, including the ones in <a href="/blog/shipping-llm-features-to-production/">shipping LLM features to production</a>.</p>
+
+<h2>The short version</h2>
+
+<ul>
+  <li>Xcode 26.3 (February 2026) added built-in Claude Agent and Codex integrations and exposed Xcode's tools over MCP.</li>
+  <li>You can use an agent inside Xcode, or connect an external one with <code>claude mcp add --transport stdio xcode -- xcrun mcpbridge</code>.</li>
+  <li>Use <code>/plan</code> to review changes before they happen, and the History slider to roll back (it needs Git).</li>
+  <li>Xcode 27 moves agent conversations into the editor and adds Device Hub, parallel sub-agents, ACP, skills and more verification tools.</li>
+  <li>Agents need their own accounts, may read your project, and still need your review.</li>
+</ul>
+
+<p>If you're building an iOS app and want a second pair of eyes on your workflow, <a href="/#hello">say hello</a>.</p>
+
+<h2>Sources</h2>
+
+<ul>
+  <li><a href="https://www.apple.com/newsroom/2026/02/xcode-26-point-3-unlocks-the-power-of-agentic-coding/">Apple Newsroom: Xcode 26.3 unlocks the power of agentic coding</a> (3 February 2026)</li>
+  <li><a href="https://www.apple.com/newsroom/2026/06/apple-aids-app-development-with-new-intelligence-frameworks-and-advanced-tools/">Apple Newsroom: new intelligence frameworks and advanced tools</a> (June 2026)</li>
+  <li><a href="https://developer.apple.com/documentation/Xcode/setting-up-coding-intelligence">Apple: Setting up coding intelligence</a></li>
+  <li><a href="https://developer.apple.com/documentation/xcode/giving-external-agents-access-to-xcode">Apple: Giving external agents access to Xcode</a></li>
+  <li><a href="https://developer.apple.com/documentation/Xcode/writing-code-with-intelligence-in-xcode">Apple: Writing code with intelligence in Xcode</a></li>
+  <li><a href="https://developer.apple.com/videos/play/wwdc2026/258/">WWDC26: What's new in Xcode 27</a> and <a href="https://developer.apple.com/videos/play/wwdc2026/259/">Xcode, agents, and you</a></li>
+</ul>

@@ -6,7 +6,17 @@
     <atom:link href="https://nemr.app/rss.xml" rel="self" type="application/rss+xml"/>
     <description>Practical writing on AI, blockchain, SEO and AI-SEO, finance and software engineering.</description>
     <language>en</language>
-    <lastBuildDate>Mon, 07 Dec 2026 09:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Wed, 09 Dec 2026 09:00:00 GMT</lastBuildDate>
+    <item>
+      <title>Agentic Coding in Xcode: Claude, Codex, MCP, and What Xcode 27 Changed</title>
+      <link>https://nemr.app/blog/agentic-coding-in-xcode-claude-codex-mcp-guide/</link>
+      <guid isPermaLink="true">https://nemr.app/blog/agentic-coding-in-xcode-claude-codex-mcp-guide/</guid>
+      <pubDate>Wed, 09 Dec 2026 09:00:00 GMT</pubDate>
+      <description>How agentic coding works in Xcode: built-in agents, external agents over MCP, setup steps, plan mode, and what Xcode 27 added since Xcode 26.3.</description>
+      <category>AI</category>
+      <category>Mobile</category>
+      <category>Engineering</category>
+    </item>
     <item>
       <title>How I Built Pip, a Sled-Racing iPhone Game, with Claude Code: From Idea to App Store Connect</title>
       <link>https://nemr.app/blog/how-i-built-pip/</link>
