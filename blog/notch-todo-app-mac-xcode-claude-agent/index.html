@@ -41,7 +41,7 @@
       "datePublished": "2026-12-10",
       "dateModified": "2026-12-10",
       "inLanguage": "en",
-      "wordCount": 1956,
+      "wordCount": 2011,
       "keywords": "AI, Engineering",
       "image": "https://nemr.app/blog/notch-todo-app-mac-xcode-claude-agent/og.png",
       "url": "https://nemr.app/blog/notch-todo-app-mac-xcode-claude-agent/",
@@ -110,7 +110,7 @@
     <article>
       <p class="tags"><em>AI</em><em>Engineering</em></p>
       <h1>I Built a To-Do App That Grows Out of the Mac Notch, with Xcode&#39;s Claude Agent</h1>
-      <p class="meta"><time datetime="2026-12-10">10 December 2026</time> · 9 min read · by <a href="/">Elias Nemr</a></p>
+      <p class="meta"><time datetime="2026-12-10">10 December 2026</time> · 10 min read · by <a href="/">Elias Nemr</a></p>
       <p class="dek">How I built a to-do list that drops out of the MacBook notch using Xcode&#39;s Claude Agent: the timeline, how the AppKit and SwiftUI code works, and its limits.</p>
       <nav class="toc" aria-label="On this page"><p>On this page</p><ol><li><a href="#what-it-does">What it does</a></li><li><a href="#the-timeline">The timeline</a></li><li><a href="#then-i-asked-for-a-puffle">Then I asked for a puffle</a></li><li><a href="#what-s-in-the-project">What&#39;s in the project</a></li><li><a href="#how-the-notch-trick-works">How the notch trick works</a></li><li><a href="#how-claude-tested-it">How Claude tested it</a></li><li><a href="#is-it-fast">Is it fast?</a></li><li><a href="#where-it-falls-short">Where it falls short</a></li><li><a href="#the-short-version">The short version</a></li></ol></nav>
       <div class="prose">
@@ -134,6 +134,14 @@
   <li><strong>Remembers your list.</strong> Tasks are saved to <code>UserDefaults</code>, so they survive a restart.</li>
   <li><strong>Built not to steal focus.</strong> The panel is designed so you can type into it without the app you're using losing its place, and Claude's test checklist (below) includes a check for exactly that.</li>
 </ul>
+
+<figure>
+  <video style="display:block;width:100%;max-width:100%;height:auto;border-radius:14px;border:1px solid rgba(255,255,255,.1);background:#000" controls muted loop playsinline preload="metadata" poster="/blog/notch-todo-app-mac-xcode-claude-agent/img/notch-open-poster.jpg" width="1200" height="680" aria-label="Screen recording of a Mac notch: hovering opens a To-Do list with two tasks, ticking one strikes it through, and moving away shrinks the panel back into the notch while a blue puffle runs along it">
+    <source src="/blog/notch-todo-app-mac-xcode-claude-agent/img/notch-open.mp4" type="video/mp4">
+    Your browser can't play this video. It shows a to-do list opening out of the Mac notch, a task being ticked, and the panel closing again.
+  </video>
+  <figcaption>The whole loop in 13 seconds: hover to open, hover a row to reveal the cross, tick a task, move away and it shrinks back. Screen recording, no sound.</figcaption>
+</figure>
 
 <h2 id="the-timeline"><a class="anchor" href="#the-timeline">The timeline</a></h2>
 
