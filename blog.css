@@ -99,6 +99,7 @@ body.blog .top {
   display: block; width: 100%; height: auto; border-radius: 16px; border: 1px solid var(--line); background: rgba(255, 255, 255, .03);
 }
 .prose figure.wide img { border-radius: 14px; }
+.prose figure video { display: block; width: 100%; height: auto; border-radius: 14px; border: 1px solid var(--line); background: #000; }
 .prose figcaption { margin-top: .75rem; font: 400 .8rem/1.55 var(--mono); color: var(--muted); letter-spacing: .01em; }
 .prose .gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; margin: 2.2em 0; }
 .prose .gallery figure { margin: 0; }
