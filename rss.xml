@@ -6,7 +6,16 @@
     <atom:link href="https://nemr.app/rss.xml" rel="self" type="application/rss+xml"/>
     <description>Practical writing on AI, blockchain, SEO and AI-SEO, finance and software engineering.</description>
     <language>en</language>
-    <lastBuildDate>Wed, 09 Dec 2026 09:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Thu, 10 Dec 2026 09:00:00 GMT</lastBuildDate>
+    <item>
+      <title>I Built a To-Do App That Grows Out of the Mac Notch, with Xcode&#39;s Claude Agent</title>
+      <link>https://nemr.app/blog/notch-todo-app-mac-xcode-claude-agent/</link>
+      <guid isPermaLink="true">https://nemr.app/blog/notch-todo-app-mac-xcode-claude-agent/</guid>
+      <pubDate>Thu, 10 Dec 2026 09:00:00 GMT</pubDate>
+      <description>How I built a to-do list that drops out of the MacBook notch using Xcode&#39;s Claude Agent: the timeline, how the AppKit and SwiftUI code works, and its limits.</description>
+      <category>AI</category>
+      <category>Engineering</category>
+    </item>
     <item>
       <title>Agentic Coding in Xcode: Claude, Codex, MCP, and What Xcode 27 Changed</title>
       <link>https://nemr.app/blog/agentic-coding-in-xcode-claude-codex-mcp-guide/</link>

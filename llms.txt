@@ -27,6 +27,7 @@
 
 ## Blog
 
+- [I Built a To-Do App That Grows Out of the Mac Notch, with Xcode's Claude Agent](https://nemr.app/blog/notch-todo-app-mac-xcode-claude-agent/): How I built a to-do list that drops out of the MacBook notch using Xcode's Claude Agent: the timeline, how the AppKit and SwiftUI code works, and its limits.
 - [Agentic Coding in Xcode: Claude, Codex, MCP, and What Xcode 27 Changed](https://nemr.app/blog/agentic-coding-in-xcode-claude-codex-mcp-guide/): How agentic coding works in Xcode: built-in agents, external agents over MCP, setup steps, plan mode, and what Xcode 27 added since Xcode 26.3.
 - [How I Built Pip, a Sled-Racing iPhone Game, with Claude Code: From Idea to App Store Connect](https://nemr.app/blog/how-i-built-pip/): How I built Pip, a penguin sled-racing iPhone game, with Claude Code: design, StoreKit, reminders, icon, App Store Connect assets, the build upload and a launch page.
 - [How I Built Go, a Mac Remote for iPhone, with Expo Exact (and Why It Feels So Fast)](https://nemr.app/blog/how-i-built-go-a-mac-remote-with-expo-exact/): Building Go, an iPhone remote for the Mac, with Expo's Exact framework: Contract for the screens, Swift for the hot path, and the choices that make it feel instant.

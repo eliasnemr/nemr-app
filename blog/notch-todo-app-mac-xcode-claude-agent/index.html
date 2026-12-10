@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="en" style="--accent:#7a6cff;--accent2:#3de6ff">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>I Built a To-Do App That Grows Out of the Mac Notch, with Xcode&#39;s Claude Agent — Elias Nemr</title>
+  <meta name="description" content="How I built a to-do list that drops out of the MacBook notch using Xcode&#39;s Claude Agent: the timeline, how the AppKit and SwiftUI code works, and its limits.">
+  <meta name="author" content="Elias Nemr">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+  <meta name="theme-color" content="#07070b">
+  <meta name="color-scheme" content="dark">
+  <link rel="canonical" href="https://nemr.app/blog/notch-todo-app-mac-xcode-claude-agent/">
+  <link rel="alternate" type="application/rss+xml" title="Elias Nemr — Blog" href="/rss.xml">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="nemr.app">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:url" content="https://nemr.app/blog/notch-todo-app-mac-xcode-claude-agent/">
+  <meta property="og:title" content="I Built a To-Do App That Grows Out of the Mac Notch, with Xcode&#39;s Claude Agent — Elias Nemr">
+  <meta property="og:description" content="How I built a to-do list that drops out of the MacBook notch using Xcode&#39;s Claude Agent: the timeline, how the AppKit and SwiftUI code works, and its limits.">
+  <meta property="og:image" content="https://nemr.app/blog/notch-todo-app-mac-xcode-claude-agent/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="I Built a To-Do App That Grows Out of the Mac Notch, with Xcode&#39;s Claude Agent — Elias Nemr">
+  <meta name="twitter:description" content="How I built a to-do list that drops out of the MacBook notch using Xcode&#39;s Claude Agent: the timeline, how the AppKit and SwiftUI code works, and its limits.">
+  <meta name="twitter:image" content="https://nemr.app/blog/notch-todo-app-mac-xcode-claude-agent/og.png">
+  <meta property="article:published_time" content="2026-12-10">
+  <meta property="article:modified_time" content="2026-12-10">
+  <meta property="article:author" content="https://nemr.app/">
+  <meta property="article:tag" content="AI">
+  <meta property="article:tag" content="Engineering">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BlogPosting",
+      "@id": "https://nemr.app/blog/notch-todo-app-mac-xcode-claude-agent/#post",
+      "headline": "I Built a To-Do App That Grows Out of the Mac Notch, with Xcode's Claude Agent",
+      "description": "How I built a to-do list that drops out of the MacBook notch using Xcode's Claude Agent: the timeline, how the AppKit and SwiftUI code works, and its limits.",
+      "datePublished": "2026-12-10",
+      "dateModified": "2026-12-10",
+      "inLanguage": "en",
+      "wordCount": 1956,
+      "keywords": "AI, Engineering",
+      "image": "https://nemr.app/blog/notch-todo-app-mac-xcode-claude-agent/og.png",
+      "url": "https://nemr.app/blog/notch-todo-app-mac-xcode-claude-agent/",
+      "mainEntityOfPage": "https://nemr.app/blog/notch-todo-app-mac-xcode-claude-agent/",
+      "author": {
+        "@id": "https://nemr.app/#person"
+      },
+      "publisher": {
+        "@id": "https://nemr.app/#person"
+      },
+      "isPartOf": {
+        "@id": "https://nemr.app/blog/#blog"
+      }
+    },
+    {
+      "@type": "Person",
+      "@id": "https://nemr.app/#person",
+      "name": "Elias Nemr",
+      "url": "https://nemr.app/"
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "nemr.app",
+          "item": "https://nemr.app/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Blog",
+          "item": "https://nemr.app/blog/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "I Built a To-Do App That Grows Out of the Mac Notch, with Xcode's Claude Agent",
+          "item": "https://nemr.app/blog/notch-todo-app-mac-xcode-claude-agent/"
+        }
+      ]
+    }
+  ]
+}
+</script>
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any">
+  <link rel="icon" href="/favicon-96.png" type="image/png" sizes="96x96">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/blog.css">
+  <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)}</script>
+  <script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body class="blog">
+  <header class="top">
+    <a class="brand" href="/" aria-label="nemr.app — home">nemr<span>.app</span></a>
+    <nav class="toplinks" aria-label="Main">
+      <a href="/blog/">Blog</a>
+      <a class="hello" href="/#hello">Say hello <i aria-hidden="true">→</i></a>
+    </nav>
+  </header>
+  <main class="post">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">nemr.app</a> <span>/</span> <a href="/blog/">Blog</a></nav>
+    <article>
+      <p class="tags"><em>AI</em><em>Engineering</em></p>
+      <h1>I Built a To-Do App That Grows Out of the Mac Notch, with Xcode&#39;s Claude Agent</h1>
+      <p class="meta"><time datetime="2026-12-10">10 December 2026</time> · 9 min read · by <a href="/">Elias Nemr</a></p>
+      <p class="dek">How I built a to-do list that drops out of the MacBook notch using Xcode&#39;s Claude Agent: the timeline, how the AppKit and SwiftUI code works, and its limits.</p>
+      <nav class="toc" aria-label="On this page"><p>On this page</p><ol><li><a href="#what-it-does">What it does</a></li><li><a href="#the-timeline">The timeline</a></li><li><a href="#then-i-asked-for-a-puffle">Then I asked for a puffle</a></li><li><a href="#what-s-in-the-project">What&#39;s in the project</a></li><li><a href="#how-the-notch-trick-works">How the notch trick works</a></li><li><a href="#how-claude-tested-it">How Claude tested it</a></li><li><a href="#is-it-fast">Is it fast?</a></li><li><a href="#where-it-falls-short">Where it falls short</a></li><li><a href="#the-short-version">The short version</a></li></ol></nav>
+      <div class="prose">
+<p>After writing about <a href="/blog/agentic-coding-in-xcode-claude-codex-mcp-guide/">agentic coding in Xcode</a>, I wanted to see what the built-in agent does with a real, slightly awkward request. So I asked Claude Agent inside Xcode for a Mac to-do app that lives in the notch: hover over the camera cutout at the top of the screen, a black panel grows out of it with your list, move away and it shrinks back.</p>
+
+<p>It worked, and it came together quickly. Then I asked for something sillier: a little animated puffle that runs back and forth along the notch. This post walks through what I got, how long it took by the timestamps, how the notch trick works, and where it falls short.</p>
+
+<figure style="max-width:620px">
+  <img src="/blog/notch-todo-app-mac-xcode-claude-agent/img/notch-panel.webp" width="960" height="592" loading="lazy" alt="A black To-Do panel hanging from the top of a Mac screen, with an Add a task field, two unticked tasks and a count reading 2 left">
+  <figcaption>The app running: the panel grows out of the notch when the pointer reaches it.</figcaption>
+</figure>
+
+<div class="note"><strong>A note on sources.</strong> This is my own project, built in Xcode on a MacBook with a notch. The times below come from the conversation in Xcode and the creation times of the files on disk. I haven't benchmarked the app, so "fast" here means how it feels and how little code it needed, not milliseconds.</div>
+
+<h2 id="what-it-does"><a class="anchor" href="#what-it-does">What it does</a></h2>
+
+<ul>
+  <li><strong>Lives in the notch.</strong> It's a menu bar app with no Dock icon. Move the pointer to the notch and the panel expands with a spring animation. Move away and it collapses after a short delay.</li>
+  <li><strong>A small to-do list.</strong> Type in "Add a task…" and press Return. Tick a task to complete it, hover a row and click the cross to delete it, and "Clear done" appears once something is ticked. A counter shows how many are left.</li>
+  <li><strong>Has a pet.</strong> A small animated puffle runs back and forth along the notch, and hops when you tick off a task.</li>
+  <li><strong>Remembers your list.</strong> Tasks are saved to <code>UserDefaults</code>, so they survive a restart.</li>
+  <li><strong>Built not to steal focus.</strong> The panel is designed so you can type into it without the app you're using losing its place, and Claude's test checklist (below) includes a check for exactly that.</li>
+</ul>
+
+<h2 id="the-timeline"><a class="anchor" href="#the-timeline">The timeline</a></h2>
+
+<table>
+  <thead><tr><th>Time</th><th>What happened</th></tr></thead>
+  <tbody>
+    <tr><td>11:05</td><td>The conversation with Claude Agent starts (the time Xcode shows in its conversation list).</td></tr>
+    <tr><td>11:11:06 – 11:11:56</td><td>All five source files are written: <code>TodoStore</code>, <code>ContentView</code>, <code>NotchView</code>, <code>MyApp</code>, then <code>NotchController</code>. Under a minute, going by the file creation times.</td></tr>
+    <tr><td>11:14</td><td>My screenshot of the app running, with Claude's test checklist beside it.</td></tr>
+    <tr><td>11:18 – 11:21</td><td>The puffle work: Claude edits <code>TodoStore</code>, <code>NotchController</code> and <code>NotchView</code>, then writes <code>PuffleView</code> (last file written 11:21:39).</td></tr>
+    <tr><td>11:23</td><td>The screen recording of the puffle running is saved.</td></tr>
+  </tbody>
+</table>
+
+<p>So from the first message to a running notch app was about nine minutes. I didn't keep a log of the first six, so I won't claim what filled them. The point is how little there was between "an idea" and "hover over the notch and it opens".</p>
+
+<figure>
+  <img src="/blog/notch-todo-app-mac-xcode-claude-agent/img/xcode-agent-and-app.webp" width="1600" height="1111" loading="lazy" alt="Xcode on a Mac with the Claude Agent conversation on the left, the TodoStore Swift file on the right, and the To-Do panel hanging from the notch at the top of the screen">
+  <figcaption>Xcode with the Claude Agent conversation (Opus 5.5, Manual Mode), the generated <code>TodoStore</code> and the app's panel at the top.</figcaption>
+</figure>
+
+<h2 id="then-i-asked-for-a-puffle"><a class="anchor" href="#then-i-asked-for-a-puffle">Then I asked for a puffle</a></h2>
+
+<p>Once the list worked, I asked Claude to add an animated puffle that runs back and forth along the notch. This is the result: a 12-second recording of the collapsed notch, with the puffle dashing from one side to the other.</p>
+
+<figure>
+  <video style="display:block;width:100%;max-width:100%;height:auto;border-radius:14px;border:1px solid rgba(255,255,255,.1);background:#000" controls muted loop playsinline preload="metadata" poster="/blog/notch-todo-app-mac-xcode-claude-agent/img/puffle-run-poster.jpg" width="840" height="140" aria-label="A small blue puffle with a spiky tuft running back and forth along the black notch bar at the top of a Mac screen">
+    <source src="/blog/notch-todo-app-mac-xcode-claude-agent/img/puffle-run.mp4" type="video/mp4">
+    Your browser can't play this video. It shows a small blue puffle running back and forth along the Mac notch.
+  </video>
+  <figcaption>The puffle running along the notch. Screen recording of the app, no sound.</figcaption>
+</figure>
+
+<p>It took a new 324-line file, <code>PuffleView.swift</code>, plus changes to three existing ones. A few details from the code:</p>
+
+<ul>
+  <li><strong>It's drawn in code.</strong> The body is a gradient circle, with a tuft of pointed strands, eyes, cheeks and a mouth, all SwiftUI shapes. There are no image files.</li>
+  <li><strong>It has an idle routine.</strong> It breathes, blinks about every four seconds and glances around, with its tuft swaying.</li>
+  <li><strong>It runs on a schedule.</strong> It rests for about three and a half seconds, then dashes across in about one and a half, with five bounces on the way. Its tuft trails behind, it leans into the run and its eyes look where it's going.</li>
+  <li><strong>Everything comes from the clock.</strong> Position, bounce and blink are all computed from the current time, so the pet needs almost no state.</li>
+  <li><strong>It reacts to the list.</strong> It hops when you tick off a task (the store keeps a counter that triggers the hop), hops when you tap it, and switches to a smiling face when every task is done.</li>
+  <li><strong>The notch got wings.</strong> When collapsed, the black shape is now a little wider than the notch, so the puffle can peek out on both sides and duck behind the camera housing as it passes. When expanded, it runs between the top corners of the panel.</li>
+</ul>
+
+<h2 id="what-s-in-the-project"><a class="anchor" href="#what-s-in-the-project">What's in the project</a></h2>
+
+<p>With the puffle, the app is 817 lines of Swift in six files (the first version was 458 lines in five), with no third-party packages:</p>
+
+<table>
+  <thead><tr><th>File</th><th>What it does</th><th>Lines</th></tr></thead>
+  <tbody>
+    <tr><td><code>MyApp.swift</code></td><td>App entry; a menu bar item with a Quit button</td><td>26</td></tr>
+    <tr><td><code>NotchController.swift</code></td><td>The AppKit panel, notch sizing and hover tracking</td><td>206</td></tr>
+    <tr><td><code>NotchView.swift</code></td><td>The black shape that grows and shrinks, and where the puffle sits</td><td>73</td></tr>
+    <tr><td><code>PuffleView.swift</code></td><td>The animated puffle: drawing, idle motion, running and hopping</td><td>324</td></tr>
+    <tr><td><code>ContentView.swift</code></td><td>The to-do list UI and its rows</td><td>124</td></tr>
+    <tr><td><code>TodoStore.swift</code></td><td>The data model, saving and the completion counter</td><td>64</td></tr>
+  </tbody>
+</table>
+
+<p>The project still has Xcode's default names, <code>MyApp</code> and "Untitled Project". The menu bar item calls itself "Notch To-Do".</p>
+
+<h2 id="how-the-notch-trick-works"><a class="anchor" href="#how-the-notch-trick-works">How the notch trick works</a></h2>
+
+<h3>1. A window above the menu bar</h3>
+
+<p>A SwiftUI window can't sit on top of the menu bar, so the app uses an AppKit panel. It's borderless and transparent, floats above the main menu level, and joins every Space. It's also <em>non-activating</em>: it can take keyboard focus for typing without making the app active, which is why the app you were in keeps its state. The panel overrides <code>constrainFrameRect</code> so macOS lets it overlap the menu bar and the notch area.</p>
+
+<p>A build setting, <code>LSUIElement</code>, hides the Dock icon, and a <code>MenuBarExtra</code> gives you a menu bar item to quit from.</p>
+
+<h3>2. Finding the notch</h3>
+
+<p>The code asks macOS how big the cutout is, using the screen's safe-area inset for the height and the two flanking menu bar areas to work out the width:</p>
+
+<pre><code>if screen.safeAreaInsets.top &gt; 0,
+   let left = screen.auxiliaryTopLeftArea,
+   let right = screen.auxiliaryTopRightArea {
+    return CGSize(width: screen.frame.width - left.width - right.width,
+                  height: screen.safeAreaInsets.top)
+}
+// No notch: use a small "virtual notch" the height of the menu bar.
+let menuBarHeight = screen.frame.maxY - screen.visibleFrame.maxY
+return CGSize(width: 180, height: max(menuBarHeight, 24))</code></pre>
+
+<p>On a Mac without a notch, it falls back to a 180-point-wide "virtual notch" at the top centre. It also re-runs its layout when screen settings change.</p>
+
+<h3>3. Hover, with a grace period</h3>
+
+<p>The app doesn't poll. It installs global and local mouse-moved monitors and checks the pointer against two rectangles: a "hot zone" slightly wider than the notch, and the area the expanded panel covers (with 12 points of tolerance). Enter the hot zone and it expands. Leave the expanded area and it waits 300 milliseconds before collapsing, so a brief overshoot doesn't close it:</p>
+
+<pre><code>private func scheduleCollapse() {
+    collapseTask = Task { [weak self] in
+        try? await Task.sleep(for: .milliseconds(300))
+        guard !Task.isCancelled else { return }
+        self?.collapse()
+    }
+}</code></pre>
+
+<p>While collapsed, the panel ignores mouse events completely, so it never blocks a click on whatever sits behind the notch area.</p>
+
+<h3>4. One shape that grows</h3>
+
+<p>The SwiftUI side is small: a black rounded shape that is just wider than the notch when collapsed (with room for the puffle on each side) and 480 by 300 points when expanded, with a spring animation between them. The content sits below the notch area so nothing hides behind the camera housing.</p>
+
+<h3>5. Saving the list</h3>
+
+<p>Tasks are a small <code>Codable</code> struct, held in an <code>@Observable</code> store that encodes the list as JSON into <code>UserDefaults</code> after every change. It's the simplest thing that works for a list this size.</p>
+
+<h2 id="how-claude-tested-it"><a class="anchor" href="#how-claude-tested-it">How Claude tested it</a></h2>
+
+<p>The agent didn't just write the files. It built the app, ran it and read the console output. Then it told me plainly what it couldn't do: it can't move my cursor or see my screen, so the hover part needed my hands. It gave me a six-step checklist:</p>
+
+<ol>
+  <li>Look for the menu bar icon, with no Dock icon.</li>
+  <li>Move the pointer onto the notch; the panel should grow.</li>
+  <li>Type a task and press Return, without switching apps.</li>
+  <li>Tick a task, then hover a row and click the cross.</li>
+  <li>Move away; the panel should shrink after about a third of a second.</li>
+  <li>Quit from the menu and run again; the tasks should still be there.</li>
+</ol>
+
+<p>It also flagged a pile of <code>linkd.autoShortcut</code> connection errors in the console, saying they were macOS's App Shortcuts service failing to connect at startup and could be ignored. I didn't dig into that, so treat it as Claude's explanation, not a verified one.</p>
+
+<p>That split is a good model for working with an agent: it owns the code, the build and the run, and you own the parts that need a human, like hover, feel and whether it looks right.</p>
+
+<h2 id="is-it-fast"><a class="anchor" href="#is-it-fast">Is it fast?</a></h2>
+
+<p>To me it feels instant: the panel is there when the pointer is, and typing starts straight away. A few design choices explain why, though I haven't measured any of it:</p>
+
+<ul>
+  <li><strong>Event-driven, not polling.</strong> Mouse monitors only do a rectangle check when the pointer moves.</li>
+  <li><strong>No window churn.</strong> The panel exists from launch. Expanding just changes a SwiftUI shape and flips whether it accepts mouse events.</li>
+  <li><strong>A cheap pet.</strong> The puffle redraws at 30 frames a second, which the code comments call plenty for idle motion and cheap for something always on screen.</li>
+  <li><strong>Local, small state.</strong> There's no network, no database and no startup work beyond reading one JSON value.</li>
+</ul>
+
+<h2 id="where-it-falls-short"><a class="anchor" href="#where-it-falls-short">Where it falls short</a></h2>
+
+<ul>
+  <li><strong>Only tested on a notched MacBook.</strong> The virtual-notch fallback for Macs without a notch is in the code, but I haven't tried it.</li>
+  <li><strong>One screen.</strong> It uses the first screen with a notch, or the main screen otherwise.</li>
+  <li><strong>Basic features.</strong> No keyboard shortcut to open it, no due dates, no sync. Tasks live in <code>UserDefaults</code> on one Mac.</li>
+  <li><strong>Not shipped.</strong> It's a personal tool running from Xcode. Distributing it would need signing, a proper name and icon, and a test on other Macs.</li>
+  <li><strong>The puffle never stops.</strong> It animates the whole time the app runs. I haven't measured its effect on CPU or battery.</li>
+  <li><strong>Worth reading the code.</strong> Global event monitors and a window that floats above the menu bar are powerful. At 458 lines it's easy to review, and you should.</li>
+</ul>
+
+<h2 id="the-short-version"><a class="anchor" href="#the-short-version">The short version</a></h2>
+
+<ul>
+  <li>Xcode's Claude Agent turned "a to-do list in the Mac notch" into five files and a running app in about nine minutes from my first message. By 11:21 the puffle code was written too.</li>
+  <li>The notch effect is a non-activating AppKit panel above the menu bar, notch size from <code>safeAreaInsets</code> and the flanking menu bar areas, and hover tracking with a 300 ms collapse delay.</li>
+  <li>The puffle is drawn entirely in SwiftUI code, driven by the clock, and hops when you finish a task.</li>
+  <li>Claude built and ran the app and read the console, then handed me a checklist for the parts it couldn't do.</li>
+  <li>I only tested on a notched MacBook, and I haven't measured performance.</li>
+  <li>Small, focused Mac tools are a good fit for an agent that can build and run what it writes.</li>
+</ul>
+
+<p>If you want to try the same setup, my <a href="/blog/agentic-coding-in-xcode-claude-codex-mcp-guide/">guide to agentic coding in Xcode</a> covers installing an agent, <code>/plan</code> mode and connecting your own. And if you build iOS apps the same way, <a href="/blog/how-to-build-an-ios-game-with-claude/">how to build an iOS game with Claude</a> has my playbook. Got a Mac tool you'd like built this way? <a href="/#hello">Say hello</a>.</p>
+      </div>
+      <aside class="cta">
+        <h2>Want to be found — by people and by AI?</h2>
+        <p>I offer SEO and AI-SEO services: technical SEO, structured data, AI search optimisation and llms.txt. Tell me about your site.</p>
+        <a class="button" href="/#hello">Say hello <i aria-hidden="true">→</i></a>
+      </aside>
+      <section class="author">
+        <p class="who"><strong>Elias Nemr</strong> is a software engineer who has built and shipped products across Blockchain, Finance, E-Commerce, AI, Energy and Indie Games. <a class="inline" href="/">More about him →</a></p>
+        <p class="coffee-line">Found this useful? <a class="coffee" href="https://revolut.me/nemr" rel="noopener" target="_blank"><span aria-hidden="true">☕</span> Buy me a coffee</a></p>
+      </section>
+    </article>
+    <section class="more">
+      <h2>Keep reading</h2>
+      <ul class="cards">
+      <li><a class="card" href="/blog/agentic-coding-in-xcode-claude-codex-mcp-guide/">
+        <span class="tags"><em>AI</em><em>Mobile</em><em>Engineering</em></span>
+        <h3>Agentic Coding in Xcode: Claude, Codex, MCP, and What Xcode 27 Changed</h3>
+        <p>How agentic coding works in Xcode: built-in agents, external agents over MCP, setup steps, plan mode, and what Xcode 27 added since Xcode 26.3.</p>
+        <span class="meta"><time datetime="2026-12-09">9 December 2026</time> · 9 min read</span>
+      </a></li>
+      <li><a class="card" href="/blog/how-i-built-go-a-mac-remote-with-expo-exact/">
+        <span class="tags"><em>Engineering</em><em>Mobile</em><em>AI</em></span>
+        <h3>How I Built Go, a Mac Remote for iPhone, with Expo Exact (and Why It Feels So Fast)</h3>
+        <p>Building Go, an iPhone remote for the Mac, with Expo&#39;s Exact framework: Contract for the screens, Swift for the hot path, and the choices that make it feel instant.</p>
+        <span class="meta"><time datetime="2026-12-06">6 December 2026</time> · 7 min read</span>
+      </a></li>
+      <li><a class="card" href="/blog/synthetic-datasets-for-ai-agents-evals-tokens-security/">
+        <span class="tags"><em>AI</em><em>Engineering</em></span>
+        <h3>Synthetic Datasets for AI Agents: Better Evals, Fewer Tokens, Safer Tools</h3>
+        <p>How synthetic datasets help you evaluate and train AI agents to use fewer tokens, finish tasks in fewer steps, and resist prompt injection, plus the traps to avoid.</p>
+        <span class="meta"><time datetime="2026-12-05">5 December 2026</time> · 9 min read</span>
+      </a></li>
+      </ul>
+    </section>
+  </main>
+  <footer class="sitefoot">
+    <p>© 2026 Elias Nemr · <a href="/">nemr.app</a> · <a href="/blog/">Blog</a> · <a href="/rss.xml">RSS</a> · <a href="https://github.com/eliasnemr" rel="me noopener">GitHub</a> · <a href="https://linkedin.com/in/eliasnemr" rel="me noopener">LinkedIn</a> · <a href="https://t.me/eliasnem" rel="me noopener">Telegram</a> · <a href="https://www.threads.com/@eliasnem" rel="me noopener">Threads</a> · <a href="mailto:hello@nemr.app">hello@nemr.app</a></p>
+  </footer>
+</body>
+</html>
