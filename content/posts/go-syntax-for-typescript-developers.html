@@ -1,0 +1,374 @@
+---
+title: Go Syntax for TypeScript Developers: A Practical Tour
+description: A tour of Go syntax for TypeScript developers: variables, errors, structs, interfaces, slices, goroutines and generics, with runnable examples and real output.
+date: 2026-12-13
+tags: Engineering
+---
+<p>I've been learning Go, and the quickest way I've found to make the syntax stick is to write it next to the TypeScript I already know. This post is that comparison: the parts of Go's syntax you need to read real code, with a short example for each and notes on where it differs from TypeScript.</p>
+
+<p>Every program below compiles and runs, and the output under each one is what Go printed when I ran it with Go 1.27.5. The next post will use Go inside Next.js route handlers, an experimental feature, so this one is the groundwork.</p>
+
+<h2>Running Go</h2>
+
+<p>A Go program is a module with a <code>main</code> function in a package called <code>main</code>. You don't need a build tool, a bundler or a config file beyond a two-line <code>go.mod</code>:</p>
+
+<pre><code>go mod init example
+go run .</code></pre>
+
+<p><code>go run</code> compiles and runs in one step, and <code>go build</code> produces a single binary. The <code>gofmt</code> tool formats everything one way, so there's no style debate to have.</p>
+
+<h2>Variables, constants and zero values</h2>
+
+<p>Go is statically typed, like TypeScript, but there's no <code>undefined</code>. Every variable has a concrete type, and a variable you don't initialise gets that type's <strong>zero value</strong>: <code>0</code>, <code>false</code>, an empty string, or <code>nil</code> for pointers, slices, maps and interfaces.</p>
+
+<pre><code>package main
+
+import "fmt"
+
+const maxRetries = 3
+
+func main() {
+	var name string = "Elias"
+	city := "Athens"
+	var count int
+	var ok bool
+	var price float64
+
+	fmt.Println(name, city, maxRetries)
+	fmt.Printf("%q %v %v %v\n", "", count, ok, price)
+}</code></pre>
+<pre><code>Elias Athens 3
+"" 0 false 0</code></pre>
+
+<ul>
+  <li><code>var name string = "Elias"</code> is the explicit form. <code>city := "Athens"</code> declares and infers the type, and only works inside functions.</li>
+  <li><code>const</code> is for compile-time constants. There's no <code>let</code> and no reassignable-versus-readonly split to think about.</li>
+  <li>Zero values mean there's no "forgot to initialise" state for plain values: a <code>var count int</code> is <code>0</code>, not <code>undefined</code>.</li>
+</ul>
+
+<h2>Functions, multiple returns and errors</h2>
+
+<p>Functions put the type after the name, and they can return more than one value. That's how Go handles errors: there are no exceptions to throw. A function that can fail returns its result and an <code>error</code>, and the caller checks it.</p>
+
+<pre><code>package main
+
+import (
+	"errors"
+	"fmt"
+	"strconv"
+)
+
+func parsePort(s string) (int, error) {
+	n, err := strconv.Atoi(s)
+	if err != nil {
+		return 0, fmt.Errorf("parse port %q: %w", s, err)
+	}
+	if n &lt; 1 || n &gt; 65535 {
+		return 0, errors.New("port out of range")
+	}
+	return n, nil
+}
+
+func main() {
+	for _, in := range []string{"8080", "http", "70000"} {
+		port, err := parsePort(in)
+		if err != nil {
+			fmt.Println("error:", err)
+			continue
+		}
+		fmt.Println("port:", port)
+	}
+}</code></pre>
+<pre><code>port: 8080
+error: parse port "http": strconv.Atoi: parsing "http": invalid syntax
+error: port out of range</code></pre>
+
+<ul>
+  <li><strong><code>if err != nil</code></strong> is the pattern you'll see everywhere. It's verbose, but it makes every failure path visible in the code.</li>
+  <li><code>fmt.Errorf</code> with <code>%w</code> wraps an error with context while keeping the original, so callers can still inspect it with <code>errors.Is</code> and <code>errors.As</code>.</li>
+  <li><code>for _, in := range ...</code> uses <code>_</code> to discard a value you don't need. Go won't let you leave a variable unused (more on that below).</li>
+</ul>
+
+<h2>Structs and methods</h2>
+
+<p>Go has no classes. You define a <code>struct</code> for the data and attach methods to it with a receiver written before the method name. Names that start with a capital letter are exported (public) from the package, and lowercase names are private to it, so there's no <code>public</code> or <code>private</code> keyword.</p>
+
+<pre><code>package main
+
+import "fmt"
+
+type Item struct {
+	Title string
+	Done  bool
+}
+
+func (i Item) Label() string {
+	if i.Done {
+		return "[x] " + i.Title
+	}
+	return "[ ] " + i.Title
+}
+
+func (i *Item) Toggle() {
+	i.Done = !i.Done
+}
+
+func main() {
+	item := Item{Title: "Learn Go"}
+	item.Toggle()
+	fmt.Println(item.Label())
+
+	other := item
+	other.Toggle()
+	fmt.Println(item.Done, other.Done)
+}</code></pre>
+<pre><code>[x] Learn Go
+true false</code></pre>
+
+<p>The two receivers behave differently, and this is the part worth slowing down on:</p>
+
+<ul>
+  <li><code>(i Item)</code> is a <strong>value receiver</strong>. The method gets a copy, so changes inside it don't stick. <code>Label</code> only reads, so that's fine.</li>
+  <li><code>(i *Item)</code> is a <strong>pointer receiver</strong>. The method gets the original, so <code>Toggle</code> can change it.</li>
+  <li><strong>Assignment copies structs.</strong> <code>other := item</code> made an independent copy, which is why toggling <code>other</code> left <code>item</code> alone. In JavaScript, objects are shared by reference, so this one catches people out.</li>
+</ul>
+
+<h2>Interfaces are satisfied implicitly</h2>
+
+<p>An interface is a set of method signatures. There's no <code>implements</code> keyword: any type that has the methods satisfies the interface automatically. It's the same idea as structural typing in TypeScript.</p>
+
+<pre><code>package main
+
+import "fmt"
+
+type Speaker interface {
+	Speak() string
+}
+
+type Dog struct{}
+type Robot struct{ Model string }
+
+func (Dog) Speak() string     { return "woof" }
+func (r Robot) Speak() string { return r.Model + " says hello" }
+
+func announce(s Speaker) {
+	fmt.Println(s.Speak())
+}
+
+func main() {
+	announce(Dog{})
+	announce(Robot{Model: "R2"})
+}</code></pre>
+<pre><code>woof
+R2 says hello</code></pre>
+
+<p><code>Dog</code> and <code>Robot</code> never mention <code>Speaker</code>. They just have a <code>Speak() string</code> method, so <code>announce</code> accepts either. Small interfaces defined where they're used are the usual Go style.</p>
+
+<h2>Slices, maps and loops</h2>
+
+<p>A <strong>slice</strong> is Go's growable list, like a TypeScript array. A <strong>map</strong> is a hash map, like <code>Map</code> or a plain object. Go has one loop keyword, <code>for</code>, and it covers the <code>for</code>, <code>while</code> and <code>for...of</code> cases.</p>
+
+<pre><code>package main
+
+import (
+	"fmt"
+	"slices"
+)
+
+func main() {
+	nums := []int{3, 1, 2}
+	nums = append(nums, 5)
+	slices.Sort(nums)
+	fmt.Println(nums, len(nums), nums[1:3])
+
+	ages := map[string]int{"ada": 36, "linus": 55}
+	ages["grace"] = 85
+	if age, ok := ages["alan"]; !ok {
+		fmt.Println("alan missing", age)
+	}
+	delete(ages, "linus")
+	fmt.Println(len(ages))
+
+	for i := range 3 {
+		fmt.Print(i, " ")
+	}
+	fmt.Println()
+	for i, n := range nums {
+		fmt.Print(i, ":", n, " ")
+	}
+	fmt.Println()
+}</code></pre>
+<pre><code>[1 2 3 5] 4 [2 3]
+alan missing 0
+2
+0 1 2 
+0:1 1:2 2:3 3:5 </code></pre>
+
+<ul>
+  <li><code>append</code> returns the new slice, so you assign the result back: <code>nums = append(nums, 5)</code>.</li>
+  <li><code>nums[1:3]</code> slices from index 1 up to, but not including, 3.</li>
+  <li>Looking up a missing map key returns the zero value, not an error. The two-value form <code>age, ok := ages["alan"]</code> tells you whether the key was really there.</li>
+  <li><code>for i := range 3</code> loops over integers. It arrived in Go 1.22, and <code>slices.Sort</code> is from the <code>slices</code> package added in 1.21.</li>
+  <li><code>range</code> over a slice gives you the index first and the value second, the opposite order from JavaScript's <code>forEach</code>.</li>
+</ul>
+
+<h2>defer</h2>
+
+<p><code>defer</code> schedules a call to run when the surrounding function returns. It's how Go does cleanup: close a file, unlock a mutex, finish a wait group, right next to the line that opened it.</p>
+
+<pre><code>package main
+
+import "fmt"
+
+func work() {
+	defer fmt.Println("cleanup 1")
+	defer fmt.Println("cleanup 2")
+	fmt.Println("working")
+}
+
+func main() {
+	work()
+}</code></pre>
+<pre><code>working
+cleanup 2
+cleanup 1</code></pre>
+
+<p>Deferred calls run in last-in, first-out order, which is why "cleanup 2" prints before "cleanup 1". It's closer to a <code>finally</code> block than anything else in TypeScript, but you write it at the start rather than the end.</p>
+
+<h2>Goroutines and channels</h2>
+
+<p>This is the feature Go is best known for. <code>go f()</code> runs a function concurrently in a lightweight thread called a goroutine, and a <strong>channel</strong> passes values between them safely. A <code>sync.WaitGroup</code> waits for a group of goroutines to finish.</p>
+
+<pre><code>package main
+
+import (
+	"fmt"
+	"sync"
+)
+
+func main() {
+	var wg sync.WaitGroup
+	results := make(chan int, 3)
+
+	for i := 1; i &lt;= 3; i++ {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			results &lt;- i * i
+		}()
+	}
+
+	wg.Wait()
+	close(results)
+
+	sum := 0
+	for r := range results {
+		sum += r
+	}
+	fmt.Println("sum of squares:", sum)
+}</code></pre>
+<pre><code>sum of squares: 14</code></pre>
+
+<ul>
+  <li><code>make(chan int, 3)</code> creates a channel with room for three values, so the goroutines don't block while sending.</li>
+  <li><code>results &lt;- i * i</code> sends a value into the channel, and <code>for r := range results</code> reads until it's closed.</li>
+  <li><strong>The loop variable is new each iteration.</strong> Since Go 1.22, when your <code>go.mod</code> says <code>go 1.22</code> or later, every pass through the loop gets its own <code>i</code>. Before that, goroutines like these all shared one variable, which was a famous source of bugs.</li>
+  <li>There's no <code>async</code> or <code>await</code>. A goroutine that blocks simply parks, and the runtime schedules the others.</li>
+</ul>
+
+<h2>Generics</h2>
+
+<p>Go has had generics since 1.18. Type parameters go in square brackets after the function name, and the compiler usually infers them at the call site.</p>
+
+<pre><code>package main
+
+import "fmt"
+
+func Map[T, U any](xs []T, f func(T) U) []U {
+	out := make([]U, 0, len(xs))
+	for _, x := range xs {
+		out = append(out, f(x))
+	}
+	return out
+}
+
+func main() {
+	lengths := Map([]string{"go", "gopher"}, func(s string) int { return len(s) })
+	fmt.Println(lengths, max(3, 9), min(2.5, 1.5))
+}</code></pre>
+<pre><code>[2 6] 9 1.5</code></pre>
+
+<p><code>Map[T, U any]</code> works for any slice type and any conversion function. <code>min</code> and <code>max</code> are built-in functions since Go 1.21, so you no longer need to write your own.</p>
+
+<h2>Strictness you'll notice immediately</h2>
+
+<p>Go's compiler refuses things that TypeScript only warns about. Two that will interrupt you in the first hour:</p>
+
+<pre><code>x := 1   // declared and not used: x
+import "os"  // "os" imported and not used</code></pre>
+
+<p>Both are compile errors, not lint warnings. I checked with a program that declared <code>x</code> and never used it, and <code>go run</code> refused to build it:</p>
+
+<pre><code>declared and not used: x</code></pre>
+
+<p>It's annoying while you're experimenting, and the reason Go codebases tend to stay tidy. Most Go editor setups can remove unused imports for you on save.</p>
+
+<h2>Gotchas that run, but not as you'd expect</h2>
+
+<p>Two behaviours compile cleanly and still surprise people coming from JavaScript:</p>
+
+<pre><code>package main
+
+import "fmt"
+
+func main() {
+	a := []int{1, 2, 3}
+	b := a[:2]
+	b[0] = 99
+	fmt.Println(a, b)
+
+	var m map[string]int
+	fmt.Println(m["x"], len(m))
+	defer func() { fmt.Println("recovered:", recover()) }()
+	m["x"] = 1
+}</code></pre>
+<pre><code>[99 2 3] [99 2]
+0 0
+recovered: assignment to entry in nil map</code></pre>
+
+<ul>
+  <li><strong>Slices share memory.</strong> <code>b := a[:2]</code> is a window onto <code>a</code>'s data, not a copy, so writing <code>b[0] = 99</code> changed <code>a</code> too. Use <code>slices.Clone</code> or <code>copy</code> when you need an independent one.</li>
+  <li><strong>A nil map reads fine but panics on write.</strong> <code>var m map[string]int</code> gives you a nil map: <code>m["x"]</code> returns <code>0</code>, but <code>m["x"] = 1</code> panics with "assignment to entry in nil map". Create it with <code>make(map[string]int)</code> or a literal before writing.</li>
+  <li><strong><code>recover</code> catches the panic</strong> inside a deferred function, which is how the example printed the message instead of crashing. You'll rarely need it in ordinary code, because errors are returned, not thrown.</li>
+</ul>
+
+<h2>TypeScript to Go cheat sheet</h2>
+
+<table>
+  <thead>
+    <tr><th>TypeScript</th><th>Go</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>const x = 1</code> / <code>let x = 1</code></td><td><code>const x = 1</code> / <code>x := 1</code></td></tr>
+    <tr><td><code>throw</code> / <code>try</code> / <code>catch</code></td><td>Return an <code>error</code>, check <code>if err != nil</code></td></tr>
+    <tr><td><code>class</code> with methods</td><td><code>struct</code> plus methods with a receiver</td></tr>
+    <tr><td><code>interface</code> (structural)</td><td><code>interface</code> (implicit, method sets)</td></tr>
+    <tr><td><code>Array&lt;T&gt;</code></td><td>Slice: <code>[]T</code></td></tr>
+    <tr><td><code>Map</code> / object as a map</td><td><code>map[K]V</code></td></tr>
+    <tr><td><code>for</code>, <code>while</code>, <code>for...of</code></td><td>Just <code>for</code>, plus <code>range</code></td></tr>
+    <tr><td><code>finally</code></td><td><code>defer</code></td></tr>
+    <tr><td><code>async</code> / <code>await</code> / promises</td><td>Goroutines and channels</td></tr>
+    <tr><td><code>export</code></td><td>Capitalise the name</td></tr>
+    <tr><td><code>function f&lt;T&gt;(x: T)</code></td><td><code>func f[T any](x T)</code></td></tr>
+  </tbody>
+</table>
+
+<h2>Where I'd go next</h2>
+
+<ul>
+  <li><strong><a href="https://go.dev/tour/">A Tour of Go</a></strong> is the official interactive walkthrough and takes an hour or two.</li>
+  <li><strong><a href="https://gobyexample.com/">Go by Example</a></strong> is a set of short annotated programs, good for looking up one idea at a time.</li>
+  <li><strong><a href="https://go.dev/doc/effective_go">Effective Go</a></strong> explains the idioms, such as small interfaces and returning errors, that the syntax alone doesn't teach.</li>
+</ul>
+
+<p>The next post in this series puts this to use: Go route handlers in Next.js, an experimental feature. If you can read the examples above, you can read the Go side of that one.</p>
