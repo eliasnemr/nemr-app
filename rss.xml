@@ -6,7 +6,15 @@
     <atom:link href="https://nemr.app/rss.xml" rel="self" type="application/rss+xml"/>
     <description>Practical writing on AI, blockchain, SEO and AI-SEO, finance and software engineering.</description>
     <language>en</language>
-    <lastBuildDate>Thu, 10 Dec 2026 09:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Sun, 13 Dec 2026 09:00:00 GMT</lastBuildDate>
+    <item>
+      <title>Go Syntax for TypeScript Developers: A Practical Tour</title>
+      <link>https://nemr.app/blog/go-syntax-for-typescript-developers/</link>
+      <guid isPermaLink="true">https://nemr.app/blog/go-syntax-for-typescript-developers/</guid>
+      <pubDate>Sun, 13 Dec 2026 09:00:00 GMT</pubDate>
+      <description>A tour of Go syntax for TypeScript developers: variables, errors, structs, interfaces, slices, goroutines and generics, with runnable examples and real output.</description>
+      <category>Engineering</category>
+    </item>
     <item>
       <title>I Built a To-Do App That Grows Out of the Mac Notch, with Xcode&#39;s Claude Agent</title>
       <link>https://nemr.app/blog/notch-todo-app-mac-xcode-claude-agent/</link>
