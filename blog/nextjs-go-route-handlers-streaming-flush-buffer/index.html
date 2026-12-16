@@ -422,22 +422,22 @@ func GET(w http.ResponseWriter, r *http.Request) {
 <p>These screenshots are from the real lab, running live against the dev server:</p>
 
 <figure>
-  <img src="/blog/nextjs-go-route-handlers-streaming-flush-buffer/img/lab-flush.webp" width="780" height="350" loading="lazy" alt="The streaming lab with Flush each write selected: line 1 has arrived in the browser, 59 bytes sit in Go's buffer and the code asks whether to flush after the write">
+  <img src="/blog/nextjs-go-route-handlers-streaming-flush-buffer/img/lab-flush.webp" width="1600" height="881" loading="lazy" alt="The streaming lab with Flush each write selected: line 1 has arrived in the browser, 59 bytes sit in Go's buffer and the code asks whether to flush after the write">
   <figcaption>Flush each write: line 1 (58 bytes) has already reached the browser. Line 2 is written and sitting in the buffer, waiting for its flush.</figcaption>
 </figure>
 
 <figure>
-  <img src="/blog/nextjs-go-route-handlers-streaming-flush-buffer/img/lab-no-flush.webp" width="780" height="350" loading="lazy" alt="The streaming lab with No flush selected: 117 bytes in Go's buffer, 0 bytes received by the browser and the status and headers still waiting">
+  <img src="/blog/nextjs-go-route-handlers-streaming-flush-buffer/img/lab-no-flush.webp" width="1600" height="881" loading="lazy" alt="The streaming lab with No flush selected: 117 bytes in Go's buffer, 0 bytes received by the browser and the status and headers still waiting">
   <figcaption>No flush: Go has written 117 bytes, the browser has received 0, and the status and headers are still waiting.</figcaption>
 </figure>
 
 <figure>
-  <img src="/blog/nextjs-go-route-handlers-streaming-flush-buffer/img/lab-buffer-nearly-full.webp" width="780" height="350" loading="lazy" alt="The lab with 1 KB writes and no flush: the buffer gauge shows 4074 bytes, nearly full, with 0 bytes received by the browser">
+  <img src="/blog/nextjs-go-route-handlers-streaming-flush-buffer/img/lab-buffer-nearly-full.webp" width="1600" height="881" loading="lazy" alt="The lab with 1 KB writes and no flush: the buffer gauge shows 4074 bytes, nearly full, with 0 bytes received by the browser">
   <figcaption>No flush, 1 KB writes: 4,074 bytes in the buffer and none at the browser. One more write and it overflows.</figcaption>
 </figure>
 
 <figure>
-  <img src="/blog/nextjs-go-route-handlers-streaming-flush-buffer/img/lab-bursts.webp" width="780" height="350" loading="lazy" alt="The lab after the buffer overflowed: the browser received 3897 bytes holding lines 1 to 4, then 4082 bytes holding lines 5 to 8">
+  <img src="/blog/nextjs-go-route-handlers-streaming-flush-buffer/img/lab-bursts.webp" width="1600" height="881" loading="lazy" alt="The lab after the buffer overflowed: the browser received 3897 bytes holding lines 1 to 4, then 4082 bytes holding lines 5 to 8">
   <figcaption>Moments later: the buffer overflowed and the browser got 3,897 bytes (lines 1 to 4), then 4,082 bytes (lines 5 to 8).</figcaption>
 </figure>
 
