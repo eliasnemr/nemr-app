@@ -1,0 +1,465 @@
+---
+title: Go Route Handlers in Next.js: What Flush() Actually Does
+description: Trying Next.js's experimental Go route handlers: setup, how route.go works, and a streaming lab that shows Go's buffer filling and what Flush() sends.
+date: 2026-12-16
+tags: Engineering
+---
+<p>After <a href="/blog/go-syntax-for-typescript-developers/">learning Go syntax next to TypeScript</a>, I wanted to use it for something. Next.js has an experimental way to do that: with <code>experimental.goRoutes</code> turned on, a <code>route.go</code> file works like a <code>route.ts</code>, written in Go instead of TypeScript.</p>
+
+<p>This post covers what I learned setting it up, and the part I spent the longest on. Go handlers don't return a response, they write one, and I wanted to see what happens between <code>fmt.Fprintf</code> and the bytes reaching the browser. So I built a small lab that shows it, line by line.</p>
+
+<p>Everything here ran locally with <code>next dev</code> on Next.js 16.6.0-canary.17 and Go 1.27.5, and <code>next build</code> passes. I haven't deployed it, and I haven't benchmarked anything.</p>
+
+<h2>What you need</h2>
+
+<ul>
+  <li><strong>A canary build of Next.js.</strong> I looked for the option in the stable release (16.5.1 at the time) and it wasn't there. It's in the canary, <code>16.6.0-canary.17</code>, so the project is pinned to that.</li>
+  <li><strong>Turbopack.</strong> Go route handlers don't work with webpack.</li>
+  <li><strong>Go 1.24 or newer</strong> on your <code>PATH</code> (or set <code>TURBOPACK_GO</code>). <code>next dev</code> and <code>next build</code> need it, and <code>next start</code> runs the compiled program without it. Go wasn't installed on my Mac, so I installed it with Homebrew.</li>
+  <li><strong>A <code>go.mod</code>, only if you import Next's Go packages</strong> such as <code>nextjs.org/go/proxy</code>. My project has one, and <code>next dev</code> and <code>next build</code> add the <code>nextjs.org/go</code> requirement to it.</li>
+</ul>
+
+<p>At minimum, the flag goes in <code>next.config.ts</code>:</p>
+
+<pre><code>import type { NextConfig } from "next";
+
+const nextConfig: NextConfig = {
+  experimental: {
+    goRoutes: true,
+  },
+};
+
+export default nextConfig;</code></pre>
+
+<p>The docs for the file convention ship inside the package, at <code>node_modules/next/dist/docs/app/api-reference/file-conventions/route-go.md</code>. I read them from there, so everything below about the rules comes from that page and from running the project.</p>
+
+<h2>How a route.go works</h2>
+
+<p>The folder path is the URL, as with any App Router route. The only difference is the file name. My project has three Go routes:</p>
+
+<table>
+  <thead>
+    <tr><th>File</th><th>URL</th><th>What it shows</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>app/api/hello/route.go</code></td><td><code>/api/hello</code></td><td>One path, two HTTP methods</td></tr>
+    <tr><td><code>app/api/items/[slug]/route.go</code></td><td><code>/api/items/gopher</code></td><td>A dynamic segment</td></tr>
+    <tr><td><code>app/api/stream/route.go</code></td><td><code>/api/stream</code></td><td>A streamed response</td></tr>
+  </tbody>
+</table>
+
+<p>The <code>api</code> folder is only a habit. A <code>route.go</code> anywhere under <code>app/</code> becomes an endpoint at that path, and it can't share a URL with a page or another route handler.</p>
+
+<p>Each file is a Go package named <code>route</code>, not <code>main</code>, because Next.js generates the program's entry point and imports your folder as a package. You write top-level functions named after HTTP methods, with Go's standard <code>net/http</code> types:</p>
+
+<pre><code>package route
+
+import (
+	"encoding/json"
+	"net/http"
+)
+
+func GET(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(map[string]string{"slug": r.PathValue("slug")})
+}</code></pre>
+
+<ul>
+  <li><strong>Methods.</strong> <code>GET</code>, <code>POST</code>, <code>PUT</code>, <code>PATCH</code>, <code>DELETE</code>, <code>HEAD</code> and <code>OPTIONS</code> are recognised. Next.js fills in the rest: <code>HEAD</code> reuses <code>GET</code>, <code>OPTIONS</code> answers with an <code>Allow</code> header (my <code>hello</code> route returned <code>GET, HEAD, OPTIONS, POST</code>), and anything else gets <code>405</code>.</li>
+  <li><strong>Dynamic segments.</strong> <code>r.PathValue("slug")</code> reads the <code>[slug]</code> part of the URL. For catch-all segments, a generated helper, <code>ParamValues(r, "slug")</code>, returns each part separately.</li>
+  <li><strong>Helpers.</strong> Other <code>.go</code> files in the same folder compile with <code>route.go</code>, but only functions declared in <code>route.go</code> itself become handlers.</li>
+</ul>
+
+<h3>What happens to a request</h3>
+
+<p>The request hits the Next.js server, which runs on Node. Routing, rewrites and <code>proxy.ts</code> run first. If the matching route is a Go handler, Next.js passes the request to a compiled Go program, and your handler sees the final URL after any rewrites. React pages, TypeScript routes and Pages Router pages still run on Node as usual.</p>
+
+<p>How that Go program is built depends on the mode:</p>
+
+<ul>
+  <li><strong><code>next dev</code></strong> compiles each route separately, so an edit only recompiles that route. If the code doesn't compile, you get the error instead of the previous version.</li>
+  <li><strong><code>next build</code> and <code>next start</code></strong> compile every Go route into one program that runs as one process. A compile error in any route fails the whole build, and package-level variables, <code>init</code> functions and a crash are shared by all of them.</li>
+</ul>
+
+<h3>Compared with route.ts</h3>
+
+<table>
+  <thead>
+    <tr><th></th><th><code>route.ts</code></th><th><code>route.go</code></th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Runs on</td><td>Node, in the Next.js server</td><td>A compiled Go program</td></tr>
+    <tr><td>Handler</td><td><code>export function GET(req)</code>, returns a <code>Response</code></td><td><code>func GET(w, r)</code>, writes to <code>w</code></td></tr>
+    <tr><td>Dynamic segment</td><td><code>params.slug</code></td><td><code>r.PathValue("slug")</code></td></tr>
+    <tr><td>Caching</td><td>Can be cached and revalidated</td><td>Always runs on each request</td></tr>
+    <tr><td>Renders React</td><td>Yes</td><td>No, endpoints only</td></tr>
+    <tr><td>Status</td><td>Stable</td><td>Experimental, canary only</td></tr>
+  </tbody>
+</table>
+
+<h2>The handler writes, it doesn't return</h2>
+
+<p>The biggest change from TypeScript is that there's no returned response. In <code>route.ts</code> you build a <code>Response</code> and return it. In Go you write into <code>w</code>, and the response is finished when your function returns. Here's my <code>hello</code> route:</p>
+
+<pre><code>package route
+
+import (
+	"encoding/json"
+	"net/http"
+	"runtime"
+)
+
+func GET(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(map[string]string{
+		"message": "Hello from Go!",
+		"go":      runtime.Version(),
+	})
+}
+
+func POST(w http.ResponseWriter, r *http.Request) {
+	var body map[string]any
+	if err := json.NewDecoder(r.Body).Decode(&amp;body); err != nil {
+		http.Error(w, "invalid JSON", http.StatusBadRequest)
+		return
+	}
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(map[string]any{"received": body})
+}</code></pre>
+
+<ul>
+  <li><strong><code>json.NewEncoder(w).Encode(...)</code></strong> turns a Go map into JSON and writes it into the response. <code>map[string]string{"message": "Hello from Go!"}</code> is a map literal: the type, then <code>key: value</code> pairs.</li>
+  <li><strong><code>json.NewDecoder(r.Body).Decode(&amp;body)</code></strong> reads the request body into <code>body</code>. The <code>&amp;</code> passes the variable's address, so <code>Decode</code> can fill it in. Without it, Go would pass a copy and your variable would stay empty.</li>
+  <li><strong><code>if err := ...; err != nil</code></strong> is Go's error handling. The statement before the semicolon runs first, and <code>err</code> only exists inside the <code>if</code>.</li>
+  <li><strong>Return after <code>http.Error</code>.</strong> It sends the error response but doesn't stop your function, so without the <code>return</code> the code below would run too.</li>
+</ul>
+
+<h2>Streaming, line by line</h2>
+
+<p>The <code>stream</code> route sends five chunks, 300 ms apart:</p>
+
+<pre><code>package route
+
+import (
+	"fmt"
+	"net/http"
+	"time"
+)
+
+func GET(w http.ResponseWriter, r *http.Request) {
+	flusher, ok := w.(http.Flusher)
+	if !ok {
+		http.Error(w, "streaming unavailable", http.StatusInternalServerError)
+		return
+	}
+	w.Header().Set("Content-Type", "text/plain; charset=utf-8")
+	ticker := time.NewTicker(300 * time.Millisecond)
+	defer ticker.Stop()
+	for i := 1; i &lt;= 5; i++ {
+		select {
+		case &lt;-r.Context().Done():
+			return
+		case &lt;-ticker.C:
+			fmt.Fprintf(w, "chunk %d\n", i)
+			flusher.Flush()
+		}
+	}
+}</code></pre>
+
+<ul>
+  <li><strong><code>w.(http.Flusher)</code></strong> is a type assertion. <code>w</code> only promises <code>Header</code>, <code>Write</code> and <code>WriteHeader</code>, so this asks whether the real value behind it also has a <code>Flush</code> method. The <code>flusher, ok :=</code> form never crashes: <code>ok</code> is <code>false</code> if it doesn't.</li>
+  <li><strong><code>time.NewTicker</code></strong> sends a value on <code>ticker.C</code> every 300 ms, and <code>defer ticker.Stop()</code> stops it when the function returns, whichever way it returns.</li>
+  <li><strong><code>select</code></strong> waits on two channels and runs whichever is ready first: the next tick, or <code>r.Context().Done()</code>, which closes when the client disconnects.</li>
+  <li><strong><code>fmt.Fprintf(w, ...)</code></strong> writes formatted text to <code>w</code>, and <code>flusher.Flush()</code> sends it.</li>
+</ul>
+
+<p>That last pair is where I got stuck. I assumed <code>Fprintf</code> printed to the console, and I didn't know why the <code>Flush()</code> mattered. Hence the lab.</p>
+
+<h2>Writing is not sending</h2>
+
+<p>When you write to <code>w</code>, the bytes go into a buffer on the server. They only go over the network when one of three things happens: you call <code>Flush()</code>, the buffer fills up, or the handler returns. I wanted to see that, not just read it, so I made a version of the stream route you can configure through the URL: how many writes, how big each one is, how far apart, and whether to flush.</p>
+
+<p>Then I called it from Python with a client that prints when each piece of the response arrives. Here are three runs of the same handler:</p>
+
+<table>
+  <thead>
+    <tr><th>Run</th><th>What the client saw</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>Flush after each write</strong><br>4 lines, 500 ms apart</td><td>Headers at 517 ms, then a chunk of about 43 bytes at 518, 1,017, 1,517 and 2,017 ms. The response uses chunked encoding.</td></tr>
+    <tr><td><strong>No flush, small writes</strong><br>same 4 lines</td><td>Nothing at all until 2,007 ms, when the headers and all 171 bytes arrived together, with a <code>content-length</code> header.</td></tr>
+    <tr><td><strong>No flush, 1 KB writes</strong><br>12 lines, 250 ms apart</td><td>Nothing for 1.26 seconds. Then 3,897 bytes at once, 4,082 bytes at 2,257 ms, and 4,249 bytes at 3,007 ms when the handler returned.</td></tr>
+  </tbody>
+</table>
+
+<p>Three things stand out:</p>
+
+<ul>
+  <li><strong>The headers waited too.</strong> They go out with the first bytes that leave the buffer, which is why setting a header after you've written the body doesn't work, and why you can't turn a <code>200</code> into a <code>500</code> halfway through.</li>
+  <li><strong>Go switched to <code>content-length</code>.</strong> When the handler returned with the whole body still in the buffer, Go knew its exact size, so it sent a normal response instead of a chunked one.</li>
+  <li><strong>A full buffer sends itself.</strong> In the third run, data left in bursts of about 4 KB, even though I never called <code>Flush()</code>. I didn't read Go's source for the exact buffer sizes, but the data arrived in 2,048-byte pieces, and those bursts match a buffer of about 4 KB.</li>
+</ul>
+
+<h2>Watching the code run</h2>
+
+<p>Numbers help, but I wanted to see the buffer fill while the code ran. So I built a page at <code>/lab</code> that shows the actual <code>stream</code> function and moves a pointer through it as the server runs each line. Next to the code is a gauge showing how many bytes are in Go's buffer, and a list of what has reached the browser.</p>
+
+<p>The widget below is a replay of that lab. A blog can't run Go, so I recorded three real runs from the Go route (each step the pointer took, how much was in the buffer, and when each batch of bytes reached the client) and it plays them back with their original timings. Click a run and watch the gauge.</p>
+
+<div class="sim" id="sim" role="group" aria-label="Replay of the streaming lab">
+  <div class="sim-bar"><button type="button" aria-pressed="false">▶ Flush each write</button><button type="button" aria-pressed="false">▶ No flush</button><button type="button" aria-pressed="false">▶ No flush, 1 KB writes</button><span class="sim-note">Pick a run to replay it</span></div>
+  <div class="sim-grid">
+    <div class="sim-code" aria-label="The stream function from the Go route"><div class="l" data-steps=""><span class="n">50</span><span><span class="k">func</span> stream(w http.ResponseWriter, r *http.Request, s settings, t *tracer) {</span></div><div class="l" data-steps="assert"><span class="n">52</span><span>    flusher, ok := w.(http.Flusher)</span></div><div class="l" data-steps="check"><span class="n">54</span><span>    <span class="k">if</span> !ok {</span></div><div class="l" data-steps=""><span class="n">55</span><span>        http.Error(w, <span class="s">"streaming unavailable"</span>, http.StatusInternalServerError)</span></div><div class="l" data-steps=""><span class="n">56</span><span>        <span class="k">return</span></span></div><div class="l" data-steps=""><span class="n">57</span><span>    }</span></div><div class="l" data-steps=""><span class="n">58</span><span></span></div><div class="l" data-steps="header"><span class="n">60</span><span>    w.Header().Set(<span class="s">"Content-Type"</span>, <span class="s">"text/plain; charset=utf-8"</span>)</span></div><div class="l" data-steps="ticker"><span class="n">62</span><span>    ticker := time.NewTicker(s.delay)</span></div><div class="l" data-steps=""><span class="n">63</span><span>    <span class="k">defer</span> ticker.Stop()</span></div><div class="l" data-steps="start"><span class="n">65</span><span>    start := time.Now()</span></div><div class="l" data-steps=""><span class="n">66</span><span></span></div><div class="l" data-steps=""><span class="n">67</span><span>    <span class="k">for</span> i := 1; i &lt;= s.count; i++ {</span></div><div class="l" data-steps="select"><span class="n">69</span><span>        <span class="k">select</span> {</span></div><div class="l" data-steps=""><span class="n">70</span><span>        <span class="k">case</span> &lt;-r.Context().Done():</span></div><div class="l" data-steps="cancel"><span class="n">72</span><span>            <span class="k">return</span></span></div><div class="l" data-steps=""><span class="n">73</span><span>        <span class="k">case</span> &lt;-ticker.C:</span></div><div class="l" data-steps="write"><span class="n">75</span><span>            fmt.Fprintf(w, <span class="s">"write %d written-at=%dms %s\n"</span>, i, time.Since(start).Milliseconds(), s.pad)</span></div><div class="l" data-steps="flush?"><span class="n">77</span><span>            <span class="k">if</span> s.flush {</span></div><div class="l" data-steps="flush"><span class="n">79</span><span>                flusher.Flush()</span></div><div class="l" data-steps=""><span class="n">80</span><span>            }</span></div><div class="l" data-steps=""><span class="n">81</span><span>        }</span></div><div class="l" data-steps=""><span class="n">82</span><span>    }</span></div><div class="l" data-steps="return"><span class="n">84</span><span>}</span></div></div>
+    <div class="sim-side">
+      <div class="sim-box sim-now"><b>Now executing</b><p>Pick a run above.</p></div>
+      <div class="sim-box"><b>Go's buffer (written, not yet sent)</b>
+        <div class="sim-big"><strong class="sim-buf">0 B</strong><small>auto-sends near 4096 B</small></div>
+        <div class="sim-gauge"><i></i></div>
+        <div class="sim-kv"><span>written by Go</span><span class="sim-wr">0 B</span><span>received by browser</span><span class="rx sim-rx">0 B</span><span>status + headers</span><span class="sim-hd">—</span></div>
+      </div>
+      <div class="sim-box"><b>Arrived in the browser</b><div class="sim-arr"><div>Nothing yet.</div></div></div>
+    </div>
+  </div>
+  <script type="application/json" id="sim-data">[{"id":"flush","label":"Flush each write","count":4,"size":64,"delay":600,"step":250,"flush":true,"headersAt":2360,"events":[{"t":2,"step":"assert","i":null,"written":0},{"t":253,"step":"check","i":null,"written":0},{"t":504,"step":"header","i":null,"written":0},{"t":754,"step":"ticker","i":null,"written":0},{"t":1005,"step":"start","i":null,"written":0},{"t":1256,"step":"select","i":1,"written":0},{"t":1606,"step":"write","i":1,"written":0},{"t":1857,"step":"flush?","i":1,"written":58},{"t":2108,"step":"flush","i":1,"written":58},{"t":2360,"step":"select","i":2,"written":58},{"t":2610,"step":"write","i":2,"written":58},{"t":2861,"step":"flush?","i":2,"written":117},{"t":3112,"step":"flush","i":2,"written":117},{"t":3363,"step":"select","i":3,"written":117},{"t":3614,"step":"write","i":3,"written":117},{"t":3865,"step":"flush?","i":3,"written":176},{"t":4116,"step":"flush","i":3,"written":176},{"t":4366,"step":"select","i":4,"written":176},{"t":4617,"step":"write","i":4,"written":176},{"t":4868,"step":"flush?","i":4,"written":235},{"t":5119,"step":"flush","i":4,"written":235},{"t":5370,"step":"return","i":null,"written":235},{"t":5622,"step":"done","i":null,"written":235}],"arrivals":[{"t":2360,"bytes":58,"total":58,"lines":[1]},{"t":3363,"bytes":59,"total":117,"lines":[2]},{"t":4366,"bytes":59,"total":176,"lines":[3]},{"t":5370,"bytes":59,"total":235,"lines":[4]}]},{"id":"noflush","label":"No flush","count":4,"size":64,"delay":600,"step":250,"flush":false,"headersAt":4619,"events":[{"t":4,"step":"assert","i":null,"written":0},{"t":255,"step":"check","i":null,"written":0},{"t":506,"step":"header","i":null,"written":0},{"t":757,"step":"ticker","i":null,"written":0},{"t":1007,"step":"start","i":null,"written":0},{"t":1258,"step":"select","i":1,"written":0},{"t":1608,"step":"write","i":1,"written":0},{"t":1859,"step":"flush?","i":1,"written":58},{"t":2110,"step":"select","i":2,"written":58},{"t":2361,"step":"write","i":2,"written":58},{"t":2612,"step":"flush?","i":2,"written":117},{"t":2863,"step":"select","i":3,"written":117},{"t":3114,"step":"write","i":3,"written":117},{"t":3364,"step":"flush?","i":3,"written":176},{"t":3615,"step":"select","i":4,"written":176},{"t":3866,"step":"write","i":4,"written":176},{"t":4117,"step":"flush?","i":4,"written":235},{"t":4367,"step":"return","i":null,"written":235},{"t":4619,"step":"done","i":null,"written":235}],"arrivals":[{"t":4619,"bytes":235,"total":235,"lines":[1,2,3,4]}]},{"id":"big","label":"No flush, 1 KB writes","count":10,"size":1024,"delay":300,"step":120,"flush":false,"headersAt":2357,"events":[{"t":2,"step":"assert","i":null,"written":0},{"t":124,"step":"check","i":null,"written":0},{"t":245,"step":"header","i":null,"written":0},{"t":366,"step":"ticker","i":null,"written":0},{"t":487,"step":"start","i":null,"written":0},{"t":608,"step":"select","i":1,"written":0},{"t":787,"step":"write","i":1,"written":0},{"t":908,"step":"flush?","i":1,"written":1018},{"t":1029,"step":"select","i":2,"written":1018},{"t":1150,"step":"write","i":2,"written":1018},{"t":1270,"step":"flush?","i":2,"written":2036},{"t":1391,"step":"select","i":3,"written":2036},{"t":1512,"step":"write","i":3,"written":2036},{"t":1632,"step":"flush?","i":3,"written":3055},{"t":1753,"step":"select","i":4,"written":3055},{"t":1874,"step":"write","i":4,"written":3055},{"t":1995,"step":"flush?","i":4,"written":4074},{"t":2116,"step":"select","i":5,"written":4074},{"t":2236,"step":"write","i":5,"written":4074},{"t":2358,"step":"flush?","i":5,"written":5093},{"t":2478,"step":"select","i":6,"written":5093},{"t":2599,"step":"write","i":6,"written":5093},{"t":2720,"step":"flush?","i":6,"written":6112},{"t":2840,"step":"select","i":7,"written":6112},{"t":2961,"step":"write","i":7,"written":6112},{"t":3082,"step":"flush?","i":7,"written":7131},{"t":3203,"step":"select","i":8,"written":7131},{"t":3324,"step":"write","i":8,"written":7131},{"t":3445,"step":"flush?","i":8,"written":8150},{"t":3566,"step":"select","i":9,"written":8150},{"t":3687,"step":"write","i":9,"written":8150},{"t":3808,"step":"flush?","i":9,"written":9169},{"t":3929,"step":"select","i":10,"written":9169},{"t":4050,"step":"write","i":10,"written":9169},{"t":4171,"step":"flush?","i":10,"written":10189},{"t":4292,"step":"return","i":null,"written":10189},{"t":4413,"step":"done","i":null,"written":10189}],"arrivals":[{"t":2358,"bytes":3897,"total":3897,"lines":[1,2,3,4]},{"t":3808,"bytes":4082,"total":7979,"lines":[5,6,7,8]},{"t":4412,"bytes":2210,"total":10189,"lines":[9,10]}]}]</script>
+  <script>
+(function () {
+  var root = document.getElementById("sim"); if (!root) return;
+  var runs = JSON.parse(document.getElementById("sim-data").textContent);
+  var AUTO = 4096;
+  var say = {
+    assert: function () { return "Type assertion: does w support Flush()? ok tells us."; },
+    check: function () { return "ok is true, so the error branch is skipped."; },
+    header: function () { return "Header is stored on the response. Nothing is sent yet: headers leave with the first bytes."; },
+    ticker: function () { return "Start a ticker that fires every delay."; },
+    start: function () { return "Remember the start time, used in each line we write."; },
+    select: function (i) { return "Iteration " + i + ": blocked here, waiting for the next tick (or for the client to disconnect)."; },
+    cancel: function () { return "The client went away, so stop."; },
+    write: function (i) { return "Write line " + i + ". The bytes go into Go's buffer, not onto the network."; },
+    "flush?": function () { return "Should we flush after this write?"; },
+    flush: function (i) { return "Flush: push everything in the buffer to the network now. Line " + i + " heads to the browser."; },
+    "return": function () { return "Loop finished. stream() returns, and so does the handler."; },
+    done: function () { return "Handler returned. Go sends whatever is still buffered and ends the response."; }
+  };
+  var lineEls = Array.prototype.slice.call(root.querySelectorAll(".l"));
+  var stepLine = {};
+  lineEls.forEach(function (el) { (el.getAttribute("data-steps") || "").split(" ").forEach(function (s) { if (s) stepLine[s] = el; }); });
+  var lastLine = lineEls[lineEls.length - 1];
+  var $ = function (s) { return root.querySelector(s); };
+  var now = $(".sim-now p"), bufN = $(".sim-buf"), gauge = $(".sim-gauge i"), wr = $(".sim-wr"), rx = $(".sim-rx"), hd = $(".sim-hd"), arr = $(".sim-arr"), note = $(".sim-note");
+  var buttons = Array.prototype.slice.call(root.querySelectorAll("button"));
+  var raf = 0, active = null;
+
+  function reset() {
+    cancelAnimationFrame(raf);
+    lineEls.forEach(function (el) { el.classList.remove("on"); });
+    now.textContent = "Connecting…";
+    bufN.textContent = "0 B"; gauge.style.width = "0"; wr.textContent = "0 B"; rx.textContent = "0 B"; hd.textContent = "waiting…";
+    arr.innerHTML = '<div>Nothing yet.</div>';
+  }
+
+  function play(run, btn) {
+    reset();
+    buttons.forEach(function (b) { b.setAttribute("aria-pressed", b === btn ? "true" : "false"); });
+    note.textContent = run.count + " writes × " + run.size + " B, every " + run.delay + " ms, " + run.step + " ms pause per line";
+    var items = [];
+    run.events.forEach(function (e) { items.push({ t: e.t, k: "step", e: e }); });
+    run.arrivals.forEach(function (a) { items.push({ t: a.t, k: "arr", a: a }); });
+    items.push({ t: run.headersAt, k: "hdr" });
+    items.sort(function (x, y) { return x.t - y.t; });
+    var written = 0, received = 0, idx = 0, t0 = performance.now(), listed = 0;
+    function draw() {
+      var buffered = Math.max(written - received, 0);
+      bufN.textContent = buffered + " B";
+      gauge.style.width = Math.min(buffered / AUTO, 1) * 100 + "%";
+      wr.textContent = written + " B"; rx.textContent = received + " B";
+    }
+    function tick() {
+      var el = performance.now() - t0;
+      while (idx < items.length && items[idx].t <= el) {
+        var it = items[idx++];
+        if (it.k === "step") {
+          var e = it.e; written = e.written;
+          lineEls.forEach(function (l) { l.classList.remove("on"); });
+          var l = e.step === "done" ? lastLine : stepLine[e.step]; if (l) l.classList.add("on");
+          now.textContent = say[e.step] ? say[e.step](e.i) : e.step;
+        } else if (it.k === "hdr") {
+          hd.textContent = "arrived " + it.t + " ms";
+        } else {
+          received = it.a.total;
+          if (!listed) { arr.innerHTML = ""; listed = 1; }
+          var d = document.createElement("div");
+          d.innerHTML = "<span>" + it.a.t + " ms</span><span class=\"rx\">+" + it.a.bytes + " B</span><span>" + (it.a.lines.length ? "line " + it.a.lines.map(function (n) { return "#" + n; }).join(" ") : "part of a line") + "</span>";
+          arr.appendChild(d);
+        }
+      }
+      draw();
+      if (idx < items.length) raf = requestAnimationFrame(tick);
+    }
+    raf = requestAnimationFrame(tick);
+  }
+
+  buttons.forEach(function (b, i) { b.addEventListener("click", function () { play(runs[i], b); }); });
+  reset(); now.textContent = "Pick a run above.";
+})();
+</script>
+</div>
+
+<ul>
+  <li><strong>Flush each write:</strong> the gauge jumps to about 58 bytes and drops straight back to 0, and a line arrives about a second apart.</li>
+  <li><strong>No flush:</strong> the gauge only grows, "status + headers" stays on "waiting…", and everything arrives at once when the handler returns.</li>
+  <li><strong>No flush, 1 KB writes:</strong> the gauge climbs toward 4 KB, then the buffer sends itself in bursts.</li>
+</ul>
+
+<p>These screenshots are from the real lab, running live against the dev server:</p>
+
+<figure>
+  <img src="/blog/nextjs-go-route-handlers-streaming-flush-buffer/img/lab-flush.webp" width="780" height="350" loading="lazy" alt="The streaming lab with Flush each write selected: line 1 has arrived in the browser, 59 bytes sit in Go's buffer and the code asks whether to flush after the write">
+  <figcaption>Flush each write: line 1 (58 bytes) has already reached the browser. Line 2 is written and sitting in the buffer, waiting for its flush.</figcaption>
+</figure>
+
+<figure>
+  <img src="/blog/nextjs-go-route-handlers-streaming-flush-buffer/img/lab-no-flush.webp" width="780" height="350" loading="lazy" alt="The streaming lab with No flush selected: 117 bytes in Go's buffer, 0 bytes received by the browser and the status and headers still waiting">
+  <figcaption>No flush: Go has written 117 bytes, the browser has received 0, and the status and headers are still waiting.</figcaption>
+</figure>
+
+<figure>
+  <img src="/blog/nextjs-go-route-handlers-streaming-flush-buffer/img/lab-buffer-nearly-full.webp" width="780" height="350" loading="lazy" alt="The lab with 1 KB writes and no flush: the buffer gauge shows 4074 bytes, nearly full, with 0 bytes received by the browser">
+  <figcaption>No flush, 1 KB writes: 4,074 bytes in the buffer and none at the browser. One more write and it overflows.</figcaption>
+</figure>
+
+<figure>
+  <img src="/blog/nextjs-go-route-handlers-streaming-flush-buffer/img/lab-bursts.webp" width="780" height="350" loading="lazy" alt="The lab after the buffer overflowed: the browser received 3897 bytes holding lines 1 to 4, then 4082 bytes holding lines 5 to 8">
+  <figcaption>Moments later: the buffer overflowed and the browser got 3,897 bytes (lines 1 to 4), then 4,082 bytes (lines 5 to 8).</figcaption>
+</figure>
+
+<h3>How the lab works</h3>
+
+<ul>
+  <li><strong>The code on the page is the real file.</strong> The page reads the <code>stream</code> function from <code>route.go</code> when it renders, so the line numbers match.</li>
+  <li><strong>The route reports each step.</strong> Before each line, the Go code calls a small <code>t.at("write", i)</code>-style function, which tells the page which line is about to run and pauses briefly so you can follow along. The page hides those calls when it shows the code.</li>
+  <li><strong>The reports travel on a second connection.</strong> If they were part of the response, they'd be stuck in the same buffer they're describing. The page opens a separate request to the same route (<code>?trace=...</code>) that streams the events as server-sent events and flushes after every one.</li>
+  <li><strong>The byte counts come from both ends.</strong> The route wraps <code>w</code> in a tiny writer that counts bytes as Go writes them, and the page counts bytes as the browser receives them. The difference is what's still in the buffer.</li>
+</ul>
+
+<h2>A buffer I hadn't planned for</h2>
+
+<p>My first version of the lab showed the response headers arriving at 2.3 seconds, with no body until the end, even with flushing on. The cause wasn't Go. The Next.js dev server compresses responses, and the compressor holds bytes in a buffer of its own.</p>
+
+<p>I reproduced it with the original <code>stream</code> route, asking for either no compression or gzip:</p>
+
+<table>
+  <thead>
+    <tr><th>Request header</th><th>What arrived</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>Accept-Encoding: identity</code></td><td>Five 8-byte chunks, about 300 ms apart</td></tr>
+    <tr><td><code>Accept-Encoding: gzip</code></td><td>The first 10 bytes at 309 ms, then everything else in one read at 1,508 ms</td></tr>
+  </tbody>
+</table>
+
+<p>Browsers ask for gzip by default, so that's the case that matters. Setting <code>Cache-Control: no-cache, no-transform</code> on the response turns the compression off, and with it set, the gzip request streamed line by line again. The lab route sets it, along with <code>X-Accel-Buffering: no</code>, which is aimed at nginx-style proxies and which I didn't test on its own.</p>
+
+<p>The lesson is that anything between your handler and the client can buffer: compression, a proxy, a CDN. A <code>Flush()</code> in Go sends bytes out of Go's buffer, but it doesn't guarantee the browser sees them right away. I only checked this in <code>next dev</code>, so I can't say whether production behaves the same.</p>
+
+<h2>Go questions that came up</h2>
+
+<p>I asked a lot of small questions while reading this code. These are the answers I kept, with each one checked by running it.</p>
+
+<h3>Printf, Fprintf and Sprintf</h3>
+
+<table>
+  <thead>
+    <tr><th>Function</th><th>Output goes to</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>fmt.Printf(...)</code></td><td>The console (standard output)</td></tr>
+    <tr><td><code>fmt.Fprintf(w, ...)</code></td><td><code>w</code>, any destination you pass in</td></tr>
+    <tr><td><code>fmt.Sprintf(...)</code></td><td>Nowhere: it returns a string</td></tr>
+  </tbody>
+</table>
+
+<p><code>F</code> stands for a file or destination, <code>S</code> for string. The destination is an <code>io.Writer</code>, which is anything with a <code>Write</code> method: <code>os.Stdout</code>, a file, a network connection, or an <code>http.ResponseWriter</code>. <code>Printf</code> is really <code>Fprintf(os.Stdout, ...)</code>. That's also why <code>json.NewEncoder(w)</code> works: it takes an <code>io.Writer</code> too.</p>
+
+<h3>Marshal or Encoder, Unmarshal or Decoder</h3>
+
+<p>Each pair does the same conversion. The difference is where the data comes from or goes to:</p>
+
+<table>
+  <thead>
+    <tr><th></th><th>Bytes you hold</th><th>A stream</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Go to JSON</td><td><code>json.Marshal(v)</code> returns <code>[]byte</code></td><td><code>json.NewEncoder(w).Encode(v)</code> writes to <code>w</code></td></tr>
+    <tr><td>JSON to Go</td><td><code>json.Unmarshal(b, &amp;v)</code></td><td><code>json.NewDecoder(r).Decode(&amp;v)</code></td></tr>
+  </tbody>
+</table>
+
+<ul>
+  <li><strong>Encode adds a newline.</strong> For <code>{"name":"elias"}</code>, <code>Marshal</code> returned exactly that, and <code>Encode</code> wrote it followed by <code>\n</code>.</li>
+  <li><strong>Marshal first, when you need to handle failure.</strong> Once bytes are in <code>w</code>, the status is fixed. Marshalling first lets you send a proper error if conversion fails.</li>
+  <li><strong>Decoder tolerates trailing data.</strong> Given <code>{"name":"elias"} oops</code>, <code>Unmarshal</code> failed with <code>invalid character 'o' after top-level value</code>, while <code>Decode</code> succeeded and left <code>oops</code> unread. <code>dec.More()</code> reported that there was more.</li>
+  <li><strong>Decoding into <code>any</code> gives you <code>float64</code>.</strong> A JSON <code>1</code> came back as a <code>float64</code>.</li>
+</ul>
+
+<p>For request bodies, <code>r.Body</code> is a stream, so a Decoder is the usual choice. Here's a stricter version of a <code>POST</code> handler, with a size limit and a check for unknown fields:</p>
+
+<pre><code>package route
+
+import (
+	"encoding/json"
+	"net/http"
+)
+
+func POST(w http.ResponseWriter, r *http.Request) {
+	var body struct {
+		Name string `json:"name"`
+	}
+	r.Body = http.MaxBytesReader(w, r.Body, 1&lt;&lt;20) // reject bodies over 1 MB
+	dec := json.NewDecoder(r.Body)
+	dec.DisallowUnknownFields()
+	if err := dec.Decode(&amp;body); err != nil || dec.More() {
+		http.Error(w, "invalid JSON", http.StatusBadRequest)
+		return
+	}
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(map[string]string{"hello": body.Name})
+}</code></pre>
+
+<p><code>http.MaxBytesReader</code> caps how much the server will read from a client, since neither <code>Decode</code> nor <code>ReadAll</code> sets a limit of its own. <code>DisallowUnknownFields</code> rejects keys your struct doesn't define, such as a typo like <code>"nmae"</code>.</p>
+
+<h3>What is 1&lt;&lt;20?</h3>
+
+<p>It's 1 shifted left by 20 bits, which is 2 to the power of 20: <code>1048576</code>, or one mebibyte. Each place shifted doubles the number, so <code>1&lt;&lt;10</code> is 1,024 (1 KB) and <code>1&lt;&lt;20</code> is 1 MB. Programmers write sizes this way because it's easy to read and harder to mistype than <code>1048576</code>.</p>
+
+<p>Right shift is the opposite, and it rounds down. These are the results I got:</p>
+
+<pre><code>1 &lt;&lt; 20    // 1048576
+1 &lt;&lt; 10    // 1024
+5 &gt;&gt; 1     // 2
+16 &gt;&gt; 2    // 4
+-5 &gt;&gt; 1    // -3
+-5 / 2     // -2
+2 ^ 10     // 8, because ^ is XOR in Go</code></pre>
+
+<p><code>-5 &gt;&gt; 1</code> is <code>-3</code>, but <code>-5 / 2</code> is <code>-2</code>, so for negative numbers the two differ. And <code>^</code> in Go is XOR, not exponent: <code>2^10</code> is <code>8</code>. For powers of two, use a shift.</p>
+
+<h2>Should you use it?</h2>
+
+<p>For an endpoint that reads a database and returns JSON, TypeScript is probably fine, and it's the stable option. The reasons I can see to reach for Go are:</p>
+
+<ul>
+  <li>You already have Go code or a Go team, and you'd rather keep it in the same app than run a separate service.</li>
+  <li>CPU-heavy work, where a compiled language that can use every core might help.</li>
+  <li>A library that exists only in Go, or is better in Go.</li>
+  <li>Concurrency that's easy to express with goroutines and channels.</li>
+</ul>
+
+<p>That's my reasoning from the docs and from how Go works, not a measurement. The feature is experimental and only in the canary, and the limits matter: always dynamic, one shared process in production, and Turbopack only. I'd treat it as something to try on a side project for now.</p>
+
+<h2>Where to go next</h2>
+
+<ul>
+  <li>If the Go code above looked unfamiliar, <a href="/blog/go-syntax-for-typescript-developers/">Go Syntax for TypeScript Developers</a> covers the syntax these handlers use.</li>
+  <li>Open <code>route-go.md</code> in <code>node_modules/next/dist/docs/</code> for the full reference, including cookies, headers and the rules for sibling files and shared state.</li>
+  <li>Try the buffer experiment yourself: call a route with a size just under 4,000 bytes and no flush, then just over it, and watch where the bytes appear.</li>
+</ul>

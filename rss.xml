@@ -6,7 +6,15 @@
     <atom:link href="https://nemr.app/rss.xml" rel="self" type="application/rss+xml"/>
     <description>Practical writing on AI, blockchain, SEO and AI-SEO, finance and software engineering.</description>
     <language>en</language>
-    <lastBuildDate>Sun, 13 Dec 2026 09:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Wed, 16 Dec 2026 09:00:00 GMT</lastBuildDate>
+    <item>
+      <title>Go Route Handlers in Next.js: What Flush() Actually Does</title>
+      <link>https://nemr.app/blog/nextjs-go-route-handlers-streaming-flush-buffer/</link>
+      <guid isPermaLink="true">https://nemr.app/blog/nextjs-go-route-handlers-streaming-flush-buffer/</guid>
+      <pubDate>Wed, 16 Dec 2026 09:00:00 GMT</pubDate>
+      <description>Trying Next.js&#39;s experimental Go route handlers: setup, how route.go works, and a streaming lab that shows Go&#39;s buffer filling and what Flush() sends.</description>
+      <category>Engineering</category>
+    </item>
     <item>
       <title>Go Syntax for TypeScript Developers: A Practical Tour</title>
       <link>https://nemr.app/blog/go-syntax-for-typescript-developers/</link>
