@@ -44,7 +44,7 @@ for (const f of (await readdir(dir)).filter((f) => f.endsWith('.html'))) {
     const id = slugify(strip(t)); toc.push({ id, text: strip(t) });
     return `<h2 id="${id}"><a class="anchor" href="#${id}">${t}</a></h2>`;
   });
-  const words = strip(body).split(/\s+/).length;
+  const words = strip(body.replace(/<(script|style)[\s\S]*?<\/\1>/g, '')).split(/\s+/).length; // scripts and styles aren't prose
   posts.push({
     slug: f.replace(/\.html$/, ''), ...meta, tags: meta.tags.split(',').map((t) => t.trim()),
     body, toc, words, minutes: Math.max(1, Math.round(words / 210)),
