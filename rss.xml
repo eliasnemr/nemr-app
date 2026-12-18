@@ -8,6 +8,16 @@
     <language>en</language>
     <lastBuildDate>Wed, 16 Dec 2026 09:00:00 GMT</lastBuildDate>
     <item>
+      <title>Building a Bigger App with Expo Exact: The Issues I&#39;ve Hit and How It&#39;s Going</title>
+      <link>https://nemr.app/blog/building-a-bigger-app-with-expo-exact-lessons-so-far/</link>
+      <guid isPermaLink="true">https://nemr.app/blog/building-a-bigger-app-with-expo-exact-lessons-so-far/</guid>
+      <pubDate>Wed, 16 Dec 2026 09:00:00 GMT</pubDate>
+      <description>A progress report on building an unreleased app with Expo Exact: the Contract gotchas, launch screens, App Store uploads and a bug that hid in plain sight.</description>
+      <category>Engineering</category>
+      <category>Mobile</category>
+      <category>AI</category>
+    </item>
+    <item>
       <title>Go Route Handlers in Next.js: What Flush() Actually Does</title>
       <link>https://nemr.app/blog/nextjs-go-route-handlers-streaming-flush-buffer/</link>
       <guid isPermaLink="true">https://nemr.app/blog/nextjs-go-route-handlers-streaming-flush-buffer/</guid>
