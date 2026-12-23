@@ -27,6 +27,8 @@
 
 ## Blog
 
+- [9,100 Fake AI Agent Skills: What Happened on skills.sh and How to Vet a Skill](https://nemr.app/blog/fake-ai-agent-skills-how-to-vet-a-skill/): A malware campaign pushed fake skills up the skills.sh rankings. How the attack worked, why the safety signals failed, and a routine for vetting skills.
+- [Shopify Shell: What It Builds, Where It Stops and What It Means for App Developers](https://nemr.app/blog/shopify-shell-what-it-means-for-app-developers/): Shopify Shell lets AI agents build custom apps for any store. How it works, its technical limits, and what is still worth building as a developer.
 - [Building a Bigger App with Expo Exact: The Issues I've Hit and How It's Going](https://nemr.app/blog/building-a-bigger-app-with-expo-exact-lessons-so-far/): A progress report on building an unreleased app with Expo Exact: the Contract gotchas, launch screens, App Store uploads and a bug that hid in plain sight.
 - [Go Route Handlers in Next.js: What Flush() Actually Does](https://nemr.app/blog/nextjs-go-route-handlers-streaming-flush-buffer/): Trying Next.js's experimental Go route handlers: setup, how route.go works, and a streaming lab that shows Go's buffer filling and what Flush() sends.
 - [Go Syntax for TypeScript Developers: A Practical Tour](https://nemr.app/blog/go-syntax-for-typescript-developers/): A tour of Go syntax for TypeScript developers: variables, errors, structs, interfaces, slices, goroutines and generics, with runnable examples and real output.

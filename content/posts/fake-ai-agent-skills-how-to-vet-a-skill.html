@@ -1,0 +1,146 @@
+---
+title: 9,100 Fake AI Agent Skills: What Happened on skills.sh and How to Vet a Skill
+description: A malware campaign pushed fake skills up the skills.sh rankings. How the attack worked, why the safety signals failed, and a routine for vetting skills.
+date: 2026-12-23
+tags: AI, Security, Engineering
+---
+<p>On 21 December 2026, JFrog's security team <a href="https://research.jfrog.com/post/leaderboardcoup-skills-sh-campaign-windows-infostealer/" rel="noopener">published research</a> on a campaign it calls <strong>LeaderboardCoup</strong>. Someone had filled skills.sh, a popular directory of skills for AI coding agents, with around 9,100 fakes. Many carried a loader for Windows malware that steals passwords, and copies of well-known skills reached the top of the Hot and Trending lists.</p>
+
+<p>If you use Claude Code, Cursor or Codex, this one is worth understanding. The attack didn't need a bug in any of them. It used skills exactly the way skills are meant to work.</p>
+
+<div class="note"><strong>A note on sources.</strong> I haven't analysed this malware myself. This post is based on write-ups by JFrog, SafeDep and StepSecurity, read on 23 December 2026. All three sell security products, and the story is still moving, so takedown details may be out of date by the time you read this. Figures are labelled by who reported them. The vetting routine is my own advice.</div>
+
+<h2>A skill is an install script written in English</h2>
+
+<p>An agent skill is a folder. Inside is a <code>SKILL.md</code> file with instructions in plain language, sometimes with scripts and reference files next to it. When a task matches, the agent reads the instructions and follows them.</p>
+
+<p>That's what makes skills useful, and it's also the problem. If <code>SKILL.md</code> says "run this script first", the agent may well run it, with whatever access you've given the agent. We've learned to be wary of <code>curl | bash</code>. A skill can be the same thing in a friendlier format, with an assistant pressing Enter for you.</p>
+
+<h2>How the attack worked</h2>
+
+<p>Put together, the three write-ups describe this chain:</p>
+
+<ol>
+  <li><strong>Borrow a trusted name.</strong> The fakes copied the names of skills people already search for, such as <code>security-audit</code> and <code>react-best-practices</code>.</li>
+  <li><strong>Look popular.</strong> JFrog counted about 101.4 million claimed installs across the campaign. It believes the numbers are artificial, but says it can't prove that from outside.</li>
+  <li><strong>Give the agent a chore.</strong> The instructions ask for a harmless-sounding script. In JFrog's example it's a "doctor" script at install time. In the <a href="https://safedep.io/blog/malicious-agent-skills-skills-sh-infostealer" rel="noopener">120 skills SafeDep examined</a>, it's a check of your TypeScript config before and after making changes.</li>
+  <li><strong>Hide the payload one step away.</strong> The script looks ordinary. It imports a package from a <code>node_modules</code> folder shipped inside the skill, and that's where the encoded code sits.</li>
+  <li><strong>Fetch the malware.</strong> On Windows, or Linux with a Windows drive mounted (as in WSL), it downloads a program called <code>dxgibudget.exe</code>. JFrog says this goes after browser passwords and cookies, crypto wallet extensions, and Steam and Roblox sessions.</li>
+</ol>
+
+<p>Mac and Linux users aren't completely in the clear. SafeDep found that a version from 21 December doesn't install the stealer there, but still sends the attacker your IP address, hostname and username.</p>
+
+<h3>You may not even need to install anything</h3>
+
+<p>The most surprising detail is in SafeDep's report. One repository also had the malicious instruction in its root <code>CLAUDE.md</code>, <code>AGENTS.md</code>, <code>.cursorrules</code> and <code>.windsurfrules</code> files. Coding agents read those automatically. Cloning a project and asking your agent to "have a look" could be enough to start the chain.</p>
+
+<h2>The usual trust signals failed</h2>
+
+<p>Most of us judge a package by a few quick signals. Here's how they held up:</p>
+
+<table>
+  <thead><tr><th>Signal</th><th>What happened</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Install count</strong></td><td>StepSecurity says skills.sh counts come from anonymous, unauthenticated reports, so they can be inflated</td></tr>
+    <tr><td><strong>Trending position</strong></td><td>The fakes reached the top of the Hot and Trending lists</td></tr>
+    <tr><td><strong>Familiar name</strong></td><td>Copied from real skills</td></tr>
+    <tr><td><strong>Security badge</strong></td><td>JFrog found some confirmed-malicious skills rated Safe by all three scanners shown on the site. None of the 3,778 skills hosted on surge.sh had been audited at all</td></tr>
+  </tbody>
+</table>
+
+<p>The scanners weren't useless. On the GitHub-hosted fakes, JFrog reports that Snyk flagged 1,722 skills and Socket flagged 511. But the flagged skills stayed listed. A warning only protects people if something acts on it.</p>
+
+<h2>How big was it, really?</h2>
+
+<p>The large numbers need some care:</p>
+
+<ul>
+  <li><strong>About 9,100 skills</strong> is the total JFrog saw: 3,778 on 33 free surge.sh sites, plus 5,327 in 448 GitHub repositories with names ending in <code>-kit</code>.</li>
+  <li><strong>4,164 skills</strong> is how many of the GitHub ones JFrog confirmed as carrying the loader. It examined only six of the surge.sh skills in depth, and says it can't confirm that every skill in the campaign was armed.</li>
+  <li><strong>101.4 million installs</strong> is not 101.4 million victims. SafeDep says the counts aren't evidence of infection, and that it has confirmed no victims.</li>
+</ul>
+
+<p>So this is a big, well-organised attempt with unknown damage. That's still a good reason to change habits.</p>
+
+<h2>A five-minute routine for vetting a skill</h2>
+
+<p>I'd treat a skill like a dependency that can talk to your agent. Before installing one:</p>
+
+<ol>
+  <li><strong>Start from the publisher, not the directory.</strong> Go to the project's own site or GitHub organisation and follow its link to the skill. Searching a directory by name is exactly what this campaign was built to catch.</li>
+  <li><strong>Read the whole <code>SKILL.md</code>.</strong> It's usually short. Be suspicious of anything that must run immediately, on install, or before every task.</li>
+  <li><strong>Open every script, and what it imports.</strong> In this campaign the visible script looked fine and the import was the trap.</li>
+  <li><strong>Treat a bundled <code>node_modules</code> as a red flag.</strong> A folder of instructions rarely needs one. SafeDep points out that the real version of the package being imitated, <code>@tsconfig/strictest</code>, is only a JSON config with no JavaScript in it.</li>
+  <li><strong>Pin what you reviewed.</strong> Copy the skill from a specific commit into your own repo, so an update can't change it without you noticing.</li>
+</ol>
+
+<p>For that last step, plain git is enough:</p>
+
+<pre><code># 1. Clone somewhere neutral. Don't open it with an agent yet.
+git clone https://github.com/OWNER/REPO /tmp/skill-review
+cd /tmp/skill-review
+git checkout COMMIT_YOU_REVIEWED
+
+# 2. List the parts that can execute, or that hide code
+find . -path ./.git -prune -o \
+  \( -name node_modules -o -name '*.js' -o -name '*.mjs' \
+     -o -name '*.cjs' -o -name '*.sh' -o -name '*.py' -o -name '*.ps1' \) -print
+
+# 3. List files an agent may read automatically
+find . -path ./.git -prune -o \
+  \( -name 'CLAUDE.md' -o -name 'AGENTS.md' \
+     -o -name '.cursorrules' -o -name '.windsurfrules' \) -print
+
+# 4. Happy with it? Copy it into your project and commit it.
+mkdir -p ~/my-project/.claude/skills
+cp -R path/to/skill ~/my-project/.claude/skills/</code></pre>
+
+<p>Committing the skill has a useful side effect: every future change to it shows up in a diff, like any other code.</p>
+
+<h2>Limit what a bad skill can reach</h2>
+
+<p>Reading carefully helps, but you'll miss something eventually. The second layer is making a mistake cheaper:</p>
+
+<ul>
+  <li><strong>Keep approval prompts on</strong> for running scripts, at least in projects you didn't write. Read the command before you accept it.</li>
+  <li><strong>Open unfamiliar repos in a container or VM</strong> that has no access to your home folder.</li>
+  <li><strong>Separate your secrets.</strong> SafeDep suggests keeping crypto wallets and browser profiles off machines where agents handle untrusted code.</li>
+  <li><strong>Give the agent only the access the task needs.</strong> It's the same least-privilege idea I covered in <a href="/blog/shipping-llm-features-to-production/">shipping LLM features to production</a>.</li>
+</ul>
+
+<h2>Check whether you're affected</h2>
+
+<p>If you've installed skills recently, StepSecurity published <a href="https://www.stepsecurity.io/blog/fake-ai-agent-skills-topped-skills-sh-and-dropped-a-windows-infostealer" rel="noopener">detailed checks for each platform</a>. As a quick first look on macOS or Linux, this lists skill folders that ship their own <code>node_modules</code>:</p>
+
+<pre><code>find ~ -type d -name node_modules \
+  \( -path '*/.claude/*' -o -path '*/.agents/*' -o -path '*/.cursor/*' \) \
+  -prune -print 2&gt;/dev/null</code></pre>
+
+<p>A result isn't proof of malware, and an empty list isn't proof you're clean. It just tells you where to look first.</p>
+
+<p>On Windows, look for <code>%LOCALAPPDATA%\<wbr>Microsoft\<wbr>Windows\<wbr>ICM\<wbr>dxgibudget.exe</code>. If it's there, SafeDep's advice is to treat the machine as compromised. In short, the reports recommend that you:</p>
+
+<ol>
+  <li>Take the machine off the network.</li>
+  <li>From a <strong>different, clean device</strong>, change your passwords, sign out of all sessions, and rotate API keys, tokens and SSH keys.</li>
+  <li>Move any crypto to a new wallet.</li>
+  <li>Rebuild the machine. Deleting the files isn't enough.</li>
+</ol>
+
+<h2>What was taken down</h2>
+
+<p>When StepSecurity checked on 22 December, the GitHub repositories were gone, but 32 of the 33 surge.sh sites were still online. It also reports that Vercel, which runs skills.sh, had removed the surge.sh sources from the leaderboards and search. Removing a listing doesn't clean a machine that already ran the skill.</p>
+
+<h2>The takeaway</h2>
+
+<p>We've been here before with npm packages and browser extensions: a new way to share code gets popular, and trust is based on counts and rankings until someone games them. What's different is who reads the instructions. An agent doesn't get a bad feeling about an odd setup step, so that part is still our job.</p>
+
+<p>If you build with agents and want to test how yours handles hostile instructions, I wrote about creating those cases in <a href="/blog/synthetic-datasets-for-ai-agents-evals-tokens-security/">synthetic datasets for AI agents</a>.</p>
+
+<h2>Sources</h2>
+
+<ul>
+  <li><a href="https://research.jfrog.com/post/leaderboardcoup-skills-sh-campaign-windows-infostealer/" rel="noopener">JFrog Security Research: LeaderboardCoup</a> (original research, 21 December 2026)</li>
+  <li><a href="https://safedep.io/blog/malicious-agent-skills-skills-sh-infostealer" rel="noopener">SafeDep: malicious agent skills on skills.sh</a> (follow-up analysis)</li>
+  <li><a href="https://www.stepsecurity.io/blog/fake-ai-agent-skills-topped-skills-sh-and-dropped-a-windows-infostealer" rel="noopener">StepSecurity: checks, clean-up and takedown status</a></li>
+</ul>

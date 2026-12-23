@@ -6,7 +6,27 @@
     <atom:link href="https://nemr.app/rss.xml" rel="self" type="application/rss+xml"/>
     <description>Practical writing on AI, blockchain, SEO and AI-SEO, finance and software engineering.</description>
     <language>en</language>
-    <lastBuildDate>Wed, 16 Dec 2026 09:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Wed, 23 Dec 2026 09:00:00 GMT</lastBuildDate>
+    <item>
+      <title>9,100 Fake AI Agent Skills: What Happened on skills.sh and How to Vet a Skill</title>
+      <link>https://nemr.app/blog/fake-ai-agent-skills-how-to-vet-a-skill/</link>
+      <guid isPermaLink="true">https://nemr.app/blog/fake-ai-agent-skills-how-to-vet-a-skill/</guid>
+      <pubDate>Wed, 23 Dec 2026 09:00:00 GMT</pubDate>
+      <description>A malware campaign pushed fake skills up the skills.sh rankings. How the attack worked, why the safety signals failed, and a routine for vetting skills.</description>
+      <category>AI</category>
+      <category>Security</category>
+      <category>Engineering</category>
+    </item>
+    <item>
+      <title>Shopify Shell: What It Builds, Where It Stops and What It Means for App Developers</title>
+      <link>https://nemr.app/blog/shopify-shell-what-it-means-for-app-developers/</link>
+      <guid isPermaLink="true">https://nemr.app/blog/shopify-shell-what-it-means-for-app-developers/</guid>
+      <pubDate>Wed, 23 Dec 2026 09:00:00 GMT</pubDate>
+      <description>Shopify Shell lets AI agents build custom apps for any store. How it works, its technical limits, and what is still worth building as a developer.</description>
+      <category>E-Commerce</category>
+      <category>AI</category>
+      <category>Engineering</category>
+    </item>
     <item>
       <title>Building a Bigger App with Expo Exact: The Issues I&#39;ve Hit and How It&#39;s Going</title>
       <link>https://nemr.app/blog/building-a-bigger-app-with-expo-exact-lessons-so-far/</link>
