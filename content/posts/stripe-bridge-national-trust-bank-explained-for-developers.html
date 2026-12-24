@@ -1,0 +1,166 @@
+---
+title: Stripe's Bridge Is Now a National Trust Bank: What Developers Should Know
+description: Bridge can now run a federally supervised trust bank. What the charter allows, what backs a stablecoin, and what to check before you build on one.
+date: 2026-12-24
+tags: Finance, Blockchain, Engineering
+---
+<p>On 21 December 2026, Stripe <a href="https://stripe.com/newsroom/news/bridge-national-trust-bank-receives-final-occ-approval" rel="noopener">announced</a> that Bridge, its stablecoin company, has final approval to run a US national trust bank. Stripe says Bridge will move its stablecoin issuance into the new bank in the coming weeks.</p>
+
+<p>"Stripe gets a bank" makes a good headline, but it hides the useful parts. The bank won't be FDIC-insured, and its stablecoins aren't deposits. So what did Bridge get, and what does it change if you build with stablecoins?</p>
+
+<div class="note"><strong>A note on sources.</strong> This post is based on the regulator's approval letters, the law, Bridge's and Stripe's announcements and docs, and law firm summaries, all read on 24 December 2026. I haven't built anything on Bridge. It's an explanation for developers, not legal or financial advice.</div>
+
+<h2>What Bridge got</h2>
+
+<p>The approval comes from the Office of the Comptroller of the Currency (OCC), which supervises national banks in the US. Its <a href="https://www.occ.treas.gov/topics/charters-and-licensing/interpretations-and-actions/2026/cd1365.pdf" rel="noopener">final letter</a> is dated 18 December and allowed the bank to open on 21 December. A conditional approval came first, in February.</p>
+
+<p>Bridge National Trust Bank is a new company, owned by Bridge. According to the announcements, it can offer three things to eligible developers and their users:</p>
+
+<ul>
+  <li>issuing stablecoins backed by US dollars</li>
+  <li>custodial wallets, where the bank holds stablecoins for you</li>
+  <li>buying, selling and converting between ordinary currency and supported stablecoins</li>
+</ul>
+
+<p>One service has to wait. The bank needs a further green light from the OCC, with at least 60 days' notice, before it can manage reserves for stablecoin issuers outside its own group.</p>
+
+<h2>A trust bank isn't the bank you're used to</h2>
+
+<p>A national trust bank is limited to the work of a trust company and related activities. In practice, that means looking after assets for other people. It has a federal supervisor, but it isn't the place where you'd open a current account.</p>
+
+<p>The OCC's February letter is direct about this. It says "stablecoins are not deposits", and that the bank "will not be an insured depository institution". US law also says stablecoins can't be covered by FDIC insurance, whoever issues them.</p>
+
+<p>So if your app shows a stablecoin balance, don't describe it as a bank deposit or as insured. The charter means a regulator is watching. It doesn't mean the government guarantees the money.</p>
+
+<h2>Reserves and capital are different things</h2>
+
+<p>This is the idea I'd take away from the whole story. Three separate pots of money sit behind a stablecoin issuer like this one:</p>
+
+<table>
+  <thead><tr><th>Pot</th><th>What it's for</th><th>The rule</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Reserves</strong></td><td>Paying back people who hold the coins</td><td>At least $1 of safe assets for every $1 of coins, kept separate from the company's money</td></tr>
+    <tr><td><strong>Capital</strong></td><td>Absorbing the company's own losses</td><td>At least $45 million for this bank</td></tr>
+    <tr><td><strong>Operating cash</strong></td><td>Keeping the lights on, or closing down in an orderly way</td><td>180 days of expenses in liquid assets for this bank</td></tr>
+  </tbody>
+</table>
+
+<p>The first rule comes from the GENIUS Act, the US stablecoin law passed in 2025. The other two are conditions in the OCC's letter.</p>
+
+<p>Reserves grow with the number of coins. If there are $10 billion of coins, there must be at least $10 billion of reserves. The $45 million is a minimum for the business itself, and it was never meant to pay back every holder.</p>
+
+<h2>A stablecoin is a ledger with a promise attached</h2>
+
+<p>If you've read my post on <a href="/blog/double-entry-ledgers-for-developers/">double-entry ledgers</a>, this will look familiar. Here's a simplified version of the issuer's books, with made-up amounts:</p>
+
+<table>
+  <thead><tr><th>Event</th><th>Debit</th><th>Credit</th></tr></thead>
+  <tbody>
+    <tr><td>A customer pays in $1,000 and receives coins</td><td>Reserve assets 1,000</td><td>Coins outstanding 1,000</td></tr>
+    <tr><td>The customer sends 200 coins to a shop</td><td>No entry</td><td>No entry</td></tr>
+    <tr><td>The shop redeems its 200 coins</td><td>Coins outstanding 200</td><td>Reserve assets 200</td></tr>
+    <tr><td>The reserves earn $3 of interest</td><td>Reserve assets 3</td><td>Interest income 3</td></tr>
+  </tbody>
+</table>
+
+<p>Two rows are worth a second look. When coins move between people, the blockchain records it, but the issuer still owes the same total. It just owes it to someone else.</p>
+
+<p>The last row is a big part of the business model. Reserves earn interest, and the law stops the issuer from paying holders interest just for holding the coin. Rewards from other companies are a greyer area that the OCC says it will <a href="https://www.gibsondunn.com/the-genius-act-occ-finalizes-its-payment-stablecoin-framework/" rel="noopener">judge case by case</a>.</p>
+
+<p>The same idea applies to any token that stands for something else. The Minima token in <a href="/blog/how-i-built-a-usdt-bridge-between-minima-and-ethereum/">the USDT bridge I built</a> is a claim on USDT held on Ethereum. The question is always the same: who holds the real thing, and how do I get it back?</p>
+
+<h2>What changes on 18 January 2027</h2>
+
+<p>The GENIUS Act and the OCC's <a href="https://www.occ.gov/news-issuances/bulletins/2026/bulletin-2026-50.html" rel="noopener">detailed rules</a> take effect on 18 January. For issuers the OCC supervises, law firm <a href="https://www.gibsondunn.com/the-genius-act-occ-finalizes-its-payment-stablecoin-framework/" rel="noopener">Gibson Dunn's summary</a> lists these among the main points:</p>
+
+<ul>
+  <li><strong>Reserves</strong> must be simple and liquid, such as cash, bank deposits and US Treasuries with 93 days or less to run.</li>
+  <li><strong>Redemption</strong> must happen within two business days of a request, for any amount from one coin up.</li>
+  <li><strong>Reports</strong> on what's in the reserves must be published every month and examined by an accounting firm.</li>
+  <li><strong>Reuse</strong> of the reserves, for example by pledging them for a loan, is generally banned.</li>
+</ul>
+
+<p>The <a href="https://www.congress.gov/119/plaws/publ27/PLAW-119publ27.htm" rel="noopener">law</a> also puts coin holders ahead of other creditors when it comes to the reserves, if an issuer fails. That's a strong protection, but it isn't the same as insurance, and it doesn't promise instant access to your money.</p>
+
+<p>There's an open question here. A bank charter and permission to issue under the GENIUS Act are two separate approvals. Law firm <a href="https://www.wilmerhale.com/en/insights/client-alerts/20261027-occ-finalizes-genius-act-rule-for-permitted-payment-stablecoin-issuers-easing-several-key-proposed-requirements-and-raising-new-issues" rel="noopener">WilmerHale notes</a> that issuers the OCC has already approved don't get a free pass, although some pending applications may get a temporary waiver. The OCC's letter requires the bank to bring its plans into line with the law. I couldn't find a statement from Bridge saying where its second approval stands.</p>
+
+<h2>What it means if you build with stablecoins</h2>
+
+<p><strong>If you accept stablecoins through Stripe,</strong> I found nothing in the announcement that asks you to change anything. <a href="https://docs.stripe.com/payments/stablecoin-payments" rel="noopener">Stripe's docs</a> list USDC, USDP and USDG as the accepted coins, and all three come from other issuers. Payments still settle in your Stripe balance in your local currency.</p>
+
+<p><strong>If you issue your own coin through Bridge,</strong> this affects you more, because the company behind your coin is due to change. Ask Bridge when your coin moves, whether your contract terms change, and whether token addresses stay the same.</p>
+
+<p><strong>If you hold balances for users,</strong> check which company issues each coin you support. Similar names can mislead. Stripe also supports OUSD, for example, which <a href="https://apidocs.bridge.xyz/platform/issuance/issuance-options" rel="noopener">Bridge's docs</a> say is issued by an independent company called Open Standard.</p>
+
+<h2>You can check the reserves with an API call</h2>
+
+<p>Bridge has a <a href="https://apidocs.bridge.xyz/platform/issuance/reporting-and-transparency" rel="noopener">public endpoint</a> that reports supply and reserves for the coins it issues. It doesn't need an API key. This is what it returned for USDB, Bridge's own coin, on 24 December:</p>
+
+<table>
+  <thead><tr><th>Field</th><th>Value</th></tr></thead>
+  <tbody>
+    <tr><td>Coins in circulation</td><td>52,671,840.74</td></tr>
+    <tr><td>Cash</td><td>$8,525,695.99</td></tr>
+    <tr><td>Treasuries</td><td>$44,247,683.75</td></tr>
+    <tr><td>Total reserves</td><td>$52,773,379.74</td></tr>
+    <tr><td>Reserves divided by coins</td><td>1.0019</td></tr>
+  </tbody>
+</table>
+
+<p>That makes a simple scheduled check possible. It works in whole cents, so floating-point rounding can't cause a false alarm:</p>
+
+<pre><code>const cents = (value) =&gt; Math.round(Number(value) * 100);
+
+export async function checkReserves(ticker) {
+  const res = await fetch(
+    `https://transparency.bridge.xyz/v0/stablecoins/${ticker}`
+  );
+  if (!res.ok) throw new Error(`Reserve check failed: ${res.status}`);
+
+  const data = await res.json();
+  const supply = cents(data.total_onchain_amount);
+  const total = cents(data.total_reserve_amount);
+  const parts = data.reserves.reduce((sum, r) =&gt; sum + cents(r.amount), 0);
+
+  return {
+    updated: data.last_updated,
+    fullyBacked: total &gt;= supply,
+    addsUp: parts === total,
+  };
+}</code></pre>
+
+<p>Know what this proves. These are Bridge's own numbers, so the check tells you whether the report is consistent, not whether it's true. You can compare the supply with the blockchain yourself. For the reserves, you still depend on the accountants and the regulator.</p>
+
+<h2>Not everyone is happy about it</h2>
+
+<p>Bridge isn't the only one. <a href="https://www.bankingdive.com/news/stripes-bridge-lands-bank-charter/886595/" rel="noopener">Banking Dive reports</a> that Coinbase, Circle and Ripple also received final charters this year. The National Community Reinvestment Coalition opposed Bridge's application, arguing that the charter lets it avoid scrutiny. Banking trade groups have raised concerns about the risk of these approvals too.</p>
+
+<p>The OCC's February letter answers several objections. It says these activities are allowed for a trust bank, and that community lending rules don't apply because the bank isn't insured.</p>
+
+<h2>Questions to ask about any stablecoin</h2>
+
+<ol>
+  <li>Which legal company issues it, and who supervises that company?</li>
+  <li>What are the reserves made of, and who checks them?</li>
+  <li>Who can redeem it for dollars, how fast, and at what cost?</li>
+  <li>What happens to holders if the issuer fails?</li>
+  <li>Does my app say anything about safety or insurance that isn't true?</li>
+</ol>
+
+<h2>The takeaway</h2>
+
+<p>The charter gives Bridge a federal supervisor, minimum capital and a set of conditions it has to keep. That's more structure than a promise on a website. But a stablecoin is still a claim on a company's reserves, and the charter doesn't turn it into a bank deposit. If you build with one, know who owes your users the dollar.</p>
+
+<h2>Sources</h2>
+
+<ul>
+  <li><a href="https://www.occ.treas.gov/topics/charters-and-licensing/interpretations-and-actions/2026/cd1365.pdf" rel="noopener">OCC: approval letters for Bridge National Trust Bank</a> (12 February and 18 December 2026)</li>
+  <li><a href="https://stripe.com/newsroom/news/bridge-national-trust-bank-receives-final-occ-approval" rel="noopener">Stripe: announcement</a> and <a href="https://www.bridge.xyz/blog/bridge-receives-occ-final-approval" rel="noopener">Bridge: announcement</a> (21 December 2026)</li>
+  <li><a href="https://uscode.house.gov/us/usc/119-124/t12/s5903/" rel="noopener">US Code: requirements for issuing payment stablecoins</a></li>
+  <li><a href="https://www.congress.gov/119/plaws/publ27/PLAW-119publ27.htm" rel="noopener">GENIUS Act, full text</a></li>
+  <li><a href="https://www.occ.gov/news-issuances/bulletins/2026/bulletin-2026-50.html" rel="noopener">OCC Bulletin 2026-50: final rule</a> (21 October 2026)</li>
+  <li><a href="https://www.gibsondunn.com/the-genius-act-occ-finalizes-its-payment-stablecoin-framework/" rel="noopener">Gibson Dunn</a> and <a href="https://www.wilmerhale.com/en/insights/client-alerts/20261027-occ-finalizes-genius-act-rule-for-permitted-payment-stablecoin-issuers-easing-several-key-proposed-requirements-and-raising-new-issues" rel="noopener">WilmerHale</a>: summaries of the rule</li>
+  <li><a href="https://www.bankingdive.com/news/stripes-bridge-lands-bank-charter/886595/" rel="noopener">Banking Dive: Stripe's Bridge lands bank charter</a> (22 December 2026)</li>
+  <li><a href="https://apidocs.bridge.xyz/platform/issuance/reporting-and-transparency" rel="noopener">Bridge docs: reporting and transparency</a></li>
+  <li><a href="https://docs.stripe.com/payments/stablecoin-payments" rel="noopener">Stripe docs: stablecoin payments</a></li>
+</ul>

@@ -6,7 +6,17 @@
     <atom:link href="https://nemr.app/rss.xml" rel="self" type="application/rss+xml"/>
     <description>Practical writing on AI, blockchain, SEO and AI-SEO, finance and software engineering.</description>
     <language>en</language>
-    <lastBuildDate>Wed, 23 Dec 2026 09:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Thu, 24 Dec 2026 09:00:00 GMT</lastBuildDate>
+    <item>
+      <title>Stripe&#39;s Bridge Is Now a National Trust Bank: What Developers Should Know</title>
+      <link>https://nemr.app/blog/stripe-bridge-national-trust-bank-explained-for-developers/</link>
+      <guid isPermaLink="true">https://nemr.app/blog/stripe-bridge-national-trust-bank-explained-for-developers/</guid>
+      <pubDate>Thu, 24 Dec 2026 09:00:00 GMT</pubDate>
+      <description>Bridge can now run a federally supervised trust bank. What the charter allows, what backs a stablecoin, and what to check before you build on one.</description>
+      <category>Finance</category>
+      <category>Blockchain</category>
+      <category>Engineering</category>
+    </item>
     <item>
       <title>9,100 Fake AI Agent Skills: What Happened on skills.sh and How to Vet a Skill</title>
       <link>https://nemr.app/blog/fake-ai-agent-skills-how-to-vet-a-skill/</link>

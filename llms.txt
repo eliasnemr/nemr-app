@@ -27,6 +27,7 @@
 
 ## Blog
 
+- [Stripe's Bridge Is Now a National Trust Bank: What Developers Should Know](https://nemr.app/blog/stripe-bridge-national-trust-bank-explained-for-developers/): Bridge can now run a federally supervised trust bank. What the charter allows, what backs a stablecoin, and what to check before you build on one.
 - [9,100 Fake AI Agent Skills: What Happened on skills.sh and How to Vet a Skill](https://nemr.app/blog/fake-ai-agent-skills-how-to-vet-a-skill/): A malware campaign pushed fake skills up the skills.sh rankings. How the attack worked, why the safety signals failed, and a routine for vetting skills.
 - [Shopify Shell: What It Builds, Where It Stops and What It Means for App Developers](https://nemr.app/blog/shopify-shell-what-it-means-for-app-developers/): Shopify Shell lets AI agents build custom apps for any store. How it works, its technical limits, and what is still worth building as a developer.
 - [Building a Bigger App with Expo Exact: The Issues I've Hit and How It's Going](https://nemr.app/blog/building-a-bigger-app-with-expo-exact-lessons-so-far/): A progress report on building an unreleased app with Expo Exact: the Contract gotchas, launch screens, App Store uploads and a bug that hid in plain sight.
